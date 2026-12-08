@@ -35,6 +35,16 @@ function decryptOrgSandboxToken<
   return org;
 }
 
+// The membership change is already saved when these go out, so a mail
+// failure is logged instead of failing the request.
+const sendMemberMail = async (mail: Parameters<typeof sendMail>[0]) => {
+  try {
+    await sendMail(mail);
+  } catch (error) {
+    logger.error(`Failed to send ${mail.kind} email`, error);
+  }
+};
+
 // get organizations by user
 const getOrganizationsByUserService = async (userId: string) => {
   // get all organizations by user
@@ -443,7 +453,7 @@ const addTeamMemberService = async ({
   const recipientEmail = invitedUser?.email || teamMember.email;
 
   if (recipientEmail) {
-    await sendMail({
+    await sendMemberMail({
       to: recipientEmail,
       kind: "org_member_added",
       params: {
@@ -525,7 +535,7 @@ const updateRoleService = async ({
 
   // send mail only if both users were found and have emails
   if (recipientUser?.email && user?.email) {
-    await sendMail({
+    await sendMemberMail({
       to: recipientUser.email,
       kind: "org_member_updated",
       params: {
@@ -600,7 +610,7 @@ const removeTeamMemberService = async ({
   });
   // send mail only when recipient email exists
   if (recipientUser?.email) {
-    await sendMail({
+    await sendMemberMail({
       to: recipientUser.email,
       kind: "org_member_removed",
       params: {

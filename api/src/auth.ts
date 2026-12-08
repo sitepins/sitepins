@@ -98,6 +98,23 @@ if (!config.better_auth_secret) {
 
 const appUrl = getAppUrl();
 
+const SOCIAL_PROVIDERS: Record<string, string> = {
+  google: "Google",
+  github: "Github",
+};
+
+// OAuth callbacks run on /callback/:id; id-token sign-in posts { provider }.
+export const socialProviderFromContext = (ctx: unknown): string | undefined => {
+  const c = ctx as
+    | { params?: { id?: unknown }; body?: { provider?: unknown } }
+    | null
+    | undefined;
+  const id = c?.params?.id ?? c?.body?.provider;
+  return typeof id === "string"
+    ? SOCIAL_PROVIDERS[id.toLowerCase()]
+    : undefined;
+};
+
 const createAuthInstance = () =>
   betterAuth({
     basePath: "/api/v1/auth",
@@ -134,12 +151,14 @@ const createAuthInstance = () =>
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => {
+          before: async (user, ctx) => {
+            const provider = socialProviderFromContext(ctx);
             return {
               data: {
                 ...user,
                 user_id: await createUserId(),
                 full_name: user.name,
+                ...(provider && { provider }),
               },
             };
           },
@@ -171,7 +190,8 @@ const createAuthInstance = () =>
                     id: user.user_id as string,
                     email: user.email,
                     full_name: user.full_name as string,
-                    subscribed: true,
+                    // Social sign-up has no newsletter checkbox: no opt-in.
+                    subscribed: !!(user as { subscribed?: unknown }).subscribed,
                     provider: user.provider as string | undefined,
                   },
                 });

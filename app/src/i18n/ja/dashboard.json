@@ -140,8 +140,8 @@
       "commit_ai_disabled": "Gitコミットジェネレーターを無効にしました",
       "seo_ai_enabled": "SEO・メタデータアシスタントを有効にしました",
       "seo_ai_disabled": "SEO・メタデータアシスタントを無効にしました",
-      "search_ai_title": "Search AI Copilot",
-      "search_ai_description": "Enables AI Copilot directly in the global search palette to ask questions and navigate content.",
+      "search_ai_title": "検索AIコパイロット",
+      "search_ai_description": "グローバル検索パレット内で直接AIコパイロットを有効にし、質問やコンテンツのナビゲーションを行えます。",
       "search_ai_enabled": "検索AIコパイロットを有効にしました",
       "search_ai_disabled": "検索AIコパイロットを無効にしました"
     },

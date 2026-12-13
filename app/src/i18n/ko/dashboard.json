@@ -140,8 +140,8 @@
       "commit_ai_disabled": "Git 커밋 생성기가 비활성화되었습니다",
       "seo_ai_enabled": "SEO 및 메타데이터 어시스턴트가 활성화되었습니다",
       "seo_ai_disabled": "SEO 및 메타데이터 어시스턴트가 비활성화되었습니다",
-      "search_ai_title": "Search AI Copilot",
-      "search_ai_description": "Enables AI Copilot directly in the global search palette to ask questions and navigate content.",
+      "search_ai_title": "검색 AI 코파일럿",
+      "search_ai_description": "질문하고 콘텐츠를 탐색할 수 있도록 전역 검색 팔레트에서 AI 코파일럿을 바로 활성화합니다.",
       "search_ai_enabled": "검색 AI 코파일럿이 활성화되었습니다",
       "search_ai_disabled": "검색 AI 코파일럿이 비활성화되었습니다"
     },

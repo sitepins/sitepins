@@ -140,8 +140,8 @@
       "commit_ai_disabled": "تم تعطيل منشئ رسائل الالتزام Git",
       "seo_ai_enabled": "تم تمكين مساعد تحسين محركات البحث والبيانات الوصفية",
       "seo_ai_disabled": "تم تعطيل مساعد تحسين محركات البحث والبيانات الوصفية",
-      "search_ai_title": "Search AI Copilot",
-      "search_ai_description": "Enables AI Copilot directly in the global search palette to ask questions and navigate content.",
+      "search_ai_title": "مساعد البحث بالذكاء الاصطناعي",
+      "search_ai_description": "يمكّن مساعد الذكاء الاصطناعي مباشرة في لوحة البحث العامة لطرح الأسئلة والتنقل بين المحتوى.",
       "search_ai_enabled": "تم تفعيل مساعد البحث بالذكاء الاصطناعي",
       "search_ai_disabled": "تم تعطيل مساعد البحث بالذكاء الاصطناعي"
     },

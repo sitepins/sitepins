@@ -140,8 +140,8 @@
       "commit_ai_disabled": "Git 提交生成器已禁用",
       "seo_ai_enabled": "SEO 与元数据助手已启用",
       "seo_ai_disabled": "SEO 与元数据助手已禁用",
-      "search_ai_title": "Search AI Copilot",
-      "search_ai_description": "Enables AI Copilot directly in the global search palette to ask questions and navigate content.",
+      "search_ai_title": "搜索 AI 助手",
+      "search_ai_description": "直接在全局搜索面板中启用 AI 助手，用于提问和浏览内容。",
       "search_ai_enabled": "搜索 AI 助手已启用",
       "search_ai_disabled": "搜索 AI 助手已禁用"
     },

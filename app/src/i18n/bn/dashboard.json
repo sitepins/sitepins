@@ -140,8 +140,8 @@
       "commit_ai_disabled": "গিট কমিট জেনারেটর নিষ্ক্রিয় করা হয়েছে",
       "seo_ai_enabled": "এসইও ও মেটাডাটা সহকারী সক্ষম হয়েছে",
       "seo_ai_disabled": "এসইও ও মেটাডাটা সহকারী নিষ্ক্রিয় করা হয়েছে",
-      "search_ai_title": "Search AI Copilot",
-      "search_ai_description": "Enables AI Copilot directly in the global search palette to ask questions and navigate content.",
+      "search_ai_title": "অনুসন্ধান এআই কোপাইলট",
+      "search_ai_description": "প্রশ্ন জিজ্ঞাসা করতে এবং কনটেন্ট নেভিগেট করতে গ্লোবাল সার্চ প্যালেটে সরাসরি এআই কোপাইলট সক্রিয় করে।",
       "search_ai_enabled": "অনুসন্ধান এআই কোপাইলট সক্রিয় করা হয়েছে",
       "search_ai_disabled": "অনুসন্ধান এআই কোপাইলট নিষ্ক্রিয় করা হয়েছে"
     },

@@ -140,8 +140,8 @@
       "commit_ai_disabled": "Générateur de commits Git désactivé",
       "seo_ai_enabled": "Assistant SEO et métadonnées activé",
       "seo_ai_disabled": "Assistant SEO et métadonnées désactivé",
-      "search_ai_title": "Search AI Copilot",
-      "search_ai_description": "Enables AI Copilot directly in the global search palette to ask questions and navigate content.",
+      "search_ai_title": "Copilote IA de recherche",
+      "search_ai_description": "Active le Copilote IA directement dans la palette de recherche globale pour poser des questions et naviguer dans le contenu.",
       "search_ai_enabled": "Copilote IA de recherche activé",
       "search_ai_disabled": "Copilote IA de recherche désactivé"
     },

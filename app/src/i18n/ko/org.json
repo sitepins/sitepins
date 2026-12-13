@@ -56,15 +56,15 @@
         "success": "조직 썸네일이 성공적으로 업데이트되었습니다."
       },
       "leave": {
-        "title": "Leave Organization",
-        "description": "Revoke your access to this organization. You will need an invite from an owner or admin to rejoin.",
-        "leave_org_btn": "Leave Organization",
-        "dialog_title": "Leave Organization?",
-        "dialog_desc": "Are you sure you want to leave this organization? You will immediately lose access to all its projects, media, and settings.",
-        "placeholder": "type CONFIRM to confirm",
-        "demo_error": "You cannot leave organizations in demo mode.",
-        "success": "You have left the organization.",
-        "error": "Failed to leave the organization."
+        "title": "조직 나가기",
+        "description": "이 조직에 대한 액세스 권한을 철회합니다. 다시 참여하려면 소유자 또는 관리자의 초대가 필요합니다.",
+        "leave_org_btn": "조직 나가기",
+        "dialog_title": "조직에서 나가시겠습니까?",
+        "dialog_desc": "정말로 이 조직에서 나가시겠습니까? 모든 프로젝트, 미디어 및 설정에 대한 액세스 권한을 즉시 잃게 됩니다.",
+        "placeholder": "확인을 위해 CONFIRM 입력",
+        "demo_error": "데모 모드에서는 조직을 나갈 수 없습니다.",
+        "success": "조직에서 나갔습니다.",
+        "error": "조직 나가기에 실패했습니다."
       }
     },
     "members": {
@@ -102,10 +102,10 @@
         "error_update_fn": "업데이트 기능을 사용할 수 없습니다",
         "success_update": "멤버 역할이 성공적으로 변경되었습니다.",
         "error_generic": "오류가 발생했습니다",
-        "leave_org": "Leave Organization",
-        "leave_warning": "Are you sure you want to leave this organization? You will immediately lose access to all projects and settings in this organization.",
-        "demo_error_leave": "You cannot leave organizations in demo mode.",
-        "success_leave": "You have left the organization."
+        "leave_org": "조직 나가기",
+        "leave_warning": "정말로 이 조직에서 나가시겠습니까? 이 조직의 모든 프로젝트 및 설정에 대한 액세스 권한을 즉시 잃게 됩니다.",
+        "demo_error_leave": "데모 모드에서는 조직을 나갈 수 없습니다.",
+        "success_leave": "조직에서 나갔습니다."
       }
     },
     "sandbox": {

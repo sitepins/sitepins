@@ -56,15 +56,15 @@
         "success": "সংস্থার থাম্বনেইল সফলভাবে আপডেট করা হয়েছে।"
       },
       "leave": {
-        "title": "Leave Organization",
-        "description": "Revoke your access to this organization. You will need an invite from an owner or admin to rejoin.",
-        "leave_org_btn": "Leave Organization",
-        "dialog_title": "Leave Organization?",
-        "dialog_desc": "Are you sure you want to leave this organization? You will immediately lose access to all its projects, media, and settings.",
-        "placeholder": "type CONFIRM to confirm",
-        "demo_error": "You cannot leave organizations in demo mode.",
-        "success": "You have left the organization.",
-        "error": "Failed to leave the organization."
+        "title": "সংস্থা ত্যাগ করুন",
+        "description": "এই সংস্থায় আপনার অ্যাক্সেস প্রত্যাহার করুন। পুনরায় যোগ দিতে মালিক বা অ্যাডমিনের আমন্ত্রণ প্রয়োজন হবে।",
+        "leave_org_btn": "সংস্থা ত্যাগ করুন",
+        "dialog_title": "সংস্থা ত্যাগ করবেন?",
+        "dialog_desc": "আপনি কি নিশ্চিত যে আপনি এই সংস্থাটি ত্যাগ করতে চান? আপনি তাৎক্ষণিকভাবে এর সমস্ত প্রজেক্ট, মিডিয়া এবং সেটিংসের অ্যাক্সেস হারাবেন।",
+        "placeholder": "নিশ্চিত করতে CONFIRM লিখুন",
+        "demo_error": "ডেমো মোডে আপনি কোনো সংস্থা ত্যাগ করতে পারবেন না।",
+        "success": "আপনি সংস্থাটি ত্যাগ করেছেন।",
+        "error": "সংস্থা ত্যাগ করতে ব্যর্থ হয়েছে।"
       }
     },
     "members": {
@@ -102,10 +102,10 @@
         "error_update_fn": "আপডেট ফাংশনটি অনুপলব্ধ",
         "success_update": "সদস্যের ভূমিকা সফলভাবে পরিবর্তন করা হয়েছে।",
         "error_generic": "কিছু ভুল হয়েছে",
-        "leave_org": "Leave Organization",
-        "leave_warning": "Are you sure you want to leave this organization? You will immediately lose access to all projects and settings in this organization.",
-        "demo_error_leave": "You cannot leave organizations in demo mode.",
-        "success_leave": "You have left the organization."
+        "leave_org": "সংস্থা ত্যাগ করুন",
+        "leave_warning": "আপনি কি নিশ্চিত যে আপনি এই সংস্থাটি ত্যাগ করতে চান? আপনি তাৎক্ষণিকভাবে এই সংস্থার সমস্ত প্রজেক্ট এবং সেটিংসের অ্যাক্সেস হারাবেন।",
+        "demo_error_leave": "ডেমো মোডে আপনি কোনো সংস্থা ত্যাগ করতে পারবেন না।",
+        "success_leave": "আপনি সংস্থাটি ত্যাগ করেছেন।"
       }
     },
     "sandbox": {

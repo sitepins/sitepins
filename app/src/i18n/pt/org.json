@@ -56,15 +56,15 @@
         "success": "Miniatura da organização atualizada com sucesso."
       },
       "leave": {
-        "title": "Leave Organization",
-        "description": "Revoke your access to this organization. You will need an invite from an owner or admin to rejoin.",
-        "leave_org_btn": "Leave Organization",
-        "dialog_title": "Leave Organization?",
-        "dialog_desc": "Are you sure you want to leave this organization? You will immediately lose access to all its projects, media, and settings.",
-        "placeholder": "type CONFIRM to confirm",
-        "demo_error": "You cannot leave organizations in demo mode.",
-        "success": "You have left the organization.",
-        "error": "Failed to leave the organization."
+        "title": "Sair da organização",
+        "description": "Revogue seu acesso a esta organização. Você precisará de um convite de um proprietário ou administrador para entrar novamente.",
+        "leave_org_btn": "Sair da organização",
+        "dialog_title": "Sair da organização?",
+        "dialog_desc": "Tem certeza de que deseja sair desta organização? Você perderá imediatamente o acesso a todos os seus projetos, mídias e configurações.",
+        "placeholder": "digite CONFIRM para confirmar",
+        "demo_error": "Você não pode sair de organizações no modo de demonstração.",
+        "success": "Você saiu da organização.",
+        "error": "Falha ao sair da organização."
       }
     },
     "members": {
@@ -102,10 +102,10 @@
         "error_update_fn": "Função de atualização indisponível",
         "success_update": "Função do membro atualizada com sucesso.",
         "error_generic": "Algo deu errado",
-        "leave_org": "Leave Organization",
-        "leave_warning": "Are you sure you want to leave this organization? You will immediately lose access to all projects and settings in this organization.",
-        "demo_error_leave": "You cannot leave organizations in demo mode.",
-        "success_leave": "You have left the organization."
+        "leave_org": "Sair da organização",
+        "leave_warning": "Tem certeza de que deseja sair desta organização? Você perderá imediatamente o acesso a todos os projetos e configurações desta organização.",
+        "demo_error_leave": "Você não pode sair de organizações no modo de demonstração.",
+        "success_leave": "Você saiu da organização."
       }
     },
     "sandbox": {

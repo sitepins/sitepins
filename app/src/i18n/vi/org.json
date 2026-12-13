@@ -56,15 +56,15 @@
         "success": "Đã cập nhật ảnh đại diện tổ chức thành công."
       },
       "leave": {
-        "title": "Leave Organization",
-        "description": "Revoke your access to this organization. You will need an invite from an owner or admin to rejoin.",
-        "leave_org_btn": "Leave Organization",
-        "dialog_title": "Leave Organization?",
-        "dialog_desc": "Are you sure you want to leave this organization? You will immediately lose access to all its projects, media, and settings.",
-        "placeholder": "type CONFIRM to confirm",
-        "demo_error": "You cannot leave organizations in demo mode.",
-        "success": "You have left the organization.",
-        "error": "Failed to leave the organization."
+        "title": "Rời khỏi tổ chức",
+        "description": "Thu hồi quyền truy cập của bạn vào tổ chức này. Bạn sẽ cần lời mời từ chủ sở hữu hoặc quản trị viên để tham gia lại.",
+        "leave_org_btn": "Rời khỏi tổ chức",
+        "dialog_title": "Rời khỏi tổ chức?",
+        "dialog_desc": "Bạn có chắc chắn muốn rời khỏi tổ chức này không? Bạn sẽ mất quyền truy cập vào tất cả dự án, phương tiện và cài đặt của tổ chức ngay lập tức.",
+        "placeholder": "nhập CONFIRM để xác nhận",
+        "demo_error": "Bạn không thể rời khỏi tổ chức trong chế độ demo.",
+        "success": "Bạn đã rời khỏi tổ chức.",
+        "error": "Không thể rời khỏi tổ chức."
       }
     },
     "members": {
@@ -102,10 +102,10 @@
         "error_update_fn": "Chức năng cập nhật không khả dụng",
         "success_update": "Vai trò của thành viên đã được cập nhật thành công.",
         "error_generic": "Đã xảy ra lỗi",
-        "leave_org": "Leave Organization",
-        "leave_warning": "Are you sure you want to leave this organization? You will immediately lose access to all projects and settings in this organization.",
-        "demo_error_leave": "You cannot leave organizations in demo mode.",
-        "success_leave": "You have left the organization."
+        "leave_org": "Rời khỏi tổ chức",
+        "leave_warning": "Bạn có chắc chắn muốn rời khỏi tổ chức này không? Bạn sẽ mất quyền truy cập vào tất cả dự án và cài đặt trong tổ chức này ngay lập tức.",
+        "demo_error_leave": "Bạn không thể rời khỏi tổ chức trong chế độ demo.",
+        "success_leave": "Bạn đã rời khỏi tổ chức."
       }
     },
     "sandbox": {

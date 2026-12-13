@@ -56,15 +56,15 @@
         "success": "組織のサムネイルを更新しました。"
       },
       "leave": {
-        "title": "Leave Organization",
-        "description": "Revoke your access to this organization. You will need an invite from an owner or admin to rejoin.",
-        "leave_org_btn": "Leave Organization",
-        "dialog_title": "Leave Organization?",
-        "dialog_desc": "Are you sure you want to leave this organization? You will immediately lose access to all its projects, media, and settings.",
-        "placeholder": "type CONFIRM to confirm",
-        "demo_error": "You cannot leave organizations in demo mode.",
-        "success": "You have left the organization.",
-        "error": "Failed to leave the organization."
+        "title": "組織を退出",
+        "description": "この組織へのアクセスを取り消します。再参加するにはオーナーまたは管理者からの招待が必要です。",
+        "leave_org_btn": "組織を退出",
+        "dialog_title": "組織を退出しますか？",
+        "dialog_desc": "本当にこの組織を退出しますか？すべてのプロジェクト、メディア、設定へのアクセスを直ちに失います。",
+        "placeholder": "確認のため CONFIRM と入力",
+        "demo_error": "デモモードでは組織を退出できません。",
+        "success": "組織を退出しました。",
+        "error": "組織の退出に失敗しました。"
       }
     },
     "members": {
@@ -102,10 +102,10 @@
         "error_update_fn": "更新機能が利用できません",
         "success_update": "メンバーのロールを更新しました。",
         "error_generic": "エラーが発生しました",
-        "leave_org": "Leave Organization",
-        "leave_warning": "Are you sure you want to leave this organization? You will immediately lose access to all projects and settings in this organization.",
-        "demo_error_leave": "You cannot leave organizations in demo mode.",
-        "success_leave": "You have left the organization."
+        "leave_org": "組織を退出",
+        "leave_warning": "本当にこの組織を退出しますか？この組織内のすべてのプロジェクトと設定へのアクセスを直ちに失います。",
+        "demo_error_leave": "デモモードでは組織を退出できません。",
+        "success_leave": "組織を退出しました。"
       }
     },
     "sandbox": {

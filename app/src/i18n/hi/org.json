@@ -56,15 +56,15 @@
         "success": "संगठन थंबनेल सफलतापूर्वक अपडेट किया गया।"
       },
       "leave": {
-        "title": "Leave Organization",
-        "description": "Revoke your access to this organization. You will need an invite from an owner or admin to rejoin.",
-        "leave_org_btn": "Leave Organization",
-        "dialog_title": "Leave Organization?",
-        "dialog_desc": "Are you sure you want to leave this organization? You will immediately lose access to all its projects, media, and settings.",
-        "placeholder": "type CONFIRM to confirm",
-        "demo_error": "You cannot leave organizations in demo mode.",
-        "success": "You have left the organization.",
-        "error": "Failed to leave the organization."
+        "title": "संगठन छोड़ें",
+        "description": "इस संगठन तक अपनी पहुंच रद्द करें। फिर से जुड़ने के लिए आपको किसी मालिक या एडमिन के आमंत्रण की आवश्यकता होगी।",
+        "leave_org_btn": "संगठन छोड़ें",
+        "dialog_title": "संगठन छोड़ें?",
+        "dialog_desc": "क्या आप वाकई इस संगठन को छोड़ना चाहते हैं? आप इसके सभी प्रोजेक्ट, मीडिया और सेटिंग्स तक पहुंच तुरंत खो देंगे।",
+        "placeholder": "पुष्टि करने के लिए CONFIRM टाइप करें",
+        "demo_error": "आप डेमो मोड में संगठन नहीं छोड़ सकते।",
+        "success": "आपने संगठन छोड़ दिया है।",
+        "error": "संगठन छोड़ने में विफल।"
       }
     },
     "members": {
@@ -102,10 +102,10 @@
         "error_update_fn": "अपडेट फ़ंक्शन अनुपलब्ध है",
         "success_update": "सदस्य की भूमिका सफलतापूर्वक अपडेट की गई है।",
         "error_generic": "कुछ गड़बड़ हुई",
-        "leave_org": "Leave Organization",
-        "leave_warning": "Are you sure you want to leave this organization? You will immediately lose access to all projects and settings in this organization.",
-        "demo_error_leave": "You cannot leave organizations in demo mode.",
-        "success_leave": "You have left the organization."
+        "leave_org": "संगठन छोड़ें",
+        "leave_warning": "क्या आप वाकई इस संगठन को छोड़ना चाहते हैं? आप इस संगठन के सभी प्रोजेक्ट और सेटिंग्स तक पहुंच तुरंत खो देंगे।",
+        "demo_error_leave": "आप डेमो मोड में संगठन नहीं छोड़ सकते।",
+        "success_leave": "आपने संगठन छोड़ दिया है।"
       }
     },
     "sandbox": {

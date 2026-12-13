@@ -56,15 +56,15 @@
         "success": "Логотип организации успешно обновлен."
       },
       "leave": {
-        "title": "Leave Organization",
-        "description": "Revoke your access to this organization. You will need an invite from an owner or admin to rejoin.",
-        "leave_org_btn": "Leave Organization",
-        "dialog_title": "Leave Organization?",
-        "dialog_desc": "Are you sure you want to leave this organization? You will immediately lose access to all its projects, media, and settings.",
-        "placeholder": "type CONFIRM to confirm",
-        "demo_error": "You cannot leave organizations in demo mode.",
-        "success": "You have left the organization.",
-        "error": "Failed to leave the organization."
+        "title": "Покинуть организацию",
+        "description": "Отозвать ваш доступ к этой организации. Для повторного вступления потребуется приглашение от владельца или администратора.",
+        "leave_org_btn": "Покинуть организацию",
+        "dialog_title": "Покинуть организацию?",
+        "dialog_desc": "Вы уверены, что хотите покинуть эту организацию? Вы немедленно потеряете доступ ко всем её проектам, медиафайлам и настройкам.",
+        "placeholder": "введите CONFIRM для подтверждения",
+        "demo_error": "Вы не можете покинуть организацию в демонстрационном режиме.",
+        "success": "Вы покинули организацию.",
+        "error": "Не удалось покинуть организацию."
       }
     },
     "members": {
@@ -102,10 +102,10 @@
         "error_update_fn": "Функция обновления недоступна",
         "success_update": "Роль участника успешно обновлена.",
         "error_generic": "Что-то пошло не так",
-        "leave_org": "Leave Organization",
-        "leave_warning": "Are you sure you want to leave this organization? You will immediately lose access to all projects and settings in this organization.",
-        "demo_error_leave": "You cannot leave organizations in demo mode.",
-        "success_leave": "You have left the organization."
+        "leave_org": "Покинуть организацию",
+        "leave_warning": "Вы уверены, что хотите покинуть эту организацию? Вы немедленно потеряете доступ ко всем проектам и настройкам в этой организации.",
+        "demo_error_leave": "Вы не можете покинуть организацию в демонстрационном режиме.",
+        "success_leave": "Вы покинули организацию."
       }
     },
     "sandbox": {

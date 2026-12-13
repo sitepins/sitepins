@@ -785,6 +785,7 @@ describe("getProjectContext", () => {
       },
     ]);
     expect(summary).not.toHaveProperty("site_config");
+    expect(summary.setup).toBeUndefined();
     const afterFirst = m.upstream;
 
     const detailed = await getProjectContext(agent(), "p1", [
@@ -828,6 +829,23 @@ describe("getProjectContext", () => {
     await expect(getSchema(agent(), "p1", "nope")).rejects.toMatchObject({
       statusCode: 404,
     });
+  });
+});
+
+describe("getProjectContext setup hint", () => {
+  it("points at the setup skill when the site has no schemas", async () => {
+    const context = await getProjectContext(agent(), "p1");
+    expect(context.setup).toMatchObject({
+      missing: "schemas",
+      skill: { install: expect.stringContaining("sitepins-cms-setup") },
+    });
+  });
+
+  it("says the config is missing when there is no config file", async () => {
+    m.fake.git.push({ ".sitepins/config.json": null });
+    const context = await getProjectContext(agent(), "p1");
+    expect(context.setup?.missing).toBe("config");
+    expect(context.notes).toContain("is missing");
   });
 });
 

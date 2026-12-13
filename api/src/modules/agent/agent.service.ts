@@ -566,6 +566,23 @@ const buildContext = async (
   };
 };
 
+const SETUP_SKILL = {
+  url: "https://github.com/zeon-studio/template-skills/tree/main/skills/sitepins-cms-setup",
+  install:
+    "npx skills add zeon-studio/template-skills --skill sitepins-cms-setup",
+};
+
+const setupHintFor = (context: TFullContext) => {
+  // The skill writes a fixed .sitepins folder, so rebranded installs get no hint.
+  if (configPaths().dir !== ".sitepins") return undefined;
+  if (context.siteConfig && context.schemas.length) return undefined;
+  return {
+    missing: context.siteConfig ? "schemas" : "config",
+    note: `Only when the user asks to set this site up for ${brand.name} and you can work in its code locally (get_clone_command): install this skill and follow it to write ${configPaths().dir}/ config and schemas from the repo. Don't start it on your own; a site with only single pages may need no schemas.`,
+    skill: SETUP_SKILL,
+  };
+};
+
 export const getProjectContext = async (
   agent: TAgentContext,
   projectId: unknown,
@@ -630,6 +647,7 @@ export const getProjectContext = async (
     notes: context.siteConfig
       ? undefined
       : `${SITE_CONFIG_PATH} is missing, so content and media folders are unknown. Writes need code:write until the project is opened in ${brand.name} once.`,
+    setup: setupHintFor(context),
   };
 };
 

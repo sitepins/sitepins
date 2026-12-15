@@ -40,6 +40,9 @@ const ALLOWED = [
   /\b(getSitepinsManifest|sitepinsManifest|SITEPINS_GENERATOR)\b/,
   // HMAC domain separator for signed values
   /`sitepins-\$\{purpose\}:/,
+  // third-party setup skill: upstream-only, gated on the default config dir
+  /sitepins\/sitepins-agent-skills/,
+  /configPaths\(\)\.dir !== "\.sitepins"/,
   // hosted demo cookie domain, overridable with DEMO_COOKIE_DOMAIN
   /DEMO_COOKIE_DOMAIN \|\| "\.sitepins\.com"/,
 ];

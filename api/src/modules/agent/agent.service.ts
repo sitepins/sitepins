@@ -567,9 +567,9 @@ const buildContext = async (
 };
 
 const SETUP_SKILL = {
-  url: "https://github.com/zeon-studio/template-skills/tree/main/skills/sitepins-cms-setup",
+  url: "https://github.com/sitepins/sitepins-agent-skills/tree/main/skills/sitepins-cms-setup",
   install:
-    "npx skills add zeon-studio/template-skills --skill sitepins-cms-setup",
+    "npx skills add sitepins/sitepins-agent-skills --skill sitepins-cms-setup",
 };
 
 const setupHintFor = (context: TFullContext) => {

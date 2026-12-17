@@ -1,6 +1,5 @@
 "use client";
 
-import { COMMUNITY_URL, UPDATES_URL } from "@/lib/brand";
 import { AiMarkdown } from "@/components/ai-markdown";
 import {
   Command,
@@ -14,8 +13,9 @@ import {
 } from "@/components/ui/command";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { useAiAccess } from "@/hooks/use-ai-access";
-import { useOs } from "@/hooks/use-os";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
+import { useOs } from "@/hooks/use-os";
+import { COMMUNITY_URL, UPDATES_URL } from "@/lib/brand";
 import { getExtraSearchGroups } from "@/lib/menu-extras";
 import { useSearchExtensions } from "@/lib/search-extensions";
 import { cn } from "@/lib/utils/cn";
@@ -585,7 +585,10 @@ export function GlobalSearch({
       },
       {
         groupLabel: tSearch("groupLabels.ai_agent"),
-        items: [createSearchItem("ai-agent")],
+        items: [
+          createSearchItem("ai-agent"),
+          createSearchItem("mcp-connection"),
+        ],
       },
       {
         groupLabel: tSearch("groupLabels.support_updates"),

@@ -265,6 +265,22 @@
           "configuration"
         ]
       },
+      "mcp-connection": {
+        "label": "Connessione MCP",
+        "href": "/dashboard/mcp",
+        "keywords": [
+          "mcp",
+          "model context protocol",
+          "mcp connection",
+          "connect",
+          "connector",
+          "token",
+          "claude",
+          "cursor",
+          "integration",
+          "agent"
+        ]
+      },
       "discord-support": {
         "label": "Community Discord",
         "href": "https://discord.com/invite/KrpvHfqcNA",

@@ -1,6 +1,5 @@
 "use client";
 
-import Avatar from "@/components/avatar";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,21 +15,34 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { authClient, signOutToLogin } from "@/lib/auth/auth-client";
-import { IS_DEMO } from "@/lib/constant";
-import { getFooterAccountMenu } from "@/lib/menu";
+import { toast } from "@/components/ui/toast";
 import { usePwaInstall } from "@/hooks/use-pwa-install";
 import SidebarStatusItem from "@/layouts/components/sidebar-status-item";
+import { signOutToLogin } from "@/lib/auth/auth-client";
+import { IS_DEMO } from "@/lib/constant";
+import { getFooterAccountMenu } from "@/lib/menu";
 import { Download, LogOut } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
 import Link from "next/link";
-import { useState } from "react";
-import { toast } from "@/components/ui/toast";
+import { useState, type ReactElement } from "react";
 
-export default function SidebarProfileSetting() {
+type TAccountDropdownMenuProps = {
+  children: ReactElement;
+  align?: "start" | "center" | "end";
+  user?: {
+    full_name?: string | null;
+    email?: string | null;
+  };
+};
+
+export default function AccountDropdownMenu({
+  children,
+  align = "start",
+  user,
+}: TAccountDropdownMenuProps) {
   const locale = useLocale();
   const { isInstallable, promptInstall } = usePwaInstall();
 
@@ -48,45 +60,35 @@ export default function SidebarProfileSetting() {
     await signOutToLogin();
   };
 
-  // session data for the current logged in user
-  const { data: auth } = authClient.useSession();
-
-  // theme handling via next-themes
-  const { theme: _theme, setTheme: _setTheme } = useTheme();
-
   return (
     <>
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant={"basic"}
-            className="hover:bg-background flex h-12 w-full items-center justify-between gap-1 whitespace-normal"
-          >
-            <div className="flex flex-1 items-center justify-between gap-2 text-start">
-              <Avatar
-                className="size-8 rounded-full"
-                src={auth?.user.image || ""}
-                alt={auth?.user.full_name || tCommon("labels.user")}
-                email={auth?.user.email || ""}
-                width={32}
-                height={32}
-              />
-              <span className="flex-1">
-                <span className="text-text-strong wrap-break-words line-clamp-1 block flex-1 break-all whitespace-normal">
-                  {auth?.user.full_name ?? tCommon("labels.user")}
-                </span>
-                <span className="line-clamp-1 text-xs">{auth?.user.email}</span>
-              </span>
-            </div>
-          </Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
         <DropdownMenuContent
+          align={align}
           sideOffset={10}
           collisionPadding={10}
           className="bg-background w-62 px-1"
         >
           <div className="flex flex-col gap-1">
+            {user && (
+              <>
+                <div className="px-3 py-1.5">
+                  <p className="text-text-strong truncate text-sm font-medium">
+                    {user.full_name || tCommon("labels.user")}
+                  </p>
+                  {user.email && (
+                    <p className="text-muted-foreground truncate text-xs">
+                      {user.email}
+                    </p>
+                  )}
+                </div>
+                <DropdownMenuSeparator className="my-0.5" />
+              </>
+            )}
             {footerAccountMenu.map((item) => {
+              const href = item.href as string;
+              const isExternal = href.startsWith("http");
               return (
                 <DropdownMenuItem
                   key={item.name}
@@ -94,17 +96,9 @@ export default function SidebarProfileSetting() {
                   className="cursor-pointer"
                 >
                   <Link
-                    href={item.href as string}
-                    target={
-                      (item.href as string).startsWith("http")
-                        ? "_blank"
-                        : "_self"
-                    }
-                    rel={
-                      (item.href as string).startsWith("http")
-                        ? "noopener nofollow"
-                        : ""
-                    }
+                    href={href}
+                    target={isExternal ? "_blank" : "_self"}
+                    rel={isExternal ? "noopener nofollow" : ""}
                     className="flex w-full items-center px-3 py-1.5"
                     onClick={() => setIsOpen(false)}
                   >

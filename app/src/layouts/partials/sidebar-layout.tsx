@@ -1,13 +1,16 @@
 "use client";
 
+import AccountDropdownMenu from "@/components/account-dropdown-menu";
+import Avatar from "@/components/avatar";
 import { NavLink } from "@/components/nav-link";
 import {
   SidebarAction,
   SidebarAnnouncement,
 } from "@/components/sidebar-extras";
-import SidebarProfileSetting from "@/components/sidebar-profile-setting";
 import { TopBanner } from "@/components/top-banner";
+import { Button } from "@/components/ui/button";
 import { SheetClose } from "@/components/ui/sheet";
+import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils/cn";
 import type { TOrg } from "@/redux/features/orgs/type";
 import type { LucideIcon } from "lucide-react";
@@ -195,10 +198,35 @@ type SidebarUserMenuProps = {
  * Use this in the sidebar footer to show user profile and settings
  */
 export function SidebarUserMenu({ orgs: _orgs = [] }: SidebarUserMenuProps) {
+  const tCommon = useTranslations("common");
+  const { data: auth } = authClient.useSession();
+
   return (
     <div className="flex flex-col gap-2">
       <SidebarAnnouncement />
-      <SidebarProfileSetting />
+      <AccountDropdownMenu>
+        <Button
+          variant={"basic"}
+          className="hover:bg-background flex h-12 w-full items-center justify-between gap-1 whitespace-normal"
+        >
+          <div className="flex flex-1 items-center justify-between gap-2 text-start">
+            <Avatar
+              className="size-8 rounded-full"
+              src={auth?.user.image || ""}
+              alt={auth?.user.full_name || tCommon("labels.user")}
+              email={auth?.user.email || ""}
+              width={32}
+              height={32}
+            />
+            <span className="flex-1">
+              <span className="text-text-strong wrap-break-words line-clamp-1 block flex-1 break-all whitespace-normal">
+                {auth?.user.full_name ?? tCommon("labels.user")}
+              </span>
+              <span className="line-clamp-1 text-xs">{auth?.user.email}</span>
+            </span>
+          </div>
+        </Button>
+      </AccountDropdownMenu>
       <SidebarAction />
     </div>
   );

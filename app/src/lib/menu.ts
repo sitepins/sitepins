@@ -154,17 +154,7 @@ export const getOrgDashboardMenu = (locale?: string) => {
       },
       icon: Globe,
     },
-    {
-      name: tMenu.org_dashboard.settings,
-      tKey: "settings",
-      href: ({ orgId }: { orgId: string }) => {
-        const prefixedOrgId = orgId ? `org-${orgId}` : "";
-        return prefixedOrgId
-          ? `/${prefixedOrgId}/settings/general`
-          : "/settings/general";
-      },
-      icon: Settings,
-    },
+    ...getOrgSettingsMenu(locale),
   ];
 };
 

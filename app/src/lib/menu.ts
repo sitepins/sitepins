@@ -162,17 +162,6 @@ export const getOrgSettingsMenu = (locale?: string) => {
   const tMenu = resolveMenuTranslations(locale);
   return [
     {
-      name: tMenu.org_settings.general,
-      tKey: "general",
-      href: ({ orgId }: { orgId: string }) => {
-        const prefixedOrgId = orgId ? `org-${orgId}` : "";
-        return prefixedOrgId
-          ? `/${prefixedOrgId}/settings/general`
-          : "/settings/general";
-      },
-      icon: Settings,
-    },
-    {
       name: tMenu.org_settings.members,
       tKey: "members",
       href: ({ orgId }: { orgId: string }) => {
@@ -193,6 +182,17 @@ export const getOrgSettingsMenu = (locale?: string) => {
           : "/settings/sandbox";
       },
       icon: Box,
+    },
+    {
+      name: tMenu.org_settings.general,
+      tKey: "general",
+      href: ({ orgId }: { orgId: string }) => {
+        const prefixedOrgId = orgId ? `org-${orgId}` : "";
+        return prefixedOrgId
+          ? `/${prefixedOrgId}/settings/general`
+          : "/settings/general";
+      },
+      icon: Settings,
     },
   ];
 };

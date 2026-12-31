@@ -82,7 +82,7 @@ export const DOCS_INDEX: TDocEntry[] = [
     path: "/content-structure/files-and-folders",
     title: "Files & Folders",
     description:
-      "Browse, sort, create, rename, duplicate, and delete content files and folders from the CMS.",
+      "Browse, sort, create, rename, duplicate, and delete content files and folders from the CMS. To sort a list, open the dropdown next to the search box above it and pick one option: title (file name under Code), created date, or updated date. Each option already includes its direction, such as Updated (New -> Old).",
     keywords: [
       "create",
       "new post",

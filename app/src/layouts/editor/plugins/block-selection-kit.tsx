@@ -2,12 +2,14 @@
 
 import { AIChatPlugin } from "@platejs/ai/react";
 import { BlockSelectionPlugin } from "@platejs/selection/react";
-import { getPluginTypes, isHotkey, KEYS } from "platejs";
+import { getPluginTypes, isHotkey, KEYS, RangeApi } from "platejs";
 import { BlockSelection } from "../plate-ui/block-selection";
 
 export const BlockSelectionKit = [
   BlockSelectionPlugin.configure(({ editor }) => ({
     options: {
+      // It focuses a hidden input, which clears the blocks it just selected.
+      disableSelectAll: true,
       enableContextMenu: true,
       isSelectable: (element) =>
         !getPluginTypes(editor, [KEYS.column, KEYS.codeLine, KEYS.td]).includes(
@@ -31,6 +33,26 @@ export const BlockSelectionKit = [
             >)}
           />
         );
+      },
+    },
+  })).overrideEditor(({ editor, tf: { insertText, selectAll } }) => ({
+    transforms: {
+      insertText: (text, options) => {
+        // Slate drops text typed over a selection that starts or ends in a void.
+        if (
+          !options?.at &&
+          editor.selection &&
+          editor.api.isExpanded() &&
+          RangeApi.edges(editor.selection).some((at) => editor.api.void({ at }))
+        ) {
+          editor.tf.deleteFragment();
+        }
+        insertText(text, options);
+      },
+      selectAll: () => {
+        // Code blocks and tables select their own content first.
+        if (!selectAll()) editor.tf.select([]);
+        return true;
       },
     },
   })),

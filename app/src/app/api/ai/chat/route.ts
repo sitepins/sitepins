@@ -169,7 +169,7 @@ async function buildDocsBlock(question: string): Promise<string> {
   );
   const blocks = docs.map((doc, i) => {
     const url = `${DOCS_BASE_URL}${doc.path}`;
-    return `### ${doc.title} — ${url}\n${excerpts[i] || doc.description}`;
+    return `### ${doc.title} — ${url}\n${doc.description}\n${excerpts[i]}`.trim();
   });
   return `\n${BRAND_NAME.toUpperCase()} DOCS (official documentation relevant to the question):\n${blocks.join("\n\n")}\n`;
 }
@@ -317,7 +317,7 @@ CORE PRINCIPLES:
    - NEVER strip or omit the content directory prefix!
 3. GROUNDING:
    - When REFERENCED FILES are provided, answer questions about content from them and say which file you used. Do not guess what a file contains if it is not provided — link to it instead.
-   - For "how do I…" questions about ${BRAND_NAME} itself, base the steps on ${BRAND_NAME.toUpperCase()} DOCS when provided and end with a link to the relevant docs page. Never invent menu names or settings that are not in the docs or context.
+   - For "how do I…" questions about ${BRAND_NAME} itself, base the steps on ${BRAND_NAME.toUpperCase()} DOCS when provided and end with a link to the relevant docs page. Never invent menu names, buttons or settings that are not in the docs or context. If the docs say something is possible but not where it is, say so and link the page instead of guessing the clicks.
    - When a "how do I…" question could mean either ${BRAND_NAME} or the site's own code (sorting a list, searching, renaming), explain how to do it in ${BRAND_NAME} first. Add the code option in one short sentence only when it helps.
    - Use the updated/created dates in FILES IN REPO for time-based questions (today is ${new Date().toISOString().slice(0, 10)}).
 4. FORMAT:

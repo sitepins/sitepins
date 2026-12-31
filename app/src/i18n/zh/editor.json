@@ -23,6 +23,8 @@
       "reset_tooltip": "重置更改为上次保存的状态",
       "save_btn": "保存",
       "discard_saved_btn": "丢弃已保存草稿",
+      "discard_dialog_title": "丢弃已保存的草稿？",
+      "discard_dialog_desc": "这将删除已保存的草稿并恢复已发布的版本。此操作无法撤销。",
       "push_as_draft_button": "作为草稿推送"
     },
     "raw": {

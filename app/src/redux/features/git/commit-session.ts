@@ -79,8 +79,9 @@ export const createCommitTokenSession = (
     async run<R extends TFetchResult<unknown>>(
       call: (token: string | undefined) => R | PromiseLike<R>,
     ) {
-      const result = await call(useUserToken ? userToken : appToken);
-      if (!result.error || !useUserToken || !isPermissionError(result.error)) {
+      const asUser = useUserToken;
+      const result = await call(asUser ? userToken : appToken);
+      if (!result.error || !asUser || !isPermissionError(result.error)) {
         return result;
       }
       useUserToken = false;
@@ -101,10 +102,10 @@ type TDispatcher = {
  */
 export const resolveImpersonatePreference = async (
   dispatch: TDispatcher,
+  userId: string | undefined,
 ): Promise<boolean> => {
+  if (!userId) return false;
   try {
-    const userId = (await authClient.getSession())?.data?.user?.user_id;
-    if (!userId) return false;
     const preference = await dispatch(
       userPreferenceApi.endpoints.getUserPreference.initiate(userId),
     );
@@ -121,17 +122,17 @@ export type TCommitIdentity = { name?: string; email?: string };
 export type TCommitAuthor = { name?: string; account?: TCommitIdentity };
 
 export const resolveCommitAuthor = async <T>({
+  name,
   session,
   fetchUser,
   mapUser,
 }: {
+  name: string | undefined;
   session: TCommitTokenSession;
   /** Provider call for the authenticated user; skipped without a user token. */
   fetchUser: (token: string | undefined) => TMaybeFetchResult<T>;
   mapUser: (data: T) => TCommitIdentity;
 }): Promise<TCommitAuthor> => {
-  const name = (await authClient.getSession())?.data?.user?.full_name;
-
   if (!session.usingUserToken()) return { name };
 
   try {
@@ -164,6 +165,7 @@ export const attributionTrailer = (
   return name ? `${USER_TRAILER_KEY}: ${name}` : undefined;
 };
 
+/** Never rejects: a commit must not fail over its credit line. */
 export const resolveAttributionTrailer = async <T>({
   dispatch,
   session,
@@ -175,7 +177,16 @@ export const resolveAttributionTrailer = async <T>({
   fetchUser: (token: string | undefined) => TMaybeFetchResult<T>;
   mapUser: (data: T) => TCommitIdentity;
 }): Promise<string | undefined> => {
-  if (await resolveImpersonatePreference(dispatch)) return undefined;
-  const author = await resolveCommitAuthor({ session, fetchUser, mapUser });
-  return attributionTrailer(author);
+  const user = await authClient
+    .getSession()
+    .then((result) => result?.data?.user)
+    .catch((error) => {
+      logger.warn("Failed to read the session for attribution", error);
+      return undefined;
+    });
+  const [impersonate, author] = await Promise.all([
+    resolveImpersonatePreference(dispatch, user?.user_id),
+    resolveCommitAuthor({ name: user?.full_name, session, fetchUser, mapUser }),
+  ]);
+  return impersonate ? undefined : attributionTrailer(author);
 };

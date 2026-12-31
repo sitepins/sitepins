@@ -77,6 +77,9 @@ export const createFakeGitHub = (initial: Record<string, string>) => {
     /** Tree creations allowed before every later one fails, e.g. 1 fails the second batch. */
     failTreesAfter: undefined as number | undefined,
     failContentWrites: new Set<string>(),
+    /** Applies the next Contents API write but answers 502. */
+    loseContentResponse: false,
+    requests: [] as string[],
     treesCreated: 0,
     truncateTree: false,
     treeEntries: [] as { path: string; mode: string; sha: string | null }[],
@@ -93,6 +96,7 @@ export const createFakeGitHub = (initial: Record<string, string>) => {
       "/repos/acme/site",
       "",
     );
+    state.requests.push(`${method} ${route}`);
 
     if (route === "/user") return json(200, { login: "editor" });
 
@@ -127,6 +131,10 @@ export const createFakeGitHub = (initial: Record<string, string>) => {
       const sha = push({
         [path]: method === "DELETE" ? null : unb64(body.content),
       });
+      if (state.loseContentResponse) {
+        state.loseContentResponse = false;
+        return json(502, { message: "Bad Gateway" });
+      }
       return json(200, {
         content: method === "DELETE" ? null : { sha: fileAt(sha, path)!.sha },
         commit: { sha },

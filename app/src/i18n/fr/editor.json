@@ -23,6 +23,8 @@
       "reset_tooltip": "Réinitialiser les modifications au dernier état enregistré",
       "save_btn": "Enregistrer",
       "discard_saved_btn": "Supprimer le brouillon enregistré",
+      "discard_dialog_title": "Supprimer le brouillon enregistré ?",
+      "discard_dialog_desc": "Le brouillon enregistré sera supprimé et la version publiée sera rétablie. Cette action est irréversible.",
       "push_as_draft_button": "Pousser comme brouillon"
     },
     "raw": {

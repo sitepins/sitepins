@@ -105,6 +105,7 @@ export default function EditorHeader({
   const tCommon = useTranslations("common");
   const { hasAdvancedFeatures } = useFeatureAccess();
   const [showResetDialog, setShowResetDialog] = useState(false);
+  const [showDiscardDialog, setShowDiscardDialog] = useState(false);
   const isDbDraftLoaded = Boolean(isLoadedFromDbDraft && hasSavedDraft);
   const canUseDraftSave = hasAdvancedFeatures;
   const defaultActionType: "save" | "draft" | "publish" =
@@ -241,6 +242,29 @@ export default function EditorHeader({
             <AlertDialogCancel>{tCommon("actions.cancel")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={confirmReset}>
               {tCommon("actions.reset")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={showDiscardDialog} onOpenChange={setShowDiscardDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center">
+              <TriangleAlert className="text-destructive me-2" />
+              {tEditorHeader("discard_dialog_title")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {tEditorHeader("discard_dialog_desc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tCommon("actions.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={handleDiscardSavedDraft}
+            >
+              {tEditorHeader("discard_saved_btn")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -430,7 +454,7 @@ export default function EditorHeader({
                           pending || isSavingDraft || isDiscardingSavedDraft
                         }
                         onSelect={() => {
-                          setTimeout(() => handleDiscardSavedDraft(), 0);
+                          setTimeout(() => setShowDiscardDialog(true), 0);
                         }}
                       >
                         {tEditorHeader("discard_saved_btn")}

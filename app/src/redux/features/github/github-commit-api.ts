@@ -187,8 +187,9 @@ export const githubCommitApi = githubApi.injectEndpoints({
     /**
      * Upload multiple files to a GitHub repository
      *
-     * Uses low-level Git API (blobs, trees, commits) for efficient batch uploads.
-     * Automatically falls back to Contents API if Git API fails.
+     * A single guarded text file is one Contents API write. Everything else uses
+     * the low-level Git API (blobs, trees, commits) for efficient batch uploads,
+     * and falls back to Contents API if Git API fails.
      *
      * Features:
      * - Automatic filtering of system files (.DS_Store, etc.)
@@ -242,7 +243,8 @@ export const githubCommitApi = githubApi.injectEndpoints({
         );
 
         // Declared out here so the Contents API fallback in `catch` can reuse it.
-        let trailer: string | undefined;
+        let attribution: Promise<string | undefined> =
+          Promise.resolve(undefined);
 
         // Leading `filteredFiles` already on the branch, so the fallback skips them.
         let landedCount = 0;
@@ -362,6 +364,56 @@ export const githubCommitApi = githubApi.injectEndpoints({
             };
           };
 
+        // GitHub refuses the write when `sha` is outdated, so one request is
+        // both the conflict check and the commit. Null means use the full path.
+        const writeGuardedFile = async (
+          identity: ReturnType<typeof getGitAuthDetails>,
+        ): Promise<string | null> => {
+          const [file] = filteredFiles;
+          const expectedSha = expectedShas?.[file.path];
+          if (
+            filteredFiles.length !== 1 ||
+            !expectedSha ||
+            file.delete ||
+            checkMedia(file.path)
+          )
+            return null;
+
+          const content = file.content ?? "";
+          const commitMessage = createGitCommitMessage(
+            `${effectiveMessage} by ${BRAND_NAME}`,
+            description,
+            await attribution,
+          );
+          const res = await session.run((token) =>
+            fetchWithBQ({
+              endpoint: "PUT /repos/{owner}/{repo}/contents/{path}",
+              options: {
+                owner,
+                repo,
+                path: file.path,
+                message: commitMessage,
+                branch,
+                sha: expectedSha,
+                content: toBase64(content),
+                author: identity,
+                committer: identity,
+                ...(token && { token }),
+              },
+            }),
+          );
+          const sha = (res.data as TGhContentsWrite | undefined)?.commit?.sha;
+          if (sha) return sha;
+
+          // A 5xx can still have applied the write.
+          const newSha = gitBlobSha(content);
+          if ((errStatus(res.error) ?? 500) < 500 || newSha === expectedSha)
+            return null;
+          const { commitSha } = await readHead();
+          const remote = await readRemote(commitSha)(file.path);
+          return remote?.sha === newSha ? commitSha : null;
+        };
+
         try {
           if (IS_DEMO) {
             return { data: null };
@@ -371,7 +423,7 @@ export const githubCommitApi = githubApi.injectEndpoints({
           // STEP 2: Get user details and prepare auth info
           // ============================================================================
 
-          trailer = await resolveAttributionTrailer({
+          attribution = resolveAttributionTrailer({
             dispatch,
             session,
             fetchUser: (token) =>
@@ -381,6 +433,9 @@ export const githubCommitApi = githubApi.injectEndpoints({
 
           const auth_details = getGitAuthDetails("Github");
 
+          const guardedSha = await writeGuardedFile(auth_details);
+          if (guardedSha) return { data: { sha: guardedSha } };
+
           const { commitSha: baseCommitSha, treeSha: baseTreeSha } =
             await readHead();
 
@@ -389,6 +444,8 @@ export const githubCommitApi = githubApi.injectEndpoints({
             filteredFiles.map((f) => f.path),
             readRemote(baseCommitSha),
           );
+
+          const trailer = await attribution;
 
           // Split files into batches
           const BATCH_SIZE = baseCommitSha ? 100 : 50;
@@ -673,6 +730,7 @@ export const githubCommitApi = githubApi.injectEndpoints({
 
           // Author and token identity carry over from the Git API attempt.
           const auth_details = getGitAuthDetails("Github");
+          const trailer = await attribution;
 
           const remainingFiles = filteredFiles.slice(landedCount);
 

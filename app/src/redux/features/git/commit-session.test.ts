@@ -131,6 +131,16 @@ describe("createCommitTokenSession", () => {
     expect(call).toHaveBeenCalledTimes(1);
   });
 
+  it("retries every call that was in flight when the user token was refused", async () => {
+    const session = createCommitTokenSession("user-token", "app-token");
+    const call = async (token?: string) =>
+      token === "user-token" ? { error: { status: 403 } } : { data: "ok" };
+
+    const results = await Promise.all([session.run(call), session.run(call)]);
+
+    expect(results).toEqual([{ data: "ok" }, { data: "ok" }]);
+  });
+
   it("reports the token for the current identity", async () => {
     const session = createCommitTokenSession("user-token", "app-token");
     expect(session.token()).toBe("user-token");
@@ -181,18 +191,6 @@ describe("attributionTrailer", () => {
 });
 
 describe("resolveCommitAuthor", () => {
-  beforeEach(() => {
-    getSessionMock.mockResolvedValue({
-      data: {
-        user: {
-          user_id: "u1",
-          full_name: "Ada Lovelace",
-          email: "ada@cms.example",
-        },
-      },
-    });
-  });
-
   const mapUser = (data: { login: string; email: string }) => ({
     name: data.login,
     email: data.email,
@@ -201,6 +199,7 @@ describe("resolveCommitAuthor", () => {
   it("uses only the CMS name without a user token", async () => {
     const fetchUser = vi.fn();
     const author = await resolveCommitAuthor({
+      name: "Ada Lovelace",
       session: createCommitTokenSession(undefined, "app-token"),
       fetchUser,
       mapUser,
@@ -212,6 +211,7 @@ describe("resolveCommitAuthor", () => {
 
   it("adds the provider account behind the user token", async () => {
     const author = await resolveCommitAuthor({
+      name: "Ada Lovelace",
       session: createCommitTokenSession("user-token", "app-token"),
       fetchUser: async () => ({
         data: { login: "ada", email: "ada@users.noreply.github.com" },
@@ -227,6 +227,7 @@ describe("resolveCommitAuthor", () => {
 
   it("keeps the CMS name when the lookup falls back to the app identity", async () => {
     const author = await resolveCommitAuthor({
+      name: "Ada Lovelace",
       session: createCommitTokenSession("user-token", "app-token"),
       fetchUser: vi.fn().mockResolvedValue({ error: { status: 403 } }),
       mapUser,
@@ -237,6 +238,7 @@ describe("resolveCommitAuthor", () => {
 
   it("does not fail the commit when the lookup errors", async () => {
     const author = await resolveCommitAuthor({
+      name: "Ada Lovelace",
       session: createCommitTokenSession("user-token", "app-token"),
       fetchUser: async () => ({ error: { status: 500 } }),
       mapUser,
@@ -277,5 +279,10 @@ describe("resolveAttributionTrailer", () => {
     const trailer = await resolve(false);
     expect(trailer).toBe("Sitepins-User: Ada Lovelace");
     expect(trailer).not.toContain("ada@cms.example");
+  });
+
+  it("leaves the credit out when the session can't be read", async () => {
+    getSessionMock.mockRejectedValue(new Error("offline"));
+    await expect(resolve(false)).resolves.toBeUndefined();
   });
 });

@@ -21,6 +21,8 @@
       "save_btn": "Save",
       "save_as_draft_btn": "Save as Draft",
       "discard_saved_btn": "Discard Saved",
+      "discard_dialog_title": "Discard Saved Draft?",
+      "discard_dialog_desc": "This deletes your saved draft and brings back the published version. This action cannot be undone.",
       "push_as_draft_button": "Push as Draft",
       "publish_now_btn": "Publish Now",
       "reset_tooltip": "Reset changes to the last saved state"

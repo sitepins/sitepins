@@ -21,6 +21,8 @@
       "save_btn": "حفظ",
       "save_as_draft_btn": "حفظ كمسودة",
       "discard_saved_btn": "تجاهل المحفوظ",
+      "discard_dialog_title": "تجاهل المسودة المحفوظة؟",
+      "discard_dialog_desc": "سيؤدي هذا إلى حذف المسودة المحفوظة واستعادة النسخة المنشورة. لا يمكن التراجع عن هذا الإجراء.",
       "push_as_draft_button": "دفع كمسودة",
       "publish_now_btn": "نشر الآن",
       "reset_tooltip": "التراجع إلى آخر حالة محفوظة"

@@ -74,6 +74,8 @@ export const DOCS_INDEX: TDocEntry[] = [
       "menu",
       "navigation",
       "site settings",
+      "logo",
+      "favicon",
     ],
   },
   {
@@ -81,7 +83,17 @@ export const DOCS_INDEX: TDocEntry[] = [
     title: "Files & Folders",
     description:
       "Browse, sort, create, rename, duplicate, and delete content files and folders from the CMS.",
-    keywords: ["create", "new post", "rename", "delete", "folder", "duplicate"],
+    keywords: [
+      "create",
+      "new post",
+      "new page",
+      "rename",
+      "delete",
+      "folder",
+      "duplicate",
+      "sort",
+      "filter",
+    ],
   },
   {
     path: "/content-structure/media-library",

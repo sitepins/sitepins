@@ -64,7 +64,7 @@ function Cursor({
 
   const exactRects = React.useMemo(() => {
     void version;
-    if (!selection || isCursor || !containerEl) {
+    if (!selection || !containerEl) {
       return null;
     }
 
@@ -85,14 +85,15 @@ function Cursor({
 
       for (let i = 0; i < clientRects.length; i++) {
         const r = clientRects.item(i);
-        if (!r || r.width <= 0 || r.height <= 0) continue;
+        if (!r || r.height <= 0 || (r.width <= 0 && !isCursor)) continue;
 
         calculated.push({
           left: r.left - containerRect.left,
           top: r.top - containerRect.top,
-          width: r.width,
+          width: isCursor ? 1 : r.width,
           height: r.height,
         });
+        if (isCursor) break;
       }
 
       return calculated.length > 0 ? calculated : null;
@@ -103,7 +104,8 @@ function Cursor({
 
   if (streaming) return null;
 
-  const rectsToRender = exactRects ?? selectionRects;
+  // The library's own rects are measured from another container.
+  const rectsToRender = exactRects ?? (isCursor ? [] : selectionRects);
 
   return (
     <>

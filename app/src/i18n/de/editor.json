@@ -23,6 +23,8 @@
       "reset_tooltip": "Änderungen auf den zuletzt gespeicherten Stand zurücksetzen",
       "save_btn": "Speichern",
       "discard_saved_btn": "Gespeicherten Entwurf verwerfen",
+      "discard_dialog_title": "Gespeicherten Entwurf verwerfen?",
+      "discard_dialog_desc": "Dadurch wird der gespeicherte Entwurf gelöscht und die veröffentlichte Version wiederhergestellt. Diese Aktion kann nicht rückgängig gemacht werden.",
       "push_as_draft_button": "Als Entwurf pushen"
     },
     "raw": {

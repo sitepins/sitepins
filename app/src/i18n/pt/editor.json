@@ -23,6 +23,8 @@
       "reset_tooltip": "Redefinir alterações para o último estado salvo",
       "save_btn": "Salvar",
       "discard_saved_btn": "Descartar rascunho salvo",
+      "discard_dialog_title": "Descartar o rascunho salvo?",
+      "discard_dialog_desc": "Isto exclui o rascunho salvo e restaura a versão publicada. Esta ação não pode ser desfeita.",
       "push_as_draft_button": "Enviar como rascunho"
     },
     "raw": {

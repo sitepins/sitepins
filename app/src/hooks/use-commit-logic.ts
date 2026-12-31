@@ -380,7 +380,7 @@ export function useCommitLogic({
 
         adapter.invalidateCommit(dispatch, committedPath);
 
-        await addLog({
+        void addLog({
           project_id: params.projectId as string,
           action: isRename ? EAction.RENAME : EAction.UPDATE,
           file: targetPath,

@@ -23,6 +23,8 @@
       "reset_tooltip": "最後に保存した状態に変更をリセット",
       "save_btn": "保存",
       "discard_saved_btn": "保存済み下書きを破棄",
+      "discard_dialog_title": "保存済み下書きを破棄しますか？",
+      "discard_dialog_desc": "保存済みの下書きを削除し、公開中のバージョンに戻します。この操作は元に戻せません。",
       "push_as_draft_button": "下書きとしてプッシュ"
     },
     "raw": {

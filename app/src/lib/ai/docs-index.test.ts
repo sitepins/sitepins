@@ -14,6 +14,11 @@ describe("findRelevantDocs", () => {
     expect(paths).toContain("/editing/version-history");
   });
 
+  it("matches sorting questions to Files & Folders", () => {
+    const [top] = findRelevantDocs("How do I change the sort order of a list?");
+    expect(top?.path).toBe("/content-structure/files-and-folders");
+  });
+
   it("returns nothing for unrelated or empty questions", () => {
     expect(findRelevantDocs("")).toEqual([]);
     expect(findRelevantDocs("zzz qqq")).toEqual([]);

@@ -23,6 +23,8 @@
       "reset_tooltip": "Đặt lại các thay đổi về trạng thái đã lưu gần đây nhất",
       "save_btn": "Lưu",
       "discard_saved_btn": "Xóa bản nháp đã lưu",
+      "discard_dialog_title": "Xóa bản nháp đã lưu?",
+      "discard_dialog_desc": "Bản nháp đã lưu sẽ bị xóa và phiên bản đã xuất bản sẽ được khôi phục. Không thể hoàn tác hành động này.",
       "push_as_draft_button": "Đẩy dưới dạng bản nháp"
     },
     "raw": {

@@ -104,7 +104,54 @@ const publishToGitHub = (
     } as never),
   );
 
+const TWO_FILES = [
+  { path: "content/post.md", content: EDITED },
+  { path: "content/extra.md", content: "extra" },
+];
+
 describe("updateGitHubFiles", () => {
+  it("publishes one opened file with a single write", async () => {
+    const content = `${EDITED}Grüße, 日本 🎉\n`;
+    const gh = createFakeGitHub({ "content/post.md": ORIGINAL });
+    vi.stubGlobal("fetch", gh.fetch);
+    const opened = gh.fileAt("main", "content/post.md")!.sha;
+
+    const res = await publishToGitHub({ "content/post.md": opened }, [
+      { path: "content/post.md", content },
+    ]);
+
+    expect(res.data).toEqual({ sha: gh.head() });
+    expect(gh.state.requests).toEqual(["PUT /contents/content/post.md"]);
+    expect(gh.fileAt("main", "content/post.md")?.content).toBe(content);
+  });
+
+  it("counts a write as published when only GitHub's answer was lost", async () => {
+    const gh = createFakeGitHub({ "content/post.md": ORIGINAL });
+    vi.stubGlobal("fetch", gh.fetch);
+    const opened = gh.fileAt("main", "content/post.md")!.sha;
+    gh.state.loseContentResponse = true;
+
+    const res = await publishToGitHub({ "content/post.md": opened });
+
+    expect(res.error).toBeUndefined();
+    expect(res.data).toEqual({ sha: gh.head() });
+    expect(gh.state.contentWrites).toHaveLength(1);
+    expect(gh.state.refUpdates).toHaveLength(0);
+  });
+
+  it("uses the Git API when the single write is refused for another reason", async () => {
+    const gh = createFakeGitHub({ "content/post.md": ORIGINAL });
+    vi.stubGlobal("fetch", gh.fetch);
+    const opened = gh.fileAt("main", "content/post.md")!.sha;
+    gh.state.failContentWrites.add("content/post.md");
+
+    const res = await publishToGitHub({ "content/post.md": opened });
+
+    expect(res.error).toBeUndefined();
+    expect(gh.state.refUpdates).toHaveLength(1);
+    expect(gh.fileAt("main", "content/post.md")?.content).toBe(EDITED);
+  });
+
   it("keeps the sha in the editor's cached copy, so a reopened file is still guarded", async () => {
     const gh = createFakeGitHub({ "content/post.md": ORIGINAL });
     vi.stubGlobal("fetch", gh.fetch);
@@ -148,7 +195,7 @@ describe("updateGitHubFiles", () => {
       theirs = gh.push({ "content/other.md": "theirs" });
     };
 
-    const res = await publishToGitHub({ "content/post.md": opened });
+    const res = await publishToGitHub({ "content/post.md": opened }, TWO_FILES);
 
     expect(res.error).toBeUndefined();
     expect(gh.state.refUpdates.every((u) => !u.force)).toBe(true);
@@ -183,7 +230,7 @@ describe("updateGitHubFiles", () => {
       theirs = gh.push({ "content/post.md": THEIRS });
     };
 
-    const res = await publishToGitHub({ "content/post.md": opened });
+    const res = await publishToGitHub({ "content/post.md": opened }, TWO_FILES);
 
     expect(isCommitConflict(res.error)).toBe(true);
     expect(gh.head()).toBe(theirs);
@@ -213,7 +260,7 @@ describe("updateGitHubFiles", () => {
     const opened = gh.fileAt("main", "content/post.md")!.sha;
     gh.push({ "content/post.md": THEIRS });
 
-    const res = await publishToGitHub({ "content/post.md": opened });
+    const res = await publishToGitHub({ "content/post.md": opened }, TWO_FILES);
 
     expect(isCommitConflict(res.error)).toBe(true);
     expect(gh.state.contentWrites).toHaveLength(0);

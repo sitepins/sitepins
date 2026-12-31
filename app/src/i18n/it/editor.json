@@ -21,6 +21,8 @@
       "save_btn": "Salva",
       "save_as_draft_btn": "Salva come bozza",
       "discard_saved_btn": "Scarta la bozza salvata",
+      "discard_dialog_title": "Scartare la bozza salvata?",
+      "discard_dialog_desc": "La bozza salvata verrà eliminata e verrà ripristinata la versione pubblicata. Questa azione non può essere annullata.",
       "push_as_draft_button": "Invia come bozza",
       "publish_now_btn": "Pubblica ora",
       "reset_tooltip": "Ripristina le modifiche all'ultimo stato salvato"

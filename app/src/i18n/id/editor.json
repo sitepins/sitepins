@@ -23,6 +23,8 @@
       "reset_tooltip": "Kembalikan perubahan ke versi terakhir yang disimpan",
       "save_btn": "Simpan",
       "discard_saved_btn": "Buang yang Tersimpan",
+      "discard_dialog_title": "Buang draf tersimpan?",
+      "discard_dialog_desc": "Draf tersimpan akan dihapus dan versi yang diterbitkan akan dikembalikan. Tindakan ini tidak dapat dibatalkan.",
       "push_as_draft_button": "Push sebagai Draf"
     },
     "raw": {

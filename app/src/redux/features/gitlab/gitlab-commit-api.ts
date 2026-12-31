@@ -200,7 +200,7 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
             return { data: null };
           }
 
-          const trailer = await resolveAttributionTrailer({
+          const attribution = resolveAttributionTrailer({
             dispatch,
             session,
             fetchUser: (token) => fetchWithBQ({ endpoint: "/user", token }),
@@ -270,6 +270,7 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
             },
           );
 
+          const trailer = await attribution;
           const commitResult = await session.run((token) =>
             fetchWithBQ({
               endpoint: `/projects/${encodeProjectPath(String(id))}/repository/commits`,

@@ -23,6 +23,8 @@
       "reset_tooltip": "Restablecer cambios al último estado guardado",
       "save_btn": "Guardar",
       "discard_saved_btn": "Descartar lo guardado",
+      "discard_dialog_title": "¿Descartar el borrador guardado?",
+      "discard_dialog_desc": "Se eliminará el borrador guardado y se restaurará la versión publicada. Esta acción no se puede deshacer.",
       "push_as_draft_button": "Enviar como borrador"
     },
     "raw": {

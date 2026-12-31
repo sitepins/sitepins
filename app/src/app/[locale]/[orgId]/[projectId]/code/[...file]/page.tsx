@@ -162,6 +162,7 @@ function CodeFilePage({
     <CodeEditor
       filePath={filePath}
       content={response?.data || ""}
+      sha={response?.sha}
       orgId={params.orgId}
       projectId={params.projectId}
     />

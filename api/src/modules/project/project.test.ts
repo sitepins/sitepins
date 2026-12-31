@@ -7,6 +7,8 @@ const projectFindOneMock = vi.fn();
 const projectFindOneAndDeleteMock = vi.fn();
 const projectCreateMock = vi.fn();
 const projectUpdateOneMock = vi.fn();
+const projectExistsMock = vi.fn();
+const projectFindOneAndUpdateMock = vi.fn();
 const projectContentDeleteManyMock = vi.fn();
 const projectLogDeleteManyMock = vi.fn();
 const projectPreviewDeleteManyMock = vi.fn();
@@ -21,6 +23,8 @@ vi.mock("./project.model", () => ({
     findOneAndDelete: (...a: unknown[]) => projectFindOneAndDeleteMock(...a),
     create: (...a: unknown[]) => projectCreateMock(...a),
     updateOne: (...a: unknown[]) => projectUpdateOneMock(...a),
+    exists: (...a: unknown[]) => projectExistsMock(...a),
+    findOneAndUpdate: (...a: unknown[]) => projectFindOneAndUpdateMock(...a),
   },
 }));
 
@@ -250,5 +254,51 @@ describe("Project Module", () => {
         );
       });
     });
+  });
+});
+
+describe("updateProjectService", () => {
+  const rename = async (project_name: string) => {
+    const { projectService } = await import("./project.service.js");
+    return projectService.updateProjectService({
+      project_id: "p1",
+      project_name,
+      project_image: "",
+      site_url: "",
+    });
+  };
+
+  beforeEach(() => {
+    projectExistsMock.mockReset();
+    projectFindOneAndUpdateMock.mockReset();
+    projectFindOneMock.mockReset();
+    projectFindOneMock.mockResolvedValue({
+      project_id: "p1",
+      project_name: "Blog",
+      project_image: "",
+      org_id: "org-1",
+    });
+  });
+
+  it("refuses a name another project in the organization has", async () => {
+    projectExistsMock.mockResolvedValue({ _id: "other" });
+    await expect(rename("Docs")).rejects.toMatchObject({ statusCode: 409 });
+    expect(projectExistsMock).toHaveBeenCalledWith({
+      project_name: "Docs",
+      org_id: "org-1",
+    });
+    expect(projectFindOneAndUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it("allows a free name", async () => {
+    projectExistsMock.mockResolvedValue(null);
+    await rename("Docs");
+    expect(projectFindOneAndUpdateMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("still saves other settings when an old duplicate keeps its name", async () => {
+    projectExistsMock.mockResolvedValue({ _id: "other" });
+    await rename("Blog");
+    expect(projectFindOneAndUpdateMock).toHaveBeenCalledTimes(1);
   });
 });

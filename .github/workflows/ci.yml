@@ -126,6 +126,9 @@ jobs:
           NEXT_PUBLIC_BACKEND_URL: http://localhost:4000/api/v1
           NEXT_PUBLIC_HP_WS_URL: ws://localhost:4000/api/v1/editor/collab
 
+      - name: Page size limits
+        run: pnpm bundle:check
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 25

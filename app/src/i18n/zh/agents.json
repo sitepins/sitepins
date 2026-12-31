@@ -3,7 +3,7 @@
     "scopes": {
       "projects_read": {
         "title": "查看站点",
-        "description": "列出你在下方选择的站点。"
+        "description": "列出您在下方选择的站点。"
       },
       "content_read": {
         "title": "读取文件",
@@ -45,7 +45,7 @@
       "projects_all": "所有站点",
       "projects_all_description": "此组织中的所有站点，包括以后添加的站点。",
       "projects_selected": "所选站点",
-      "projects_selected_description": "仅限你选择的站点。",
+      "projects_selected_description": "仅限您选择的站点。",
       "select_all": "全选",
       "selected_count": "已选择 {count}/{total}",
       "no_projects": "该组织还没有站点。",
@@ -54,13 +54,13 @@
       "write_direct": "直接提交",
       "write_direct_description": "更改直接进入站点分支，由 {brand} 机器人提交。",
       "write_pull_request": "创建拉取请求",
-      "write_pull_request_description": "更改进入新分支，并附带拉取请求供你审核。"
+      "write_pull_request_description": "更改进入新分支，并附带拉取请求供您审核。"
     },
     "settings": {
       "title": "MCP 连接",
-      "description": "让 Claude、Codex、Cursor 和 Antigravity 等 AI 代理访问你的站点。创建一个令牌，然后把设置提示粘贴到你的代理中。它们的提交来自 {brand} 机器人。",
-      "connect_title": "连接你的代理",
-      "connect_description": "复制此提示并粘贴到你的 AI 代理中。它会把 {brand} 添加到代理的 MCP 设置里。令牌只显示一次。",
+      "description": "让 Claude、Codex、Cursor 和 Antigravity 等 AI 代理访问您的站点。创建一个令牌，然后把设置提示粘贴到您的代理中。它们的提交来自 {brand} 机器人。",
+      "connect_title": "连接您的代理",
+      "connect_description": "复制此提示并粘贴到您的 AI 代理中。它会把 {brand} 添加到代理的 MCP 设置里。令牌只显示一次。",
       "mcp_label": "MCP 服务器 URL",
       "copy": "复制",
       "copied": "已复制",

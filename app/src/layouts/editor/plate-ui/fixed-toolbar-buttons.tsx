@@ -3,6 +3,7 @@ import OverflowMenu from "@/editor/plate-ui/overflow-menu";
 import { RawMarkdownToolbarButton } from "@/editor/plate-ui/raw-markdown-toolbar-button";
 import { ToolbarGroup } from "@/editor/plate-ui/toolbar";
 import {
+  AI_ICON_WITH_TEXT,
   CONTAINER_MD_BREAKPOINT,
   FLOAT_BUTTON_WIDTH,
   HEADING_ICON_ONLY,
@@ -14,16 +15,19 @@ import {
   STANDARD_ICON_WIDTH,
   type ToolbarOverrideType,
 } from "@/editor/plate-ui/toolbar-overrides";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { useIsEditorAiEnabled } from "@/hooks/use-ai-access";
 import { useFeatureAccess } from "@/hooks/use-feature-access";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useResize } from "@/hooks/use-resize";
 import { useSnippets } from "@/hooks/use-snippets";
 import { cn } from "@/lib/utils/cn";
+import { WandSparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { KEYS } from "platejs";
 import { useEditorRef } from "platejs/react";
 import React, { useMemo, useRef, useState } from "react";
 import { isActiveNode, unsupportedItemsInTable } from "../utils/plate-utils";
+import { AIToolbarButton } from "./ai-toolbar-button";
 import { CodeBlockToolbarButton } from "./code-block-toolbar-button";
 import { ExpandToolbarButton } from "./expand-editor-button";
 import { HeadingsMenu } from "./headings-dropdown";
@@ -84,6 +88,7 @@ export default function FixedToolbarButtons() {
   const tEditorToolbar = useTranslations("editor.toolbar");
   const { snippets } = useSnippets();
   const { hasAdvancedFeatures } = useFeatureAccess();
+  const isAiEnabled = useIsEditorAiEnabled();
   const isMobileMediaQuery = useMediaQuery("(max-width: 1536px)");
   const editor = useEditorRef();
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -111,6 +116,27 @@ export default function FixedToolbarButtons() {
         render: ({ noSeparator, className } = {}) => (
           <ToolbarGroup noSeparator={noSeparator} className={className}>
             <HeadingsMenu />
+          </ToolbarGroup>
+        ),
+      },
+
+      {
+        key: "ai",
+        label: tEditorToolbar("ask_ai"),
+        position: "left",
+        getWidth: (isWide) =>
+          isWide ? AI_ICON_WITH_TEXT : STANDARD_ICON_WIDTH,
+        render: ({ noSeparator, className } = {}) => (
+          <ToolbarGroup noSeparator={noSeparator} className={className}>
+            <AIToolbarButton
+              aria-label={tEditorToolbar("ask_ai")}
+              tooltip={tEditorToolbar("ai_commands")}
+            >
+              <WandSparklesIcon />
+              <span className="hidden @md/toolbar:inline">
+                {tEditorToolbar("ask_ai")}
+              </span>
+            </AIToolbarButton>
           </ToolbarGroup>
         ),
       },
@@ -310,9 +336,11 @@ export default function FixedToolbarButtons() {
       )
         return false;
       if (item.key === "expand" && isMobileMediaQuery) return false;
+      if (item.key === "ai" && (!isAiEnabled || isTableFocused)) return false;
       return true;
     });
   }, [
+    isAiEnabled,
     isTableFocused,
     snippets.length,
     hasAdvancedFeatures,

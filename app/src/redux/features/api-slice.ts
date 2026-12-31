@@ -55,6 +55,8 @@ export function isAxiosError<T = unknown>(
   return axios.isAxiosError(error);
 }
 
+const READ_TIMEOUT_MS = 30_000;
+
 const axiosBaseQuery =
   (
     {
@@ -97,6 +99,7 @@ const axiosBaseQuery =
           ...headers,
         },
         withCredentials,
+        timeout: !method || method === "GET" ? READ_TIMEOUT_MS : undefined,
       });
       if (result.data?.result) {
         return { data: result.data.result };

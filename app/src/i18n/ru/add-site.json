@@ -12,8 +12,8 @@
     "choose_provider_placeholder": "Выберите провайдера",
     "repository_label": "Репозиторий",
     "select_repository_placeholder": "Выберите репозиторий",
-    "branch_label": "Ветка (Branch)",
-    "please_wait": "Пожалуйста, подождите",
+    "branch_label": "Ветка",
+    "please_wait": "Подождите",
     "choose_branch_placeholder": "Выберите ветку",
     "no_repository_found": "Репозитории не найдены",
     "cant_see_repo": "Не видите ваш репозиторий?",
@@ -22,7 +22,7 @@
     "site_url_placeholder": "https://example.com",
     "back": "Назад",
     "create_site": "Создать сайт",
-    "project_created_success": "Проект успешно создан",
+    "project_created_success": "Проект создан",
     "something_went_wrong": "Что-то пошло не так!"
   }
 }

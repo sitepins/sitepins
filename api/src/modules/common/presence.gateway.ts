@@ -1,4 +1,5 @@
 import { isOrgMember } from "@/lib/orgAccess";
+import { onSocketEvent, readStrings } from "@/lib/socketHandler";
 import { Server as IOServer, Socket } from "socket.io";
 
 type PresenceUser = {
@@ -14,9 +15,12 @@ const rooms = new Map<
   Map<string, { user: PresenceUser; socketIds: Set<string> }>
 >();
 
-function roomKey(orgId: string, projectId: string, filePath: string) {
-  return `presence:${orgId}:${projectId}:${filePath}`;
-}
+const readFile = (payload: unknown) => {
+  const file = readStrings(payload, ["orgId", "projectId", "filePath"]);
+  if (!file) return null;
+  const { orgId, projectId, filePath } = file;
+  return { orgId, key: `presence:${orgId}:${projectId}:${filePath}` };
+};
 
 function getUsersInRoom(key: string): PresenceUser[] {
   const room = rooms.get(key);
@@ -29,63 +33,63 @@ export function initPresenceGateway(io: IOServer) {
     // Track which rooms this socket has joined
     const joinedRooms = new Set<string>();
 
-    socket.on(
-      "join-file",
-      async (data: { orgId: string; projectId: string; filePath: string }) => {
-        // Identity comes from the authenticated session, not the client — a
-        // client can neither impersonate another user nor leak a stranger's
-        // email into a room it shouldn't see.
-        const authUser = socket.data.user;
-        if (!authUser?.user_id) return;
-        if (!(await isOrgMember(authUser.user_id, data.orgId))) return;
+    onSocketEvent(socket, "join-file", async (payload) => {
+      const file = readFile(payload);
+      if (!file) return;
 
-        const user: PresenceUser = {
-          id: authUser.user_id,
-          name: authUser.full_name || "Anonymous",
-          email: authUser.email || "",
-          image: authUser.image,
-        };
+      // Identity comes from the session; a client payload could be spoofed.
+      const authUser = socket.data.user;
+      if (!authUser?.user_id) return;
 
-        const key = roomKey(data.orgId, data.projectId, data.filePath);
+      const { key } = file;
+      joinedRooms.add(key);
+      let isMember = false;
+      try {
+        isMember = await isOrgMember(authUser.user_id, file.orgId);
+      } finally {
+        if (!isMember) joinedRooms.delete(key);
+      }
+      if (!isMember || !joinedRooms.has(key)) return;
 
-        if (!rooms.has(key)) {
-          rooms.set(key, new Map());
-        }
+      const user: PresenceUser = {
+        id: authUser.user_id,
+        name: authUser.full_name || "Anonymous",
+        email: authUser.email || "",
+        image: authUser.image,
+      };
 
-        const room = rooms.get(key)!;
-        const existing = room.get(user.id);
+      if (!rooms.has(key)) {
+        rooms.set(key, new Map());
+      }
 
-        if (existing) {
-          // Same user, different tab — just add socket id
-          existing.socketIds.add(socket.id);
-        } else {
-          room.set(user.id, {
-            user,
-            socketIds: new Set([socket.id]),
-          });
-        }
+      const room = rooms.get(key)!;
+      const existing = room.get(user.id);
 
-        joinedRooms.add(key);
-        socket.join(key);
-
-        // Broadcast updated presence to everyone in the room
-        io.to(key).emit("presence-update", {
-          roomKey: key,
-          users: getUsersInRoom(key),
+      if (existing) {
+        existing.socketIds.add(socket.id);
+      } else {
+        room.set(user.id, {
+          user,
+          socketIds: new Set([socket.id]),
         });
-      },
-    );
+      }
 
-    socket.on(
-      "leave-file",
-      (data: { orgId: string; projectId: string; filePath: string }) => {
-        const key = roomKey(data.orgId, data.projectId, data.filePath);
-        removeSocketFromRoom(socket, key);
-        joinedRooms.delete(key);
-      },
-    );
+      socket.join(key);
 
-    socket.on("disconnect", () => {
+      io.to(key).emit("presence-update", {
+        roomKey: key,
+        users: getUsersInRoom(key),
+      });
+    });
+
+    onSocketEvent(socket, "leave-file", (payload) => {
+      const file = readFile(payload);
+      if (!file) return;
+      joinedRooms.delete(file.key);
+      removeSocketFromRoom(socket, file.key);
+    });
+
+    onSocketEvent(socket, "disconnect", () => {
       // Clean up all rooms this socket was in
       for (const key of joinedRooms) {
         removeSocketFromRoom(socket, key);

@@ -22,7 +22,6 @@ const getSingleUserService = async (id: string): Promise<TUserType | null> => {
         image: 1,
         email: 1,
         verified: 1,
-        note: 1,
         provider: 1,
         status: 1,
         createdAt: 1,

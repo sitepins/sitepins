@@ -1,6 +1,5 @@
 "use client";
 
-import { BRAND_NAME } from "@/lib/brand";
 import { SidebarSkeleton } from "@/components/sidebar-skeleton";
 import {
   Accordion,
@@ -15,6 +14,7 @@ import { useProjectBranch } from "@/hooks/use-project-branch";
 import { useRepositoryPathSync } from "@/hooks/use-repository-path-sync";
 import { useSafeLocale } from "@/hooks/use-safe-locale";
 import { openUnlockPrompt } from "@/hooks/use-unlock-prompt";
+import { BRAND_NAME } from "@/lib/brand";
 import { getProjectDashboardMenu, getProjectSettingsMenu } from "@/lib/menu";
 import { cn } from "@/lib/utils/cn";
 import { normalizeGitProvider } from "@/lib/utils/provider-checker";
@@ -25,13 +25,13 @@ import { useGetOrgsQuery } from "@/redux/features/orgs/org-api";
 import { useGetProjectQuery } from "@/redux/features/project/project-api";
 import { useGetProvidersQuery } from "@/redux/features/provider/provider-api";
 import { useAppDispatch } from "@/redux/store";
-import { TFiles } from "@/types";
+import { TArrangement, TFiles } from "@/types";
 import { FileCode2, FileCog, FileTypeCorner } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { notFound, usePathname } from "next/navigation";
 import path from "path";
-import { Suspense, use, useEffect, useState } from "react";
+import { Suspense, use, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { GlobalSearch } from "../_components/global-search";
 import CodeMenu from "./_components/code-menu";
@@ -40,6 +40,42 @@ import ContentMenu from "./_components/content-menu";
 import ProjectHeader from "./_components/project-header";
 import ProjectSidebar from "./_components/project-sidebar";
 import RepoAccessBanner from "./_components/repo-access-banner";
+
+function arrangeFiles(
+  files: TFiles[],
+  content: string,
+  arrangements: TArrangement[] | undefined,
+): TFiles[] {
+  if (!content) return [];
+  if (!arrangements?.length) return files;
+
+  return arrangements.flatMap(({ type, groupName, targetPath }): TFiles[] => {
+    if (type === "folder") {
+      return [
+        {
+          name: groupName,
+          path: `content/${slugify(groupName)}`,
+          sha: null,
+          isFile: false,
+        },
+      ];
+    }
+    if (type !== "file" && type !== "heading") return [];
+    return [
+      {
+        name: groupName,
+        ...(type === "file" && { realPath: `content/${targetPath}` }),
+        path: groupName
+          ? `content/${slugify(groupName)}${path.extname(targetPath)}`
+          : `content/${targetPath}`,
+        children: [],
+        sha: null,
+        type,
+        isFile: type === "file",
+      },
+    ];
+  });
+}
 
 export default function Layout(
   props: LayoutProps<"/[locale]/[orgId]/[projectId]">,
@@ -111,11 +147,7 @@ export default function Layout(
       providerMismatch,
   });
 
-  const {
-    data,
-    isLoading: isTreesLoading,
-    isSuccess: isTreesLoaded,
-  } = useGitTrees("", {
+  const { data, isLoading: isTreesLoading } = useGitTrees("", {
     recursive: true,
     skip:
       !config.token ||
@@ -125,7 +157,7 @@ export default function Layout(
       providerMismatch,
   });
 
-  const { trees = [] } = data || {};
+  const trees = data?.trees;
 
   useEffect(() => {
     return () => {
@@ -139,69 +171,18 @@ export default function Layout(
     isOrgsLoading ||
     isProjectLoading ||
     isProviderLoading ||
-    isTreesLoading ||
     isSiteSettingLoading ||
     !config.token;
 
-  const arrangements = config.arrangement;
-  const folderList = (files: TFiles[]): TFiles[] => {
-    // Guard clause for when files is null/undefined
-    if (!files) {
-      return [];
-    }
-
-    // Guard clause for config
-    if (!config.content) {
-      return [];
-    }
-
-    // If no arrangements or no feature access, return original files
-    if (!hasAdvancedFeatures || !arrangements || arrangements.length <= 0) {
-      return files;
-    }
-
-    return arrangements?.reduce<TFiles[]>((acc, curr) => {
-      if (curr.type === "file" || curr.type === "heading") {
-        const name = curr.groupName;
-        const type = curr.type;
-        const { base: _base, dir: _dir } = path.parse(curr.targetPath);
-        return [
-          ...acc,
-          {
-            name: name,
-            ...(curr.type === "file" && {
-              realPath: `content/${curr.targetPath}`,
-            }),
-            path: curr.groupName
-              ? `content/${slugify(curr.groupName)}${path.extname(curr.targetPath)}`
-              : `content/${curr.targetPath}`,
-            children: [],
-            sha: null,
-            type: type === "heading" ? "heading" : "file",
-            isFile: type === "file",
-          },
-        ];
-      } else if (curr.type === "folder") {
-        return [
-          ...acc,
-          {
-            name: curr.groupName,
-            path: `content/${slugify(curr.groupName)}`,
-            sha: null,
-            isFile: false,
-          },
-        ];
-      }
-      return acc;
-    }, []);
-  };
-
-  let files = [] as TFiles[];
-
-  if (isTreesLoaded) {
-    const rootFolder = trees.find((t) => t.name === "root");
-    files = folderList(rootFolder?.children || []);
-  }
+  const files = useMemo(
+    () =>
+      arrangeFiles(
+        trees?.find((tree) => tree.name === "root")?.children ?? [],
+        config.content,
+        hasAdvancedFeatures ? config.arrangement : [],
+      ),
+    [trees, config.content, config.arrangement, hasAdvancedFeatures],
+  );
 
   const isArchived = project?.status === "archived";
 
@@ -215,7 +196,11 @@ export default function Layout(
 
   return (
     <>
-      <title>{`${project?.project_name} - ${BRAND_NAME}`}</title>
+      <title>
+        {project?.project_name
+          ? `${project.project_name} - ${BRAND_NAME}`
+          : BRAND_NAME}
+      </title>
 
       <SidebarPageLayout
         sidebar={
@@ -227,7 +212,7 @@ export default function Layout(
                 <GlobalSearch
                   open={searchOpen}
                   setOpen={setSearchOpen}
-                  files={(trees as TFiles[]) || []}
+                  files={trees ?? []}
                   config={config}
                 />
               }
@@ -247,6 +232,8 @@ export default function Layout(
               }}
               navChildren={
                 <>
+                  {!isArchived && isTreesLoading && <MenuSkeleton />}
+
                   {/* Content */}
                   {!isArchived && files.length > 0 && (
                     <ul
@@ -294,19 +281,7 @@ export default function Layout(
                             </Link>
                             <AccordionContent className="ps-1">
                               <ul>
-                                <Suspense
-                                  fallback={Array.from(
-                                    { length: 6 },
-                                    (_, index) => (
-                                      <li
-                                        key={index}
-                                        className="mb-3 last:mb-0"
-                                      >
-                                        <Skeleton className="h-3 w-full" />
-                                      </li>
-                                    ),
-                                  )}
-                                >
+                                <Suspense fallback={<SkeletonRows />}>
                                   <ContentMenu
                                     files={files}
                                     config={config}
@@ -360,22 +335,10 @@ export default function Layout(
                             </AccordionTrigger>
                             <AccordionContent className="ps-1">
                               <ul>
-                                <Suspense
-                                  fallback={Array.from(
-                                    { length: 6 },
-                                    (_, index) => (
-                                      <li
-                                        key={index}
-                                        className="mb-3 last:mb-0"
-                                      >
-                                        <Skeleton className="h-3 w-full" />
-                                      </li>
-                                    ),
-                                  )}
-                                >
+                                <Suspense fallback={<SkeletonRows />}>
                                   <CodeMenu
                                     files={
-                                      trees.find((t) => t.name === "code")
+                                      trees?.find((t) => t.name === "code")
                                         ?.children
                                     }
                                     config={config}
@@ -426,7 +389,7 @@ export default function Layout(
                               <ul>
                                 <ConfigMenu
                                   files={
-                                    trees.find((t) => t.name === "theme")
+                                    trees?.find((t) => t.name === "theme")
                                       ?.children ?? []
                                   }
                                   config={config}
@@ -467,6 +430,19 @@ export default function Layout(
     </>
   );
 }
+
+const SkeletonRows = () =>
+  Array.from({ length: 6 }, (_, index) => (
+    <li key={index} className="mb-3 last:mb-0">
+      <Skeleton className="h-3 w-full" />
+    </li>
+  ));
+
+const MenuSkeleton = () => (
+  <ul className="bg-background rounded p-3">
+    <SkeletonRows />
+  </ul>
+);
 
 const ArchiveBlocked = ({
   orgId,

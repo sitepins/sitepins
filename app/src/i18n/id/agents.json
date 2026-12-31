@@ -3,7 +3,7 @@
     "scopes": {
       "projects_read": {
         "title": "Lihat situs",
-        "description": "Menampilkan situs yang kamu pilih di bawah."
+        "description": "Situs yang Anda pilih akan ditampilkan di bawah."
       },
       "content_read": {
         "title": "Baca file",
@@ -54,13 +54,13 @@
       "write_direct": "Commit langsung",
       "write_direct_description": "Perubahan langsung masuk ke branch situs, di-commit oleh bot {brand}.",
       "write_pull_request": "Buka pull request",
-      "write_pull_request_description": "Perubahan masuk ke branch baru dengan pull request untuk kamu tinjau."
+      "write_pull_request_description": "Perubahan masuk ke branch baru dengan pull request untuk Anda tinjau."
     },
     "settings": {
       "title": "Koneksi MCP",
-      "description": "Beri agen AI seperti Claude, Codex, Cursor, dan Antigravity akses ke situsmu. Buat token, lalu tempel prompt penyiapan ke agenmu. Commit mereka berasal dari bot {brand}.",
-      "connect_title": "Hubungkan agenmu",
-      "connect_description": "Salin prompt ini dan tempel ke agen AI-mu. Prompt ini menambahkan {brand} ke pengaturan MCP agen. Token hanya ditampilkan sekali.",
+      "description": "Beri agen AI seperti Claude, Codex, Cursor, dan Antigravity akses ke situs Anda. Buat token, lalu tempel prompt penyiapan ke agen Anda. Commit mereka berasal dari bot {brand}.",
+      "connect_title": "Hubungkan agen Anda",
+      "connect_description": "Salin prompt ini dan tempel ke agen AI Anda. Prompt ini menambahkan {brand} ke pengaturan MCP agen. Token hanya ditampilkan sekali.",
       "mcp_label": "URL server MCP",
       "copy": "Salin",
       "copied": "Disalin",
@@ -89,7 +89,7 @@
       "all_sites": "Semua situs"
     },
     "editor": {
-      "external_commit": "{name} mengubah file ini melalui {agent}. Saat menerbitkan, kamu akan melihat perubahannya terlebih dahulu."
+      "external_commit": "{name} mengubah file ini melalui {agent}. Saat menerbitkan, Anda akan melihat perubahannya terlebih dahulu."
     }
   }
 }

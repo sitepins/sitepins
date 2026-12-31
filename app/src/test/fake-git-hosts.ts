@@ -78,7 +78,10 @@ export const createFakeGitHub = (initial: Record<string, string>) => {
     failTreesAfter: undefined as number | undefined,
     failContentWrites: new Set<string>(),
     treesCreated: 0,
+    truncateTree: false,
+    treeEntries: [] as { path: string; mode: string; sha: string | null }[],
     refUpdates: [] as Record<string, unknown>[],
+    contentReads: [] as string[],
     contentWrites: [] as Record<string, unknown>[],
   };
 
@@ -106,6 +109,7 @@ export const createFakeGitHub = (initial: Record<string, string>) => {
       const path = route.slice("/contents/".length);
       const current = fileAt("main", path);
       if (method === "GET") {
+        state.contentReads.push(path);
         const file = fileAt(url.searchParams.get("ref") ?? "main", path);
         if (!file) return json(404, { message: "Not Found" });
         return json(200, {
@@ -129,6 +133,37 @@ export const createFakeGitHub = (initial: Record<string, string>) => {
       });
     }
 
+    if (method === "GET" && route.startsWith("/git/trees/")) {
+      const sha = route.slice("/git/trees/".length);
+      const entries = trees.get(commits.get(sha)?.tree ?? sha);
+      if (!entries) return json(404, { message: "Not Found" });
+      const folders = new Set(
+        [...entries.keys()].flatMap((path) =>
+          path
+            .split("/")
+            .slice(0, -1)
+            .map((_, i, parts) => parts.slice(0, i + 1).join("/")),
+        ),
+      );
+      return json(200, {
+        truncated: state.truncateTree,
+        tree: [
+          ...[...folders].map((path) => ({
+            path,
+            type: "tree",
+            mode: "040000",
+            sha: `folder-${path}`,
+          })),
+          ...[...entries].map(([path, blob]) => ({
+            path,
+            type: "blob",
+            mode: path.endsWith(".sh") ? "100755" : "100644",
+            sha: blob,
+          })),
+        ],
+      });
+    }
+
     if (method === "POST" && route === "/git/blobs") {
       if (state.failBlobs)
         return json(403, { message: "Resource not accessible" });
@@ -146,6 +181,7 @@ export const createFakeGitHub = (initial: Record<string, string>) => {
       for (const entry of body.tree) {
         if (entry.sha === null) entries.delete(entry.path);
         else entries.set(entry.path, entry.sha);
+        state.treeEntries.push(entry);
       }
       return json(201, { sha: writeTree(entries) });
     }
@@ -175,22 +211,32 @@ export const createFakeGitHub = (initial: Record<string, string>) => {
     push,
     state,
     fileAt,
+    paths: () => [...headTree().keys()].sort(),
     head: () => head!,
     parentsOf: (sha: string) => commits.get(sha)!.parents,
   };
 };
 
 // ---------------------------------------------------------------------------
-// In-memory GitLab: files API plus the commits endpoint's last_commit_id check.
+// In-memory GitLab.
 // ---------------------------------------------------------------------------
 
-export const createFakeGitLab = (initial: Record<string, string>) => {
-  const files = new Map<string, { content: string; lastCommit: string }>();
+type TFakeAction = {
+  action: "create" | "update" | "delete" | "move";
+  file_path: string;
+  previous_path?: string;
+  content?: string;
+  encoding?: "text" | "base64";
+  last_commit_id?: string;
+};
+
+export const createFakeGitLab = (initial: Record<string, string | Buffer>) => {
+  const files = new Map<string, { bytes: Buffer; lastCommit: string }>();
   let seq = 0;
-  const commit = (changes: Record<string, string>) => {
+  const commit = (changes: Record<string, string | Buffer>) => {
     const id = `glcommit${++seq}`;
     for (const [path, content] of Object.entries(changes)) {
-      files.set(path, { content, lastCommit: id });
+      files.set(path, { bytes: Buffer.from(content), lastCommit: id });
     }
     return id;
   };
@@ -198,7 +244,71 @@ export const createFakeGitLab = (initial: Record<string, string>) => {
 
   const state = {
     beforeCommit: undefined as (() => void) | undefined,
-    commitBodies: [] as { actions: Record<string, unknown>[] }[],
+    commitBodies: [] as { actions: TFakeAction[] }[],
+    hideTotals: false,
+    treeRequests: 0,
+    fileReads: [] as string[],
+  };
+
+  const applyActions = (actions: TFakeAction[]) => {
+    const id = `glcommit${++seq}`;
+    const next = new Map(files);
+    for (const action of actions) {
+      const { file_path: path } = action;
+      const current = next.get(path);
+      if (
+        action.last_commit_id &&
+        current?.lastCommit !== action.last_commit_id
+      )
+        return `The file has changed since you started editing it: ${path}`;
+      if (action.action === "delete") {
+        if (!current) return "A file with this name doesn't exist";
+        next.delete(path);
+      } else if (action.action === "move") {
+        const previous = next.get(action.previous_path ?? "");
+        if (!previous) return "A file with this name doesn't exist";
+        if (current) return "A file with this name already exists";
+        next.delete(action.previous_path!);
+        next.set(path, { bytes: previous.bytes, lastCommit: id });
+      } else {
+        if (action.action === "create" && current)
+          return "A file with this name already exists";
+        if (action.action === "update" && !current)
+          return "A file with this name doesn't exist";
+        const encoding = action.encoding === "base64" ? "base64" : "utf-8";
+        const bytes = Buffer.from(action.content ?? "", encoding);
+        next.set(path, { bytes, lastCommit: id });
+      }
+    }
+    files.clear();
+    next.forEach((file, path) => files.set(path, file));
+    return { id };
+  };
+
+  const listTree = (url: URL) => {
+    state.treeRequests++;
+    const folder = url.searchParams.get("path") ?? "";
+    const prefix = folder ? `${folder}/` : "";
+    const paths = [...files.keys()].filter((path) => path.startsWith(prefix));
+    if (folder && paths.length === 0)
+      return json(404, { message: "404 invalid revision or path Not Found" });
+
+    const perPage = Math.min(
+      Number(url.searchParams.get("per_page")) || 20,
+      100,
+    );
+    const page = Number(url.searchParams.get("page")) || 1;
+    const totalPages = Math.ceil(paths.length / perPage) || 1;
+    const response = json(
+      200,
+      paths
+        .slice((page - 1) * perPage, page * perPage)
+        .map((path) => ({ path, type: "blob", mode: "100644" })),
+    );
+    response.headers.set("x-next-page", page < totalPages ? `${page + 1}` : "");
+    if (!state.hideTotals)
+      response.headers.set("x-total-pages", String(totalPages));
+    return response;
   };
 
   const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -211,21 +321,20 @@ export const createFakeGitLab = (initial: Record<string, string>) => {
     if (url.pathname === "/api/v4/user")
       return json(200, { username: "editor" });
 
-    if (route === "/repository/tree") {
-      return json(
-        200,
-        [...files.keys()].map((path) => ({ path, type: "blob" })),
-      );
-    }
+    if (route === "/repository/tree") return listTree(url);
 
     if (route.startsWith("/repository/files/")) {
-      const file = files.get(route.slice("/repository/files/".length));
+      const path = route.slice("/repository/files/".length);
+      const file = files.get(path);
+      if (method === "HEAD")
+        return new Response(null, { status: file ? 200 : 404 });
+      state.fileReads.push(path);
       if (!file) return json(404, { message: "404 File Not Found" });
       return json(200, {
-        blob_id: gitBlobSha(file.content),
+        blob_id: gitBlobSha(file.bytes.toString("utf-8")),
         last_commit_id: file.lastCommit,
         encoding: "base64",
-        content: b64(file.content),
+        content: file.bytes.toString("base64"),
       });
     }
 
@@ -235,26 +344,10 @@ export const createFakeGitLab = (initial: Record<string, string>) => {
       const hook = state.beforeCommit;
       state.beforeCommit = undefined;
       hook?.();
-      for (const action of body.actions) {
-        const current = files.get(action.file_path);
-        if (
-          action.last_commit_id &&
-          current?.lastCommit !== action.last_commit_id
-        ) {
-          return json(400, {
-            message: `The file has changed since you started editing it: ${action.file_path}`,
-          });
-        }
-      }
-      const id = commit(
-        Object.fromEntries(
-          body.actions.map((a: { file_path: string; content: string }) => [
-            a.file_path,
-            a.content,
-          ]),
-        ),
-      );
-      return json(201, { id });
+      const result = applyActions(body.actions);
+      return typeof result === "string"
+        ? json(400, { message: result })
+        : json(201, result);
     }
 
     return json(404, { message: `Unhandled ${method} ${route}` });
@@ -264,6 +357,8 @@ export const createFakeGitLab = (initial: Record<string, string>) => {
     fetch,
     commit,
     state,
-    read: (path: string) => files.get(path)?.content,
+    paths: () => [...files.keys()].sort(),
+    bytes: (path: string) => files.get(path)?.bytes,
+    read: (path: string) => files.get(path)?.bytes.toString("utf-8"),
   };
 };

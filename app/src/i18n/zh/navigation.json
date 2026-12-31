@@ -35,7 +35,7 @@
         "general": "通用",
         "configure": "配置",
         "git": "Git",
-        "schemas": "模型结构 (Schemas)",
+        "schemas": "架构",
         "snippets": "代码片段",
         "arrangement": "内容排序"
       }

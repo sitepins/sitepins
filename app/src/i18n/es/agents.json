@@ -52,7 +52,7 @@
       "permissions": "Permisos",
       "write_mode": "Cómo se guardan los cambios",
       "write_direct": "Hacer commit directamente",
-      "write_direct_description": "Los cambios van directo a la rama del sitio, con commit del bot de {brand}.",
+      "write_direct_description": "Los cambios van directos a la rama del sitio, con commits del bot de {brand}.",
       "write_pull_request": "Abrir un pull request",
       "write_pull_request_description": "Los cambios van a una rama nueva con un pull request para que lo revises."
     },
@@ -71,7 +71,7 @@
       "expires": "Caduca el {date}",
       "revoke": "Revocar",
       "revoke_title": "¿Revocar {name}?",
-      "revoke_description": "Pierde el acceso de inmediato. Los cambios que ya confirmó se quedan en el repositorio.",
+      "revoke_description": "Pierde el acceso de inmediato. Los cambios que ya hizo se quedan en el repositorio.",
       "revoked": "Acceso revocado",
       "cancel": "Cancelar",
       "token_name": "Nombre",

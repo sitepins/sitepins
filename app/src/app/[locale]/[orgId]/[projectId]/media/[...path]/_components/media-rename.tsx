@@ -13,17 +13,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
-import { GITHUB_API_VERSION, GITLAB_API_VERSION } from "@/lib/constant";
+import { useGitProvider } from "@/hooks/use-git-provider";
 import { logger } from "@/lib/logger";
-import { checkMedia } from "@/lib/utils/check-media-file";
-import { toBase64 } from "@/lib/utils/git-utils";
-import { isGitLabProvider } from "@/lib/utils/provider-checker";
 import { selectConfig } from "@/redux/features/config/slice";
 import { getGitProviderAdapter } from "@/redux/features/git/provider-adapter";
-import { useUpdateGitHubFilesMutation } from "@/redux/features/github";
-import { useUpdateGitLabFilesMutation } from "@/redux/features/gitlab";
 import { selectMediaInfo, setMedia } from "@/redux/features/media/slice";
-import { refreshDelegatedToken } from "@/redux/features/provider/delegated-token";
 import { store, useAppDispatch } from "@/redux/store";
 import { useTranslations } from "next-intl";
 import path from "path";
@@ -53,14 +47,7 @@ export default function MediaRename({
   const tMedia = useTranslations("media");
   const tCommon = useTranslations("common");
   const { media: medias } = useSelector(selectMediaInfo);
-  const [renameFile, { isLoading: isGhLoading }] =
-    useUpdateGitHubFilesMutation();
-  const [renameGitLabFile, { isLoading: isGlLoading }] =
-    useUpdateGitLabFilesMutation();
-
-  const isLoading = isGitLabProvider(config.provider)
-    ? isGlLoading
-    : isGhLoading;
+  const { movePath, isPending: isLoading } = useGitProvider();
 
   const handleRename = async () => {
     if (!newNameWithoutExt || newName === path.basename(filePath)) {
@@ -72,112 +59,13 @@ export default function MediaRename({
     const newPath = path.join(dir, newName);
 
     try {
-      // Fetch file content properly based on file type
-      const isMedia = checkMedia(filePath);
-      let content: string;
-      const authToken =
-        config.currentLoginUserToken ||
-        (await refreshDelegatedToken(store.getState, store.dispatch));
-
-      if (isGitLabProvider(config.provider)) {
-        // GitLab API always returns base64 encoded content
-        const response = await fetch(
-          `https://gitlab.com/api/${GITLAB_API_VERSION}/projects/${encodeURIComponent(config.repoName ? `${config.owner}/${config.repoName}` : config.owner)}/repository/files/${encodeURIComponent(filePath)}?ref=${config.branch}`,
-          {
-            headers: {
-              Authorization: `Bearer ${authToken}`,
-            },
-          },
-        );
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch ${filePath} from GitLab`);
-        }
-
-        const data = await response.json();
-        // GitLab API returns base64 encoded content - use as-is
-        content = data.content;
-      } else {
-        // GitHub
-        if (isMedia) {
-          // For media files, get base64 content from GitHub API
-          const response = await fetch(
-            `https://api.github.com/repos/${config.owner}/${config.repoName}/contents/${filePath}?ref=${config.branch}`,
-            {
-              headers: {
-                Authorization: `token ${authToken}`,
-                Accept: "application/vnd.github+json",
-                "X-GitHub-Api-Version": GITHUB_API_VERSION,
-              },
-            },
-          );
-
-          if (!response.ok) {
-            throw new Error(`Failed to fetch ${filePath}`);
-          }
-
-          const data = await response.json();
-          // GitHub API returns base64 encoded content for binary files
-          content = data.content.replace(/\n/g, ""); // Remove newlines from base64
-        } else {
-          // For text files, get raw content and convert to base64
-          const response = await fetch(
-            `https://api.github.com/repos/${config.owner}/${config.repoName}/contents/${filePath}?ref=${config.branch}`,
-            {
-              headers: {
-                Authorization: `token ${authToken}`,
-                Accept: "application/vnd.github.raw+json",
-                "X-GitHub-Api-Version": GITHUB_API_VERSION,
-              },
-            },
-          );
-
-          if (!response.ok) {
-            throw new Error(`Failed to fetch ${filePath}`);
-          }
-
-          const rawText = await response.text();
-          // Convert text content to base64 for the mutation
-          content = toBase64(rawText);
-        }
-      }
-
-      if (isGitLabProvider(config.provider)) {
-        await renameGitLabFile({
-          id: config.repoName
-            ? `${config.owner}/${config.repoName}`
-            : config.owner,
-          branch: config.branch,
-          message: `Rename ${path.basename(filePath)} to ${newName}`,
-          files: [
-            {
-              path: filePath,
-              delete: true,
-            },
-            {
-              path: newPath,
-              content: content,
-            },
-          ],
-        }).unwrap();
-      } else {
-        await renameFile({
-          owner: config.owner,
-          repo: config.repoName,
-          message: `Rename ${path.basename(filePath)} to ${newName}`,
-          tree: config.branch,
-          files: [
-            {
-              path: filePath,
-              delete: true,
-            },
-            {
-              path: newPath,
-              content: content,
-            },
-          ],
-        }).unwrap();
-      }
+      const result = await movePath({
+        from: filePath,
+        to: newPath,
+        message: `Rename ${path.basename(filePath)} to ${newName}`,
+        isFolder: false,
+      });
+      if (result.error) throw result.error;
 
       // Update local media state to reflect change immediately if needed,
       // though usually a re-fetch or invalidation handles this.

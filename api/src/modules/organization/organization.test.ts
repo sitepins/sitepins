@@ -371,6 +371,30 @@ describe("Organization Module", () => {
       });
     });
 
+    describe("getOrganizationsByUserService", () => {
+      it("counts projects without returning them, and hides private member fields", async () => {
+        aggregateMock.mockResolvedValueOnce([
+          { org_id: "org-1", projectCount: 2 },
+          { org_id: "org-2", projectCount: 0 },
+        ]);
+
+        const { organizationService } =
+          await import("./organization.service.js");
+        const result =
+          await organizationService.getOrganizationsByUserService("user-1");
+
+        expect(result.map((org) => org.org_id)).toEqual(["org-1", "org-2"]);
+        const pipeline = aggregateMock.mock.calls[0][0] as object[];
+        expect(pipeline).toContainEqual({ $project: { projects: 0 } });
+        const text = JSON.stringify(pipeline);
+        // $expr joins can't use the user_id index
+        expect(text).not.toContain("$expr");
+        for (const field of ["note", "subscribed", "provider", "password"]) {
+          expect(text).not.toContain(`"${field}"`);
+        }
+      });
+    });
+
     describe("getOrganizationService", () => {
       it("filters by org_id and user membership when userId is provided", async () => {
         aggregateMock.mockResolvedValueOnce([

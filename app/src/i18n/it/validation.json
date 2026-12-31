@@ -12,7 +12,7 @@
     "password_mismatch": "Le password non corrispondono",
     "select_provider": "Seleziona un provider.",
     "select_repository": "Seleziona un repository.",
-    "select_branch": "Seleziona un ramo.",
+    "select_branch": "Seleziona un branch.",
     "project_required": "Il nome del progetto è obbligatorio",
     "select_file_type": "Seleziona il tipo di file",
     "select_frontmatter_type": "Seleziona il tipo di frontmatter",

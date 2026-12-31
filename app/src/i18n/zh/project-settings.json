@@ -4,9 +4,9 @@
       "form": {
         "title": "项目设置",
         "description": "更新您的项目信息。",
-        "demo_error": "这是一个演示网站，您无法更新它",
-        "success": "网站更新成功",
-        "site_name": "网站名称",
+        "demo_error": "这是一个演示站点，您无法更新它",
+        "success": "站点更新成功",
+        "site_name": "站点名称",
         "website": "网站（可选）"
       },
       "archive": {
@@ -57,37 +57,37 @@
       },
       "avatar": {
         "title": "项目缩略图",
-        "description": "添加照片使您的网站图像独一无二。",
-        "demo_error": "这是一个演示网站，您无法更新它",
-        "success": "网站更新成功"
+        "description": "添加照片使您的站点图像独一无二。",
+        "demo_error": "这是一个演示站点，您无法更新它",
+        "success": "站点更新成功"
       }
     },
     "git": {
       "repo": {
-        "title": "Git 存储库",
-        "description_connected": "您的项目当前已连接到一个存储库。",
-        "description_disconnected": "将您的项目连接到一个 Git 存储库以管理您的内容。",
+        "title": "Git 仓库",
+        "description_connected": "您的项目当前已连接到一个仓库。",
+        "description_disconnected": "将您的项目连接到一个 Git 仓库以管理您的内容。",
         "connected_at": "已连接 {time}",
         "provider_label": "选择提供商",
         "select_provider_placeholder": "选择一个提供商",
-        "select_repo_label": "存储库",
-        "select_repo_placeholder": "选择一个存储库",
-        "no_repo_found": "未找到存储库",
+        "select_repo_label": "仓库",
+        "select_repo_placeholder": "选择一个仓库",
+        "no_repo_found": "未找到仓库",
         "please_wait": "请稍候...",
-        "cant_see_repo": "在这里看不到您的存储库？",
+        "cant_see_repo": "在这里看不到您的仓库？",
         "configure_on": "在 {provider} 上配置",
         "branch_label": "分支",
         "choose_branch_placeholder": "选择一个分支",
         "disconnect_btn": "断开连接",
         "disconnect_confirm_title": "您确定吗？",
-        "disconnect_confirm_desc": "此操作将断开存储库与 {brand} 的连接。您可以稍后随时重新连接。",
-        "connect_repo_btn": "连接存储库",
+        "disconnect_confirm_desc": "此操作将断开仓库与 {brand} 的连接。您可以稍后随时重新连接。",
+        "connect_repo_btn": "连接仓库",
         "error_missing_info": "缺少项目或组织信息",
-        "success_disconnect": "存储库断开连接成功",
-        "error_disconnect": "存储库断开连接失败",
-        "error_no_repo_branch": "请选择存储库和分支",
-        "success_connect": "存储库连接成功",
-        "error_connect": "存储库连接失败"
+        "success_disconnect": "仓库断开连接成功",
+        "error_disconnect": "仓库断开连接失败",
+        "error_no_repo_branch": "请选择仓库和分支",
+        "success_connect": "仓库连接成功",
+        "error_connect": "仓库连接失败"
       },
       "branch": {
         "title": "分支管理",
@@ -101,7 +101,7 @@
         "update_branch_btn": "更新分支",
         "success_message": "分支更新成功！",
         "error_missing_info": "缺少项目或组织信息",
-        "error_no_repo": "未连接存储库",
+        "error_no_repo": "未连接仓库",
         "error_generic": "更新分支失败"
       }
     },

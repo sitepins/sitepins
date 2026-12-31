@@ -1,17 +1,17 @@
 {
   "schema": {
     "types": {
-      "string": "Chuỗi (String)",
-      "number": "Số (Number)",
+      "string": "Chuỗi",
+      "number": "Số",
       "boolean": "Boolean",
       "media": "Media",
-      "gallery": "Bộ sưu tập (Gallery)",
-      "array": "Mảng (Array)",
-      "date": "Ngày tháng (Date)",
-      "object": "Đối tượng (Object)"
+      "gallery": "Bộ sưu tập",
+      "array": "Mảng",
+      "date": "Ngày tháng",
+      "object": "Đối tượng"
     },
     "fields": {
-      "label": "Nhãn hiển thị (Label)",
+      "label": "Nhãn",
       "name": "Tên trường",
       "type": "Loại trường",
       "placeholder": {
@@ -22,8 +22,8 @@
       "description": "Mô tả",
       "default_value": "Giá trị mặc định",
       "boolean": {
-        "true": "Đúng (True)",
-        "false": "Sai (False)"
+        "true": "Đúng",
+        "false": "Sai"
       },
       "input_style": {
         "label": "Kiểu nhập liệu",

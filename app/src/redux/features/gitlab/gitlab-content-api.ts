@@ -5,18 +5,24 @@ import { logger } from "@/lib/logger";
 import { checkMedia } from "@/lib/utils/check-media-file";
 import { parseContentJson } from "@/lib/utils/content-serializer";
 import { fmDetector } from "@/lib/utils/frontmatter-detector";
-import { pathToDir } from "@/lib/utils/path-to-dir";
-import { store } from "@/redux/store";
+import { pathToDir, treeConfigKey } from "@/lib/utils/path-to-dir";
+import { RootState, store } from "@/redux/store";
 import { TConfig, TFiles, TTree } from "@/types";
 import path from "path";
+import { upsertFileMetadata } from "../config/meta-slice";
 import { updateConfig } from "../config/slice";
+import { loadFileDates, TDatedFile } from "../git/file-dates";
 import {
   encodeProjectPath,
+  GITLAB_GRAPHQL,
   gitlabApi,
   type TGitLabQueryArgs,
+  type TGitLabQueryError,
 } from "./gitlab-api";
+import { listGitLabTree } from "./gitlab-tree";
 import {
   TGitLabBranch,
+  TGitLabCommit,
   TGitLabFile,
   TGitLabProject,
   TGitLabProjectParams,
@@ -42,6 +48,35 @@ import {
 
 import { Framework } from "@/lib/utils/framework-detector";
 import { parseSnippetFile } from "@/lib/utils/git-utils";
+
+const MAX_TREE_PAGES = 50;
+// GitLab refuses a query that asks about more than about 15 files.
+const FILES_PER_DATE_REQUEST = 10;
+
+type TFileDatesResponse = {
+  data?: {
+    project?: {
+      repository?: Record<
+        string,
+        { lastCommit?: { committedDate?: string } | null } | null
+      > | null;
+    } | null;
+  };
+};
+
+const fileDatesQuery = (paths: string[]) => `
+  query ($project: ID!, $ref: String!) {
+    project(fullPath: $project) {
+      repository {
+        ${paths
+          .map(
+            (file, index) =>
+              `f${index}: tree(ref: $ref, path: ${JSON.stringify(file)}) { lastCommit { committedDate } }`,
+          )
+          .join("\n")}
+      }
+    }
+  }`;
 
 /**
  * Convert GitLab tree items to the TTree format used by the app
@@ -180,49 +215,24 @@ export const gitlabContentApi = gitlabApi.injectEndpoints({
       TGitLabTreeParams & { config: TConfig }
     >({
       queryFn: async (arg, _api, _extraOptions, baseQuery) => {
-        const {
-          id,
-          path: treePath,
-          ref,
-          recursive = true,
-          per_page = 100,
-        } = arg;
-        const projectPath = encodeProjectPath(String(id));
-        let allItems: TGitLabTreeItem[] = [];
-        let page = 1;
-        let hasNextPage = true;
-        const MAX_PAGES = 50; // Safety limit (5000 files)
-
-        while (hasNextPage && page <= MAX_PAGES) {
-          const result = await baseQuery({
-            endpoint: `/projects/${projectPath}/repository/tree`,
-            params: {
-              path: treePath,
-              ref,
-              recursive,
-              per_page,
-              page,
-            },
+        let items: TGitLabTreeItem[];
+        try {
+          const listing = await listGitLabTree(baseQuery, {
+            id: arg.id,
+            path: arg.path,
+            ref: arg.ref,
+            recursive: arg.recursive,
+            maxPages: MAX_TREE_PAGES,
           });
-
-          if (result.error) {
-            return { error: result.error };
+          items = listing.items;
+          if (listing.truncated) {
+            logger.warn("Repository tree is too large to list completely.");
           }
-
-          const data = result.data as TGitLabTreeItem[];
-          allItems = [...allItems, ...data];
-
-          const headers = result.meta?.headers;
-          const nextPage = headers?.["x-next-page"];
-
-          if (nextPage) {
-            page = parseInt(nextPage, 10);
-          } else {
-            hasNextPage = false;
-          }
+        } catch (error) {
+          return { error: error as TGitLabQueryError };
         }
 
-        const trees = convertGitLabTreeToTTree(allItems);
+        const trees = convertGitLabTreeToTTree(items);
         return {
           data: {
             trees: pathToDir(trees, arg.config),
@@ -230,7 +240,71 @@ export const gitlabContentApi = gitlabApi.injectEndpoints({
           },
         };
       },
+      serializeQueryArgs: ({ queryArgs }) => {
+        const { id, path, ref, recursive, config } = queryArgs;
+        return { id, path, ref, recursive, ...treeConfigKey(config) };
+      },
       providesTags: [{ type: "GitLabFiles", id: "LIST" }],
+    }),
+
+    getGitLabFileDates: builder.query<
+      null,
+      {
+        id: string | number;
+        project: string;
+        ref: string;
+        files: TDatedFile[];
+        withCreated: boolean;
+      }
+    >({
+      async queryFn(
+        { id, project, ref, files, withCreated },
+        api,
+        _extraOptions,
+        fetchWithBQ,
+      ) {
+        const updates = await loadFileDates(files, {
+          metadata: (api.getState() as RootState).gitMeta.files,
+          prefix: `${project}/${ref}`,
+          filesPerBatch: FILES_PER_DATE_REQUEST,
+          // The batch only knows the last commit, not the first.
+          loadBatch: withCreated
+            ? undefined
+            : async (paths) => {
+                const { data } = await fetchWithBQ({
+                  endpoint: GITLAB_GRAPHQL,
+                  method: "POST",
+                  body: {
+                    query: fileDatesQuery(paths),
+                    variables: { project, ref },
+                  },
+                });
+                const found =
+                  (data as TFileDatesResponse)?.data?.project?.repository ?? {};
+                return Object.fromEntries(
+                  paths.flatMap((file, index) => {
+                    const commitDate =
+                      found[`f${index}`]?.lastCommit?.committedDate;
+                    return commitDate ? [[file, { commitDate }]] : [];
+                  }),
+                );
+              },
+          loadOne: async (filePath) => {
+            const { data } = await fetchWithBQ({
+              endpoint: `/projects/${encodeProjectPath(String(id))}/repository/commits`,
+              params: { ref_name: ref, path: filePath, per_page: 100 },
+            });
+            const commits = (data as TGitLabCommit[] | undefined) ?? [];
+            if (commits.length === 0) return undefined;
+            return {
+              commitDate: commits[0].committed_date,
+              createdDate: commits[commits.length - 1].committed_date,
+            };
+          },
+        });
+        api.dispatch(upsertFileMetadata(updates));
+        return { data: null };
+      },
     }),
 
     /**
@@ -248,7 +322,7 @@ export const gitlabContentApi = gitlabApi.injectEndpoints({
     >({
       query: ({ id, file_path, ref }) => ({
         endpoint: `/projects/${encodeProjectPath(String(id))}/repository/files/${encodeURIComponent(file_path)}`,
-        params: { ref, _nocache: Date.now() },
+        params: { ref },
       }),
       providesTags: (_result, _error, arg) => [
         {
@@ -496,6 +570,7 @@ export const {
   useGetGitLabUserProjectsQuery,
   useGetGitLabTreesQuery,
   useGetGitLabContentQuery,
+  useGetGitLabFileDatesQuery,
   useLazyGetGitLabContentQuery,
   useGetGitLabRawContentQuery,
   useGetGitLabImageQuery,

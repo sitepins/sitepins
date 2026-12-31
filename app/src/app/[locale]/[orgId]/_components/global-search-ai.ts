@@ -1,4 +1,4 @@
-import { getAICredential } from "@/editor/plugins/copilot-kit";
+import { getAICredential } from "@/lib/ai/ai-credential";
 import type {
   TSearchAssistResult,
   TSearchIndexFile,

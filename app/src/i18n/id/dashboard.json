@@ -11,7 +11,7 @@
         "as_bot": "Bertindak sebagai Bot",
         "as_bot_desc": "Semua tindakan repositori akan dikaitkan dengan bot sistem. Hal ini memastikan jejak audit yang konsisten dan merupakan pengaturan yang direkomendasikan untuk alur kerja otomatis.",
         "updated": "Preferensi rekan penulis diperbarui",
-        "error": "Gagal memperbarui preferensi yang meniru identitas"
+        "error": "Gagal memperbarui preferensi penulis commit"
       },
       "language": {
         "title": "Bahasa",
@@ -71,8 +71,8 @@
       "delete": {
         "title": "Hapus Akun",
         "description": "Peringatan: Tindakan ini tidak dapat dibatalkan. Ini akan menghapus akun Anda secara permanen dan menghapus semua data Anda dari server kami.",
-        "confirm_label": "Ketik <strong>HAPUS</strong> untuk mengonfirmasi",
-        "confirm_placeholder": "Ketik HAPUS di sini",
+        "confirm_label": "Ketik <strong>DELETE</strong> untuk mengonfirmasi",
+        "confirm_placeholder": "Ketik DELETE di sini",
         "button": "Hapus Akun",
         "reason_title": "Apa alasan utama Anda menghapus akun Anda?",
         "other_reason_label": "Alasan lain (maks 200 karakter)",
@@ -102,7 +102,7 @@
       "model_placeholder": "Pilih Model",
       "api_key_label": "Kunci API",
       "api_key_placeholder": "Masukkan kunci API Anda",
-      "show": "Tunjukkan",
+      "show": "Tampilkan",
       "hide": "Sembunyikan",
       "copilot_title": "Saran Pelengkapan Otomatis",
       "copilot_description": "Menyarankan pelengkapan otomatis untuk baris saat ini ketika Anda mengetik di editor.",
@@ -151,8 +151,8 @@
     "site_url_unavailable": "URL situs tidak tersedia",
     "og_image_unavailable": "Gambar OG tidak tersedia",
     "website": "Situs web",
-    "edit_website": "Sunting Situs Web",
-    "build_status": "Bangun Status",
+    "edit_website": "Edit Situs Web",
+    "build_status": "Status Build",
     "last_updated": "Terakhir Diperbarui",
     "source": "Sumber",
     "recently": "baru-baru ini",

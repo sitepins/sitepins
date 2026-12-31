@@ -19,7 +19,7 @@
       "view_request": "查看请求",
       "create_request": "创建 {provider} 请求",
       "title": "标题",
-      "description_optional": "描述 (可选)",
+      "description_optional": "描述（可选）",
       "placeholder_title": "功能标题",
       "placeholder_description": "描述您的更改...",
       "merge_into": "将 {head} 合并到 {base}",
@@ -57,7 +57,7 @@
     },
     "git": {
       "recent_activities": "最近的 Git 动态",
-      "recent_commits": "存储库中的最近提交",
+      "recent_commits": "仓库中的最近提交",
       "revert": "还原",
       "reset": "重置",
       "commit": "提交",
@@ -65,8 +65,8 @@
       "undo_commit": "撤销提交",
       "admin_only": "只有管理员和所有者才能执行此操作",
       "restore_title": "还原到此版本",
-      "restore_description_github": "这将使您的网站完全回到这一时刻的状态。在此版本之后所做的任何更改都将被删除。",
-      "restore_description_gitlab": "这将使您的网站回到这一时刻的状态。我们将创建一个新的更新来实现这一点，因此您的历史记录保持安全。",
+      "restore_description_github": "这将使您的站点完全回到这一时刻的状态。在此版本之后所做的任何更改都将被删除。",
+      "restore_description_gitlab": "这将使您的站点回到这一时刻的状态。我们将创建一个新的更新来实现这一点，因此您的历史记录保持安全。",
       "restore_warning_github": "⚠️ 警告：这是一个永久性的更改。此分支上的所有较新更新都将被删除。仅在您想完全放弃最近的工作时使用此功能。",
       "restore_warning_gitlab": "✓ 这是安全的。您最近的工作不会被删除；我们只是根据这个旧版本创建一个新版本。",
       "undo_title": "撤销此提交",
@@ -88,9 +88,9 @@
         "rename_file": "重命名文件 {name}",
         "delete_file": "删除文件 {name}",
         "duplicate_file": "复制文件 {name}",
-        "create_schema": "创建模式 {name}",
-        "update_schema": "更新模式 {name}",
-        "delete_schema": "删除模式 {name}",
+        "create_schema": "创建架构 {name}",
+        "update_schema": "更新架构 {name}",
+        "delete_schema": "删除架构 {name}",
         "update_config": "更新站点配置"
       }
     },
@@ -106,7 +106,7 @@
         },
         "configure_project": {
           "title": "配置项目",
-          "description": "设置您的存储库结构（内容文件夹、媒体根目录等）"
+          "description": "设置您的仓库结构（内容文件夹、媒体根目录等）"
         },
         "publish_content": {
           "title": "发布第一个内容",
@@ -121,7 +121,7 @@
       "deploy_to_vercel": "部署到 Vercel",
       "login_signup": "登录或注册",
       "create_account": "创建一个帐户",
-      "deploy_repo": "部署您的存储库",
+      "deploy_repo": "部署您的仓库",
       "one_click": "一键操作",
       "or": "或者",
       "already_deployed": "已经部署了？现在插入 URL",

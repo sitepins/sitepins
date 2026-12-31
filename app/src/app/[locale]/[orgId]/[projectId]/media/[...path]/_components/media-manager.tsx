@@ -20,8 +20,6 @@ const MediaManager = forwardRef<
   const { media, view } = useSelector(selectMediaInfo);
 
   useEffect(() => {
-    // Only dispatch if trees has actually changed to prevent infinite loops
-    // A simple length and path check should suffice for most cases
     const isDifferent =
       trees.length !== media.length ||
       trees.some((file, i) => file.path !== media[i]?.path);
@@ -31,11 +29,11 @@ const MediaManager = forwardRef<
     }
   }, [trees, dispatch, media]);
 
-  if (view === "list" && media.length > 0) {
-    return <ListView items={media} />;
+  if (view === "list" && trees.length > 0) {
+    return <ListView items={trees} />;
   }
 
-  return <GridView items={media} />;
+  return <GridView items={trees} />;
 });
 
 MediaManager.displayName = "MediaManager";

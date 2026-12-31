@@ -12,19 +12,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { useGitProvider } from "@/hooks/use-git-provider";
-import { GITHUB_API_VERSION, GITLAB_API_VERSION } from "@/lib/constant";
 import { logger } from "@/lib/logger";
-import { checkMedia } from "@/lib/utils/check-media-file";
 import { cn } from "@/lib/utils/cn";
 import { findFileByPath, searchByPath } from "@/lib/utils/common";
-import { toBase64 } from "@/lib/utils/git-utils";
-import { isGitLabProvider } from "@/lib/utils/provider-checker";
 import { selectConfig } from "@/redux/features/config/slice";
-import { useUpdateGitHubFilesMutation } from "@/redux/features/github";
-import { useUpdateGitLabFilesMutation } from "@/redux/features/gitlab";
 import { selectMediaInfo, setMedia } from "@/redux/features/media/slice";
-import { refreshDelegatedToken } from "@/redux/features/provider/delegated-token";
-import { store, useAppDispatch } from "@/redux/store";
+import { useAppDispatch } from "@/redux/store";
 import { TFiles } from "@/types";
 import {
   ChevronDown,
@@ -58,20 +51,12 @@ export default function MediaMove({
   const dispatch = useAppDispatch();
   const config = useSelector(selectConfig);
   const { media: medias } = useSelector(selectMediaInfo);
-  const [moveItems, { isLoading: isGhLoading }] =
-    useUpdateGitHubFilesMutation();
-  const [moveGitLabItems, { isLoading: isGlLoading }] =
-    useUpdateGitLabFilesMutation();
-
   const tMedia = useTranslations("media");
   const tCommon = useTranslations("common");
 
-  const isLoading = isGitLabProvider(config.provider)
-    ? isGlLoading
-    : isGhLoading;
   const [searchQuery, setSearchQuery] = useState("");
   const mediaRoot = config.media; // e.g., 'public/images'
-  const { useGitTrees } = useGitProvider();
+  const { useGitTrees, movePath, isPending: isLoading } = useGitProvider();
   const { data } = useGitTrees("", {
     recursive: true,
     skip: !config.owner || !config.branch || !config.token,
@@ -235,112 +220,13 @@ export default function MediaMove({
       path.basename(selectedItemsDir);
 
     try {
-      // Fetch file content properly based on file type
-      const isMedia = checkMedia(selectedItemsDir);
-      let content: string;
-      const authToken =
-        config.currentLoginUserToken ||
-        (await refreshDelegatedToken(store.getState, store.dispatch));
-
-      if (isGitLabProvider(config.provider)) {
-        // GitLab API always returns base64 encoded content
-        const response = await fetch(
-          `https://gitlab.com/api/${GITLAB_API_VERSION}/projects/${encodeURIComponent(config.repoName ? `${config.owner}/${config.repoName}` : config.owner)}/repository/files/${encodeURIComponent(selectedItemsDir)}?ref=${config.branch}`,
-          {
-            headers: {
-              Authorization: `Bearer ${authToken}`,
-            },
-          },
-        );
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch ${selectedItemsDir} from GitLab`);
-        }
-
-        const data = await response.json();
-        // GitLab API returns base64 encoded content - use as-is
-        content = data.content;
-      } else {
-        // GitHub
-        if (isMedia) {
-          // For media files, get base64 content from GitHub API
-          const response = await fetch(
-            `https://api.github.com/repos/${config.owner}/${config.repoName}/contents/${selectedItemsDir}?ref=${config.branch}`,
-            {
-              headers: {
-                Authorization: `token ${authToken}`,
-                Accept: "application/vnd.github+json",
-                "X-GitHub-Api-Version": GITHUB_API_VERSION,
-              },
-            },
-          );
-
-          if (!response.ok) {
-            throw new Error(`Failed to fetch ${selectedItemsDir}`);
-          }
-
-          const data = await response.json();
-          // GitHub API returns base64 encoded content for binary files
-          content = data.content.replace(/\n/g, ""); // Remove newlines from base64
-        } else {
-          // For text files, get raw content and convert to base64
-          const response = await fetch(
-            `https://api.github.com/repos/${config.owner}/${config.repoName}/contents/${selectedItemsDir}?ref=${config.branch}`,
-            {
-              headers: {
-                Authorization: `token ${authToken}`,
-                Accept: "application/vnd.github.raw+json",
-                "X-GitHub-Api-Version": GITHUB_API_VERSION,
-              },
-            },
-          );
-
-          if (!response.ok) {
-            throw new Error(`Failed to fetch ${selectedItemsDir}`);
-          }
-
-          const rawText = await response.text();
-          // Convert text content to base64 for the mutation
-          content = toBase64(rawText);
-        }
-      }
-
-      if (isGitLabProvider(config.provider)) {
-        await moveGitLabItems({
-          id: config.repoName
-            ? `${config.owner}/${config.repoName}`
-            : config.owner,
-          branch: config.branch,
-          message: `Move item to ${currentPath.join("/")}`,
-          files: [
-            {
-              path: selectedItemsDir,
-              delete: true,
-            },
-            {
-              path: newPath,
-              content: content,
-            },
-          ],
-        }).unwrap();
-      } else {
-        await moveItems({
-          owner: config.owner,
-          repo: config.repoName,
-          message: `Move item to ${currentPath.join("/")}`,
-          tree: config.branch,
-          files: [
-            {
-              path: selectedItemsDir,
-              delete: true,
-            },
-            {
-              path: newPath,
-              content: content,
-            },
-          ],
-        }).unwrap();
-      }
+      const result = await movePath({
+        from: selectedItemsDir,
+        to: newPath,
+        message: `Move item to ${currentPath.join("/")}`,
+        isFolder: false,
+      });
+      if (result.error) throw result.error;
 
       dispatch(
         setMedia(medias.filter((item) => item.path !== selectedItemsDir)),

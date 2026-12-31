@@ -4,6 +4,7 @@ import Container from "@/components/container";
 import EllipsisPagination from "@/components/ellipsis-pagination";
 import Search from "@/components/search";
 import { SelectItem } from "@/components/ui/select";
+import { useFolderDates } from "@/hooks/use-folder-dates";
 import { useGitProvider } from "@/hooks/use-git-provider";
 import config from "@/lib/config";
 import { schemaFolder } from "@/lib/config-dir";
@@ -29,7 +30,7 @@ import { useMemo } from "react";
 import { useSelector } from "react-redux";
 import AddFile from "./add-file";
 import CodeFileRow from "./code-file-row";
-import DirectorySkeleton from "./directory-skeleton";
+import DirectorySkeleton, { DirectoryListSkeleton } from "./directory-skeleton";
 import FileRow from "./file-row";
 import { DEFAULT_SORT, SortSelect } from "./sort-select";
 
@@ -56,6 +57,7 @@ export default function DirectoryView({
   treesData: externalTreesData,
 }: Props) {
   const tDirectoryView = useTranslations("directory-view");
+  const tCommon = useTranslations("common");
   const searchParams = useSearchParams();
   const config = useSelector(selectConfig);
   const gitMeta = useSelector(selectFileMetadata);
@@ -100,17 +102,6 @@ export default function DirectoryView({
   useGitContent(schemaPath, {
     parser: true,
     skip: isCodePath || isSingleFile,
-  });
-
-  // Fetch folder content when sorting by date to enrich metadata cache
-  const isDateSort =
-    sortValue.includes("created") || sortValue.includes("updated");
-
-  useGitContent(currentPath, {
-    skip:
-      isSingleFile ||
-      !isDateSort ||
-      (isGitLabProvider(provider) && !isSingleFile),
   });
 
   const {
@@ -162,28 +153,6 @@ export default function DirectoryView({
   const isFilesLoading = externalTreesData
     ? false
     : isTreesLoading || !isSuccess;
-
-  if (isFilesLoading) {
-    return <DirectorySkeleton isCodePath={isCodePath} />;
-  }
-
-  if (!isFilesLoading && !treesData?.trees) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center space-y-4 p-8 text-center">
-        <div className="bg-card rounded-lg border p-6">
-          <h2 className="text-destructive mb-2 text-xl font-semibold">
-            {tDirectoryView("not_found.title")}
-          </h2>
-          <p className="text-muted-foreground max-w-md">
-            {tDirectoryView("not_found.description", { path: currentPath })}
-          </p>
-          <p className="text-muted-foreground mt-2 text-sm">
-            {tDirectoryView("not_found.help")}
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   const include =
     matchedArrangement?.type === "folder"
@@ -250,6 +219,29 @@ export default function DirectoryView({
   }
 
   const filteredFiles = filterResult ?? [];
+  const isWaitingForDates = useFolderDates(filteredFiles, sortValue);
+
+  if (isFilesLoading) {
+    return <DirectorySkeleton isCodePath={isCodePath} />;
+  }
+
+  if (!isFilesLoading && !treesData?.trees) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center space-y-4 p-8 text-center">
+        <div className="bg-card rounded-lg border p-6">
+          <h2 className="text-destructive mb-2 text-xl font-semibold">
+            {tDirectoryView("not_found.title")}
+          </h2>
+          <p className="text-muted-foreground max-w-md">
+            {tDirectoryView("not_found.description", { path: currentPath })}
+          </p>
+          <p className="text-muted-foreground mt-2 text-sm">
+            {tDirectoryView("not_found.help")}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const sortDefinition =
     sorts.find((definition) => definition.value === sortValue) ??
@@ -359,74 +351,80 @@ export default function DirectoryView({
           )}
         </div>
       </div>
-      <div className="mt-3 flex-1">
-        <div
-          className={cn(
-            "space-y-3",
-            !sortedFiles.length && "h-full max-h-[calc(100%-64px)]",
-          )}
-        >
-          {sortedFiles.length > 0 && (
-            <div className="border-border bg-light text-text-strong hidden grid-cols-12 rounded-lg border py-2.5 font-semibold md:grid">
-              {isCodePath ? (
-                <>
-                  <div className="text-h6 text-primary col-span-5 flex md:px-4">
-                    {tDirectoryView("headers.file_name")}
-                  </div>
-                  <div className="text-h6 text-primary col-span-3 text-start">
-                    {tDirectoryView("headers.size")}
-                  </div>
-                  <div className="text-h6 text-primary col-span-3 text-start">
-                    {tDirectoryView("headers.last_modified")}
-                  </div>
-                  <div className="text-h6 text-primary col-span-1 flex justify-end md:pe-4">
-                    {tDirectoryView("headers.action")}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="text-h6 text-primary col-span-4 flex md:px-4">
-                    {tDirectoryView("headers.title")}
-                  </div>
-                  <div className="text-h6 text-primary col-span-2 text-start">
-                    {tDirectoryView("headers.slug")}
-                  </div>
-                  <div className="text-h6 text-primary col-span-4 text-center">
-                    {tDirectoryView("headers.last_update")}
-                  </div>
-                  <div className="text-h6 text-primary col-span-1 text-start">
-                    {tDirectoryView("headers.status")}
-                  </div>
-                  <div className="text-h6 text-primary col-span-1 flex justify-end md:pe-4">
-                    {tDirectoryView("headers.action")}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          <div className="md:[&>*:not(:last-child)]:border-border border-border h-full rounded-lg md:border [&>*:not(:last-child)]:mb-4 md:[&>*:not(:last-child)]:mb-0 md:[&>*:not(:last-child)]:border-b">
-            {sortedFiles.length > 0 ? (
-              paginatedFiles.map((file) =>
-                isCodePath ? (
-                  <CodeFileRow key={file.path} file={file} />
+      {isWaitingForDates ? (
+        <DirectoryListSkeleton isCodePath={isCodePath} />
+      ) : (
+        <div className="mt-3 flex-1">
+          <div
+            className={cn(
+              "space-y-3",
+              !sortedFiles.length && "h-full max-h-[calc(100%-64px)]",
+            )}
+          >
+            {sortedFiles.length > 0 && (
+              <div className="border-border bg-light text-text-strong hidden grid-cols-12 rounded-lg border py-2.5 font-semibold md:grid">
+                {isCodePath ? (
+                  <>
+                    <div className="text-h6 text-primary col-span-5 flex md:px-4">
+                      {tDirectoryView("headers.file_name")}
+                    </div>
+                    <div className="text-h6 text-primary col-span-3 text-start">
+                      {tDirectoryView("headers.size")}
+                    </div>
+                    <div className="text-h6 text-primary col-span-3 text-start">
+                      {tDirectoryView("headers.last_modified")}
+                    </div>
+                    <div className="text-h6 text-primary col-span-1 flex justify-end md:pe-4">
+                      {tDirectoryView("headers.action")}
+                    </div>
+                  </>
                 ) : (
-                  <FileRow key={file.path} file={file} />
-                ),
-              )
-            ) : (
-              <div className="col-span-12 flex h-full flex-col items-center justify-center space-y-4 py-8 text-center">
-                <div className="bg-muted/50 flex size-14 items-center justify-center rounded-2xl">
-                  <Folder className="size-7" />
-                </div>
-                <h2 className="text-center text-xl font-medium">
-                  {tDirectoryView("empty")}
-                </h2>
+                  <>
+                    <div className="text-h6 text-primary col-span-4 flex md:px-4">
+                      {tDirectoryView("headers.title")}
+                    </div>
+                    <div className="text-h6 text-primary col-span-2 text-start">
+                      {tDirectoryView("headers.slug")}
+                    </div>
+                    <div className="text-h6 text-primary col-span-4 text-center">
+                      {tDirectoryView("headers.last_update")}
+                    </div>
+                    <div className="text-h6 text-primary col-span-1 text-start">
+                      {tDirectoryView("headers.status")}
+                    </div>
+                    <div className="text-h6 text-primary col-span-1 flex justify-end md:pe-4">
+                      {tDirectoryView("headers.action")}
+                    </div>
+                  </>
+                )}
               </div>
             )}
+
+            <div className="md:[&>*:not(:last-child)]:border-border border-border h-full rounded-lg md:border [&>*:not(:last-child)]:mb-4 md:[&>*:not(:last-child)]:mb-0 md:[&>*:not(:last-child)]:border-b">
+              {sortedFiles.length > 0 ? (
+                paginatedFiles.map((file) =>
+                  isCodePath ? (
+                    <CodeFileRow key={file.path} file={file} />
+                  ) : (
+                    <FileRow key={file.path} file={file} />
+                  ),
+                )
+              ) : (
+                <div className="col-span-12 flex h-full flex-col items-center justify-center space-y-4 py-8 text-center">
+                  <div className="bg-muted/50 flex size-14 items-center justify-center rounded-2xl">
+                    <Folder className="size-7" />
+                  </div>
+                  <h2 className="text-center text-xl font-medium">
+                    {query
+                      ? tCommon("status.no_results")
+                      : tDirectoryView("empty")}
+                  </h2>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
       {totalPage > 1 && (
         <div className="mt-5">
           <EllipsisPagination

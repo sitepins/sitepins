@@ -33,102 +33,108 @@ export default function DirectorySkeleton({
         </div>
       </div>
 
-      <div className="mt-3 space-y-3">
-        {/* Header Skeleton */}
-        <div className="border-border bg-light rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-b-0! hover:bg-transparent">
+      <DirectoryListSkeleton isCodePath={isCodePath} />
+    </Container>
+  );
+}
+
+export function DirectoryListSkeleton({ isCodePath }: DirectorySkeletonProps) {
+  return (
+    <div className="mt-3 space-y-3">
+      {/* Header Skeleton */}
+      <div className="border-border bg-light rounded-lg border">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-b-0! hover:bg-transparent">
+              {isCodePath ? (
+                <>
+                  <TableHead className="w-[45%]">
+                    <Skeleton className="h-4 w-20" />
+                  </TableHead>
+                  <TableHead className="hidden w-[25%] text-start sm:table-cell">
+                    <Skeleton className="h-4 w-12" />
+                  </TableHead>
+                  <TableHead className="hidden w-[25%] text-start sm:table-cell">
+                    <Skeleton className="h-4 w-24" />
+                  </TableHead>
+                  <TableHead className="w-[5%]" />
+                </>
+              ) : (
+                <>
+                  <TableHead className="w-[40%]">
+                    <Skeleton className="h-4 w-16" />
+                  </TableHead>
+                  <TableHead className="hidden w-[20%] text-start sm:table-cell">
+                    <Skeleton className="h-4 w-12" />
+                  </TableHead>
+                  <TableHead className="hidden w-[30%] text-center sm:table-cell">
+                    <Skeleton className="h-4 w-24" />
+                  </TableHead>
+                  <TableHead className="w-[5%] text-start">
+                    <Skeleton className="h-4 w-12" />
+                  </TableHead>
+                  <TableHead className="w-[5%]" />
+                </>
+              )}
+            </TableRow>
+          </TableHeader>
+        </Table>
+      </div>
+
+      {/* List Rows Skeleton */}
+      <div className="border-border rounded-lg border">
+        <Table>
+          <TableBody>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <TableRow key={i} className="hover:bg-transparent">
                 {isCodePath ? (
                   <>
-                    <TableHead className="w-[45%]">
-                      <Skeleton className="h-4 w-20" />
-                    </TableHead>
-                    <TableHead className="hidden w-[25%] text-start sm:table-cell">
-                      <Skeleton className="h-4 w-12" />
-                    </TableHead>
-                    <TableHead className="hidden w-[25%] text-start sm:table-cell">
-                      <Skeleton className="h-4 w-24" />
-                    </TableHead>
-                    <TableHead className="w-[5%]" />
+                    <TableCell className="w-[45%] py-4">
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="size-5 shrink-0 rounded" />
+                        <Skeleton className="h-4 w-full max-w-40" />
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden w-[25%] sm:table-cell">
+                      <Skeleton className="h-4 w-16" />
+                    </TableCell>
+                    <TableCell className="hidden w-[25%] sm:table-cell">
+                      <Skeleton className="h-4 w-32" />
+                    </TableCell>
+                    <TableCell className="w-[5%]">
+                      <div className="flex justify-end">
+                        <Skeleton className="h-4 w-6 rounded-md" />
+                      </div>
+                    </TableCell>
                   </>
                 ) : (
                   <>
-                    <TableHead className="w-[40%]">
-                      <Skeleton className="h-4 w-16" />
-                    </TableHead>
-                    <TableHead className="hidden w-[20%] text-start sm:table-cell">
-                      <Skeleton className="h-4 w-12" />
-                    </TableHead>
-                    <TableHead className="hidden w-[30%] text-center sm:table-cell">
-                      <Skeleton className="h-4 w-24" />
-                    </TableHead>
-                    <TableHead className="w-[5%] text-start">
-                      <Skeleton className="h-4 w-12" />
-                    </TableHead>
-                    <TableHead className="w-[5%]" />
+                    <TableCell className="w-[40%] py-4">
+                      <Skeleton className="h-4 w-full max-w-48" />
+                    </TableCell>
+                    <TableCell className="hidden w-[20%] sm:table-cell">
+                      <Skeleton className="h-4 w-full max-w-24" />
+                    </TableCell>
+                    <TableCell className="hidden w-[30%] sm:table-cell">
+                      <div className="flex justify-center">
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                    </TableCell>
+                    <TableCell className="w-[5%]">
+                      <Skeleton className="h-4 w-16 rounded-full" />
+                    </TableCell>
+                    <TableCell className="w-[5%]">
+                      <div className="flex justify-end">
+                        <Skeleton className="h-4 w-6 rounded-md" />
+                      </div>
+                    </TableCell>
                   </>
                 )}
               </TableRow>
-            </TableHeader>
-          </Table>
-        </div>
-
-        {/* List Rows Skeleton */}
-        <div className="border-border rounded-lg border">
-          <Table>
-            <TableBody>
-              {Array.from({ length: 8 }).map((_, i) => (
-                <TableRow key={i} className="hover:bg-transparent">
-                  {isCodePath ? (
-                    <>
-                      <TableCell className="w-[45%] py-4">
-                        <div className="flex items-center gap-3">
-                          <Skeleton className="size-5 shrink-0 rounded" />
-                          <Skeleton className="h-4 w-full max-w-40" />
-                        </div>
-                      </TableCell>
-                      <TableCell className="hidden w-[25%] sm:table-cell">
-                        <Skeleton className="h-4 w-16" />
-                      </TableCell>
-                      <TableCell className="hidden w-[25%] sm:table-cell">
-                        <Skeleton className="h-4 w-32" />
-                      </TableCell>
-                      <TableCell className="w-[5%]">
-                        <div className="flex justify-end">
-                          <Skeleton className="h-4 w-6 rounded-md" />
-                        </div>
-                      </TableCell>
-                    </>
-                  ) : (
-                    <>
-                      <TableCell className="w-[40%] py-4">
-                        <Skeleton className="h-4 w-full max-w-48" />
-                      </TableCell>
-                      <TableCell className="hidden w-[20%] sm:table-cell">
-                        <Skeleton className="h-4 w-full max-w-24" />
-                      </TableCell>
-                      <TableCell className="hidden w-[30%] sm:table-cell">
-                        <div className="flex justify-center">
-                          <Skeleton className="h-4 w-24" />
-                        </div>
-                      </TableCell>
-                      <TableCell className="w-[5%]">
-                        <Skeleton className="h-4 w-16 rounded-full" />
-                      </TableCell>
-                      <TableCell className="w-[5%]">
-                        <div className="flex justify-end">
-                          <Skeleton className="h-4 w-6 rounded-md" />
-                        </div>
-                      </TableCell>
-                    </>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       </div>
-    </Container>
+    </div>
   );
 }

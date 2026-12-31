@@ -45,7 +45,7 @@
       "projects_all": "Alle Websites",
       "projects_all_description": "Jede Website in dieser Organisation, auch später hinzugefügte.",
       "projects_selected": "Ausgewählte Websites",
-      "projects_selected_description": "Nur die Websites, die du auswählst.",
+      "projects_selected_description": "Nur die Websites, die Sie auswählen.",
       "select_all": "Alle auswählen",
       "selected_count": "{count} von {total} ausgewählt",
       "no_projects": "Diese Organisation hat noch keine Websites.",
@@ -54,13 +54,13 @@
       "write_direct": "Direkt committen",
       "write_direct_description": "Änderungen landen direkt im Branch der Website, committet vom {brand}-Bot.",
       "write_pull_request": "Pull Request öffnen",
-      "write_pull_request_description": "Änderungen kommen in einen neuen Branch mit einem Pull Request, den du prüfst."
+      "write_pull_request_description": "Änderungen kommen in einen neuen Branch mit einem Pull Request, den Sie prüfen."
     },
     "settings": {
       "title": "MCP-Verbindung",
-      "description": "Gib KI-Agents wie Claude, Codex, Cursor und Antigravity Zugriff auf deine Websites. Erstelle ein Token und füge den Einrichtungs-Prompt in deinen Agent ein. Ihre Commits stammen vom {brand}-Bot.",
+      "description": "Geben Sie KI-Agenten wie Claude, Codex, Cursor und Antigravity Zugriff auf Ihre Websites. Erstellen Sie ein Token und fügen Sie den Einrichtungs-Prompt in Ihren Agenten ein. Deren Commits stammen vom {brand}-Bot.",
       "connect_title": "Agent verbinden",
-      "connect_description": "Kopiere diesen Prompt und füge ihn in deinen KI-Agent ein. Er fügt {brand} zu den MCP-Einstellungen des Agents hinzu. Das Token wird nur einmal angezeigt.",
+      "connect_description": "Kopieren Sie diesen Prompt und fügen Sie ihn in Ihren KI-Agenten ein. Er fügt {brand} zu den MCP-Einstellungen des Agenten hinzu. Das Token wird nur einmal angezeigt.",
       "mcp_label": "MCP-Server-URL",
       "copy": "Kopieren",
       "copied": "Kopiert",
@@ -81,15 +81,15 @@
       "create_token": "Token erstellen",
       "done": "Fertig",
       "create_title": "Zugriffstoken erstellen",
-      "create_description": "Lege fest, welche Websites der Agent erreicht und was er ändern darf.",
+      "create_description": "Legen Sie fest, welche Websites der Agent erreicht und was er ändern darf.",
       "copy_prompt": "Prompt kopieren",
       "manual_title": "Manuelle Einrichtung",
       "token_label": "Zugriffstoken",
-      "header_hint": "Sende es als Header {example}.",
+      "header_hint": "Senden Sie es als Header {example}.",
       "all_sites": "Alle Websites"
     },
     "editor": {
-      "external_commit": "{name} hat diese Datei über {agent} geändert. Beim Veröffentlichen siehst du zuerst die Änderungen."
+      "external_commit": "{name} hat diese Datei über {agent} geändert. Beim Veröffentlichen sehen Sie zuerst die Änderungen."
     }
   }
 }

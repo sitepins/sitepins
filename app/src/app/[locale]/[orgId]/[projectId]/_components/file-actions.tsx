@@ -62,6 +62,7 @@ export default function FileAction({
             className={cn("text-muted-foreground", className)}
             variant={"ghost"}
             size={"icon"}
+            aria-label={tCommon("actions.more_options")}
           >
             <Ellipsis className="text-secondary-foreground mx-auto" />
           </Button>

@@ -1,3 +1,4 @@
+import ApiError from "@/errors/ApiError";
 import { ENUM_ROLE_ORG } from "@/enums/roles";
 
 // allow only editor and admin role for organization members
@@ -12,6 +13,9 @@ export function isAssignableMemberRole(role: unknown): boolean {
 
 export function assertAssignableRole(role: unknown): void {
   if (!isAssignableMemberRole(role)) {
-    throw Error("Invalid member role. Allowed roles: admin, editor.");
+    throw new ApiError(
+      "Invalid member role. Allowed roles: admin, editor.",
+      400,
+    );
   }
 }

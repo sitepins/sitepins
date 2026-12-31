@@ -31,7 +31,8 @@ export const aiChatPlugin = AIChatPlugin.extend({
     afterEditable: AIMenu,
     node: AIAnchorElement,
   },
-  shortcuts: { show: { keys: "mod+j" } },
+  // The menu binds mod+j itself, so it can check plan and model first.
+  shortcuts: { show: null },
   useHooks: ({ editor, getOption }) => {
     useAiCommand();
 

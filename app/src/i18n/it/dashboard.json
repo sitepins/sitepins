@@ -3,12 +3,12 @@
     "preference": {
       "title": "Preferenze",
       "coauthor": {
-        "title": "Co-autorialità Git",
+        "title": "Co-autore Git",
         "description": "Scegli quale identità utilizzare per le azioni sul repository.",
-        "as_you": "Agisci come te",
+        "as_you": "A tuo nome",
         "as_you_desc": "I commit vengono creati dal bot e ti accreditano nel messaggio: come coautore se hai effettuato l'accesso con il tuo account Git, altrimenti con il tuo nome. La tua email {brand} non viene mai pubblicata.",
-        "as_you_fallback": "Ripristina automaticamente il bot se i permessi personali sono insufficienti a completare le attività.",
-        "as_bot": "Agisci come bot",
+        "as_you_fallback": "Passa automaticamente al bot se i tuoi permessi non bastano per completare l'operazione.",
+        "as_bot": "A nome del bot",
         "as_bot_desc": "Tutte le azioni del repository saranno attribuite al bot di sistema. Ciò garantisce una tracciabilità coerente ed è consigliato per flussi di lavoro automatizzati.",
         "updated": "Preferenza di co-autorialità aggiornata",
         "error": "Impossibile aggiornare la preferenza di impersonificazione"
@@ -21,7 +21,7 @@
       "theme": {
         "title": "Tema",
         "description": "Scegli il tema di colori preferito.",
-        "updated_success": "Tema aggiornato con successo",
+        "updated_success": "Tema aggiornato",
         "updated_failed": "Impossibile aggiornare il tema"
       }
     },
@@ -32,9 +32,9 @@
         "description": "Questo è il nome che verrà visualizzato sul tuo profilo.",
         "full_name": "Nome e cognome",
         "submit": "Aggiorna account",
-        "success": "Dati utente aggiornati con successo",
+        "success": "Dati utente aggiornati",
         "error": "Aggiornamento non riuscito, riprova",
-        "demo_error": "Questa azione è disabilitata in modalità demo."
+        "demo_error": "Questa azione è disattivata in modalità demo."
       },
       "password": {
         "title": "Modifica password",
@@ -42,21 +42,21 @@
         "current_password": "Password attuale",
         "new_password": "Nuova password",
         "submit": "Aggiorna password",
-        "success": "Password aggiornata con successo",
+        "success": "Password aggiornata",
         "error": "Aggiornamento non riuscito, riprova"
       },
       "set_password": {
         "title": "Imposta password",
-        "description": "Hai effettuato l'accesso con un provider social. Crea una password per abilitare ulteriori opzioni di sicurezza e metodi di accesso alternativi.",
+        "description": "Hai effettuato l'accesso con un provider social. Crea una password per attivare ulteriori opzioni di sicurezza e metodi di accesso alternativi.",
         "new_password": "Nuova password",
         "submit": "Aggiungi password",
-        "success": "Password aggiunta con successo",
-        "error": "Qualcosa è andato storto! Riprova più tardi"
+        "success": "Password aggiunta",
+        "error": "Si è verificato un errore! Riprova più tardi"
       },
       "avatar": {
         "title": "Aggiorna foto profilo",
         "description": "Rendi professionale la tua area di lavoro aggiungendo una foto.",
-        "success": "Dati utente aggiornati con successo",
+        "success": "Dati utente aggiornati",
         "error": "Aggiornamento non riuscito, riprova"
       },
       "newsletter": {
@@ -64,13 +64,13 @@
         "description": "Invieremo email occasionali su nuove funzionalità, aggiornamenti e offerte. Puoi annullare l'iscrizione in qualsiasi momento.",
         "label": "Ricevi la newsletter e gli aggiornamenti sui prodotti",
         "submit": "Salva preferenze",
-        "success_sub": "Iscrizione alla newsletter completata con successo",
-        "success_unsub": "Disiscrizione dalla newsletter completata con successo",
+        "success_sub": "Iscrizione alla newsletter completata",
+        "success_unsub": "Disiscrizione dalla newsletter completata",
         "error": "Aggiornamento non riuscito, riprova"
       },
       "delete": {
         "title": "Elimina account",
-        "description": "Avviso: Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo account e rimuoverà tutti i tuoi dati dai nostri server.",
+        "description": "Attenzione: questa azione è irreversibile. Il tuo account e tutti i tuoi dati verranno eliminati definitivamente dai nostri server.",
         "confirm_label": "Digita <strong>DELETE</strong> per confermare",
         "confirm_placeholder": "Digita DELETE qui",
         "button": "Elimina account",
@@ -87,15 +87,15 @@
           "other": "Altro"
         },
         "feedback": {
-          "demo_disabled": "L'eliminazione dell'account è disabilitata in modalità demo.",
-          "success": "Account eliminato con successo",
+          "demo_disabled": "L'eliminazione dell'account è disattivata in modalità demo.",
+          "success": "Account eliminato",
           "error": "Riprova più tardi."
         }
       }
     },
     "ai_agent": {
       "title": "Agente IA",
-      "description": "Configura il tuo provider IA per abilitare suggerimenti intelligenti sui contenuti e funzionalità di completamento automatico.",
+      "description": "Configura il tuo provider IA per attivare suggerimenti intelligenti sui contenuti e funzionalità di completamento automatico.",
       "provider_label": "Provider",
       "provider_placeholder": "Seleziona provider",
       "model_label": "Modello",
@@ -107,15 +107,15 @@
       "copilot_title": "Suggerimento di completamento automatico",
       "copilot_description": "Suggerisce un completamento automatico per la riga corrente mentre digiti nell'editor.",
       "delete_key": "Elimina chiave",
-      "delete_key_success": "Chiave API eliminata con successo",
+      "delete_key_success": "Chiave API eliminata",
       "save_changes": "Salva modifiche",
       "test_key": "Testa chiave",
       "test_success": "Connessione riuscita. La tua chiave API e il modello funzionano.",
       "test_error": "Impossibile connettersi al provider AI.",
-      "save_success": "Impostazioni salvate con successo",
-      "save_error": "Qualcosa è andato storto!",
+      "save_success": "Impostazioni salvate",
+      "save_error": "Si è verificato un errore!",
       "security_title": "Avviso di sicurezza importante",
-      "security1": "Noi **non memorizziamo la tua chiave API** nel nostro database per garantire la tua privacy e rispettare le policy di sicurezza.",
+      "security1": "Per tutelare la tua privacy e rispettare le policy di sicurezza, **non memorizziamo la tua chiave API** nel nostro database.",
       "security2": "La tua chiave viene memorizzata solo localmente nel tuo browser. Se cambi o cancelli i dati del browser, la chiave andrà persa.",
       "security3": "Conserva la tua chiave API in modo sicuro e accessibile a te, poiché non possiamo recuperarla per te.",
       "custom_model": "Inserisci manualmente",
@@ -123,27 +123,27 @@
       "custom_model_input_placeholder": "Inserisci ID modello personalizzato",
       "find_model_id": "Trova il tuo ID modello",
       "editor_ai_title": "Assistente IA dell'editor",
-      "editor_ai_description": "Abilita comandi di scrittura IA, azioni della barra degli strumenti e assistenza al codice.",
-      "copilot_enabled": "Suggerimento completamento automatico abilitato",
-      "copilot_disabled": "Suggerimento completamento automatico disabilitato",
-      "editor_ai_enabled": "Assistente IA dell'editor abilitato",
-      "editor_ai_disabled": "Assistente IA dell'editor disabilitato",
+      "editor_ai_description": "Attiva comandi di scrittura IA, azioni della barra degli strumenti e assistenza al codice.",
+      "copilot_enabled": "Suggerimento completamento automatico attivato",
+      "copilot_disabled": "Suggerimento completamento automatico disattivato",
+      "editor_ai_enabled": "Assistente IA dell'editor attivato",
+      "editor_ai_disabled": "Assistente IA dell'editor disattivato",
       "code_ai_title": "Assistente IA dell'editor di codice",
-      "code_ai_description": "Abilita copilot IA, correzione di bug e spiegazioni del codice nell'editor di codice.",
+      "code_ai_description": "Attiva copilot IA, correzione di bug e spiegazioni del codice nell'editor di codice.",
       "commit_ai_title": "Generatore di commit Git",
       "commit_ai_description": "Genera messaggi e descrizioni di commit convenzionali nella finestra di dialogo del commit.",
       "seo_ai_title": "Assistente SEO e metadati",
-      "seo_ai_description": "Abilita il riempimento automatico del frontmatter con 1 clic e i suggerimenti di SEO Doctor.",
-      "code_ai_enabled": "Assistente IA dell'editor di codice abilitato",
-      "code_ai_disabled": "Assistente IA dell'editor di codice disabilitato",
-      "commit_ai_enabled": "Generatore di commit Git abilitato",
-      "commit_ai_disabled": "Generatore di commit Git disabilitato",
-      "seo_ai_enabled": "Assistente SEO e metadati abilitato",
-      "seo_ai_disabled": "Assistente SEO e metadati disabilitato",
+      "seo_ai_description": "Attiva il riempimento automatico del frontmatter con 1 clic e i suggerimenti di SEO Doctor.",
+      "code_ai_enabled": "Assistente IA dell'editor di codice attivato",
+      "code_ai_disabled": "Assistente IA dell'editor di codice disattivato",
+      "commit_ai_enabled": "Generatore di commit Git attivato",
+      "commit_ai_disabled": "Generatore di commit Git disattivato",
+      "seo_ai_enabled": "Assistente SEO e metadati attivato",
+      "seo_ai_disabled": "Assistente SEO e metadati disattivato",
       "search_ai_title": "Copilot IA di ricerca",
-      "search_ai_description": "Abilita il Copilot IA direttamente nella barra di ricerca globale per fare domande e navigare tra i contenuti.",
-      "search_ai_enabled": "Copilot IA di ricerca abilitato",
-      "search_ai_disabled": "Copilot IA di ricerca disabilitato"
+      "search_ai_description": "Attiva il Copilot IA direttamente nella barra di ricerca globale per fare domande e navigare tra i contenuti.",
+      "search_ai_enabled": "Copilot IA di ricerca attivato",
+      "search_ai_disabled": "Copilot IA di ricerca disattivato"
     },
     "sidebar": {
       "back": "Indietro"
@@ -165,7 +165,7 @@
     },
     "archived_project": {
       "title": "Progetto archiviato",
-      "description": "Questo progetto è stato archiviato e la maggior parte delle funzionalità è disabilitata. Puoi comunque accedere alle impostazioni del progetto per ripristinarlo o modificarne lo stato.",
+      "description": "Questo progetto è stato archiviato e la maggior parte delle funzionalità è disattivata. Puoi comunque accedere alle impostazioni del progetto per ripristinarlo o modificarne lo stato.",
       "open_settings": "Apri impostazioni"
     },
     "repo_access": {

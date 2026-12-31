@@ -1,7 +1,7 @@
-import { BRAND_NAME } from "@/lib/brand";
 import { toast } from "@/components/ui/toast";
-import { IS_DEMO } from "@/lib/constant";
+import { BRAND_NAME } from "@/lib/brand";
 import { isSiteConfigPath, schemaFolder } from "@/lib/config-dir";
+import { IS_DEMO } from "@/lib/constant";
 import { logger } from "@/lib/logger";
 import { checkMedia } from "@/lib/utils/check-media-file";
 import { parseContentJson } from "@/lib/utils/content-serializer";
@@ -11,10 +11,12 @@ import {
   createGitCommitMessage,
   fromBase64,
   getGitAuthDetails,
+  runWithConcurrency,
 } from "@/lib/utils/git-utils";
 import { pathToDir } from "@/lib/utils/path-to-dir";
 import { RootState } from "@/redux/store";
 import path from "path";
+import { upsertFileMetadata } from "../config/meta-slice";
 import { updateConfig } from "../config/slice";
 import {
   assertNoConflicts,
@@ -27,14 +29,22 @@ import {
   toConflictResult,
 } from "../git/commit-conflict";
 import {
-  TCommitIdentity,
   createCommitTokenSession,
   prepareCommit,
   resolveAttributionTrailer,
+  TCommitIdentity,
 } from "../git/commit-session";
+import { publishedMetadata } from "../git/file-dates";
+import {
+  normalizeMove,
+  planMove,
+  TMovePathArgs,
+  TMoveResult,
+} from "../git/move-path";
 import { getGitProviderAdapter } from "../git/provider-adapter";
-import { encodeProjectPath, gitlabApi } from "./gitlab-api";
+import { encodeProjectPath, gitlabApi, TGitLabQueryArgs } from "./gitlab-api";
 import { gitlabContentApi } from "./gitlab-content-api";
+import { listGitLabTree } from "./gitlab-tree";
 import {
   TGitLabBranch,
   TGitLabCommit,
@@ -127,12 +137,12 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
         return tags;
       },
       serializeQueryArgs: ({ queryArgs }) => {
-        const { id, ref, path } = queryArgs;
-        return { id, ref, path };
+        const { id, ref, path, per_page } = queryArgs;
+        return { id, ref, path, per_page };
       },
       merge(currentCache, newItems, { arg }) {
         if (!newItems || !Array.isArray(newItems)) return currentCache;
-        if (!currentCache || !Array.isArray(currentCache) || arg?.page === 1) {
+        if (!Array.isArray(currentCache) || (arg?.page ?? 1) === 1) {
           return newItems;
         }
 
@@ -199,31 +209,6 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
 
           const auth_details = getGitAuthDetails("Gitlab");
 
-          let existingFiles = new Set<string>();
-          try {
-            const treeResult = await session.run((token) =>
-              fetchWithBQ({
-                endpoint: `/projects/${encodeProjectPath(String(id))}/repository/tree`,
-                params: {
-                  ref: branch,
-                  recursive: true,
-                  per_page: 1000,
-                  ...(token && { token }),
-                },
-              }),
-            );
-
-            if (treeResult.data && Array.isArray(treeResult.data)) {
-              existingFiles = new Set(
-                (treeResult.data as Array<{ path: string; type: string }>)
-                  .filter((item) => item.type === "blob")
-                  .map((item) => item.path),
-              );
-            }
-          } catch {
-            // If tree fetch fails, assume all files are new
-          }
-
           const filePaths = filteredFiles.map((f) => f.path);
           const lastCommitIds: Record<string, string> = {};
           const readRemote = async (filePath: string): Promise<RemoteFile> => {
@@ -253,23 +238,37 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
 
           await assertNoConflicts(expectedShas, filePaths, readRemote);
 
+          const unread = filteredFiles.filter(
+            (file) => !file.delete && !lastCommitIds[file.path],
+          );
+          const existing = new Set(Object.keys(lastCommitIds));
+          await runWithConcurrency(unread, 6, async (file) => {
+            const res = await session.run((token) =>
+              fetchWithBQ({
+                endpoint: `/projects/${encodeProjectPath(String(id))}/repository/files/${encodeURIComponent(file.path)}`,
+                method: "HEAD",
+                params: { ref: branch },
+                token,
+              }),
+            );
+            if (!res.error) existing.add(file.path);
+            else if (errorStatus(res.error) !== 404) {
+              throw new Error(
+                errorMessageOr(res.error, `Failed to read ${file.path}.`),
+              );
+            }
+          });
+
           // GitLab rejects an action whose file changed after
           // `last_commit_id`, closing the gap between the check and the commit.
-          const actions = convertToGitLabActions(
-            filteredFiles,
-            existingFiles,
-          ).map((action) => {
-            const lastCommitId = lastCommitIds[action.file_path];
-            if (!lastCommitId) return action;
-            return {
-              ...action,
-              action:
-                action.action === "create"
-                  ? ("update" as const)
-                  : action.action,
-              last_commit_id: lastCommitId,
-            };
-          });
+          const actions = convertToGitLabActions(filteredFiles, existing).map(
+            (action) => {
+              const lastCommitId = lastCommitIds[action.file_path];
+              return lastCommitId
+                ? { ...action, last_commit_id: lastCommitId }
+                : action;
+            },
+          );
 
           const commitResult = await session.run((token) =>
             fetchWithBQ({
@@ -285,8 +284,8 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
                 author_email: auth_details.email,
                 author_name: auth_details.name,
                 actions,
-                ...(token && { token }),
               },
+              token,
             }),
           );
 
@@ -341,6 +340,16 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
               "GitLabComparison",
               "GitLabCommitStatus",
             ]),
+          );
+
+          dispatch(
+            upsertFileMetadata(
+              publishedMetadata(
+                arg.files,
+                (getState() as RootState).gitMeta.files,
+                `${storeConfig.owner}/${storeConfig.repoName}/${arg.branch}`,
+              ),
+            ),
           );
 
           arg.files.forEach((file) => {
@@ -459,121 +468,120 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
       },
     }),
 
-    /**
-     * Rename a folder in GitLab repository
-     */
-    renameGitLabFolder: build.mutation<
-      TGitLabCreateCommitResponse,
-      {
-        id: string | number;
-        branch: string;
-        oldFolder: string;
-        newFolder: string;
-        message: string;
-        description?: string;
-      }
+    moveGitLabPath: build.mutation<
+      TMoveResult,
+      TMovePathArgs & { id: string | number; branch: string }
     >({
-      // @ts-ignore - complex queryFn
       async queryFn(
-        { id, branch, oldFolder, newFolder, message, description },
+        { id, branch, from, to, message, isFolder, copy },
         { getState, dispatch },
         _extraOptions,
         fetchWithBQ,
       ) {
-        const { config: storeConfig } = getState() as RootState;
+        if (IS_DEMO) return { data: null };
 
+        const { config: storeConfig } = getState() as RootState;
         const session = createCommitTokenSession(
           storeConfig.currentLoginUserToken,
           storeConfig.token,
         );
+        const project = `/projects/${encodeProjectPath(String(id))}/repository`;
+        const query = (args: TGitLabQueryArgs) =>
+          session.run((token) => fetchWithBQ({ ...args, token }));
+        const listFolder = async (path: string) => {
+          try {
+            const listing = await listGitLabTree(query, {
+              id,
+              ref: branch,
+              path,
+            });
+            return listing.items;
+          } catch (error) {
+            if (errorStatus(error) === 404) return [];
+            throw error;
+          }
+        };
 
         try {
+          const { source, target } = normalizeMove({ from, to });
+          if (isFolder && (await listFolder(target)).length > 0) {
+            throw new Error(`"${target}" already exists.`);
+          }
+          const entries: { path: string; type: string }[] = isFolder
+            ? await listFolder(source)
+            : [{ path: source, type: "blob" }];
+          const moves = planMove(entries, { from: source, to: target });
+
           const trailer = await resolveAttributionTrailer({
             dispatch,
             session,
             fetchUser: (token) => fetchWithBQ({ endpoint: "/user", token }),
             mapUser: gitlabAccount,
           });
+          const identity = getGitAuthDetails("Gitlab");
 
-          const auth_details = getGitAuthDetails("Gitlab");
-
-          const treeResult = await session.run((token) =>
-            fetchWithBQ({
-              endpoint: `/projects/${encodeProjectPath(String(id))}/repository/tree`,
-              params: {
-                ref: branch,
-                path: oldFolder,
-                recursive: true,
-                per_page: 1000,
-                ...(token && { token }),
-              },
-            }),
-          );
-
-          if (!treeResult.data || !Array.isArray(treeResult.data)) {
-            throw new Error("Failed to fetch folder contents.");
-          }
-
-          const filesToRename = (
-            treeResult.data as Array<{ path: string; type: string }>
-          ).filter((item) => item.type === "blob");
-
-          if (filesToRename.length === 0) {
-            throw new Error("No files found in folder to rename.");
-          }
-
-          const actions: TGitLabCommitAction[] = filesToRename.map((file) => ({
-            action: "move" as const,
-            file_path: file.path.replace(oldFolder, newFolder),
-            previous_path: file.path,
-          }));
-
-          const commitResult = await session.run((token) =>
-            fetchWithBQ({
-              endpoint: `/projects/${encodeProjectPath(String(id))}/repository/commits`,
-              method: "POST",
-              body: {
-                branch,
-                commit_message: createGitCommitMessage(
-                  `${message} by ${BRAND_NAME}`,
-                  description,
-                  trailer,
-                ),
-                author_email: auth_details.email,
-                author_name: auth_details.name,
-                actions,
-                ...(token && { token }),
-              },
-            }),
-          );
-
-          if (!commitResult.data) {
-            throw new Error("Failed to rename folder in GitLab.");
-          }
-
-          getGitProviderAdapter("Gitlab").updateAllTreeCaches(
-            dispatch,
-            getState(),
-            (draft) => {
-              const files = draft.files.filter(
-                (file) => !file.path?.startsWith(oldFolder),
-              );
-              draft.files = files;
-              draft.trees = pathToDir(files, storeConfig);
+          const actions = await runWithConcurrency(
+            moves,
+            6,
+            async (move): Promise<TGitLabCommitAction> => {
+              if (!copy) {
+                return {
+                  action: "move",
+                  file_path: move.to,
+                  previous_path: move.from,
+                };
+              }
+              const file = await query({
+                endpoint: `${project}/files/${encodeURIComponent(move.from)}`,
+                params: { ref: branch },
+              });
+              if (!file.data) throw file.error;
+              return {
+                action: "create",
+                file_path: move.to,
+                content: (file.data as TGitLabFile).content,
+                encoding: "base64",
+              };
             },
           );
 
-          return { data: commitResult.data as TGitLabCreateCommitResponse };
-        } catch (error: unknown) {
-          const err = error as Error;
+          const result = await query({
+            endpoint: `${project}/commits`,
+            method: "POST",
+            body: {
+              branch,
+              commit_message: createGitCommitMessage(
+                `${message} by ${BRAND_NAME}`,
+                undefined,
+                trailer,
+              ),
+              author_email: identity.email,
+              author_name: identity.name,
+              actions,
+            },
+          });
+          if (!result.data) throw result.error;
+
+          const commit = result.data as TGitLabCreateCommitResponse;
+          return { data: { sha: commit.id, count: moves.length } };
+        } catch (error) {
           return {
             error: {
-              status: 500,
-              message: err.message || "Failed to rename folder",
+              status: errorStatus(error) ?? 500,
+              message: errorMessageOr(error, "Failed to move files."),
             },
           };
         }
       },
+      invalidatesTags: (_result, error) =>
+        error
+          ? []
+          : [
+              { type: "GitLabCommit", id: "LIST" },
+              "GitLabComparison",
+              { type: "GitLabFiles", id: "LIST" },
+              "GitLabCommitStatus",
+            ],
     }),
 
     getGitLabCommitStatus: build.query<
@@ -713,6 +721,25 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
 
           const actions: TGitLabCommitAction[] = [];
 
+          // Kept as base64: decoding to text corrupts binaries.
+          const restore = async (
+            filePath: string,
+            action: "create" | "update",
+          ): Promise<TGitLabCommitAction> => {
+            const fileRes = await fetchWithBQ({
+              endpoint: `/projects/${encodedProjectId}/repository/files/${encodeURIComponent(filePath)}`,
+              params: { ref: sha },
+              token,
+            });
+            if (!fileRes.data) throw fileRes.error;
+            return {
+              action,
+              file_path: filePath,
+              content: (fileRes.data as TGitLabFile).content,
+              encoding: "base64",
+            };
+          };
+
           // Process each changed file to UNDO changes made since the target commit
           for (const diff of diffs) {
             if (diff.new_file) {
@@ -723,30 +750,7 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
               });
             } else if (diff.deleted_file) {
               // File was deleted since target commit, so recreate it from target commit
-              const fileRes = await fetchWithBQ({
-                endpoint: `/projects/${encodedProjectId}/repository/files/${encodeURIComponent(
-                  diff.old_path,
-                )}`,
-                params: { ref: sha },
-              });
-
-              if (!fileRes.error && fileRes.data) {
-                const fileData = fileRes.data as TGitLabFile;
-                const isMedia = checkMedia(diff.old_path);
-                let content = fileData.content || "";
-                if (!isMedia && fileData.encoding === "base64") {
-                  try {
-                    content = Buffer.from(content, "base64").toString("utf-8");
-                  } catch {}
-                }
-
-                actions.push({
-                  action: "create" as const,
-                  file_path: diff.old_path,
-                  content,
-                  encoding: isMedia ? ("base64" as const) : ("text" as const),
-                });
-              }
+              actions.push(await restore(diff.old_path, "create"));
             } else if (diff.renamed_file) {
               // File was renamed since target commit, so revert rename
               // 1. Delete the new path
@@ -756,60 +760,14 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
               });
 
               // 2. Re-create the old path from target commit content
-              const fileRes = await fetchWithBQ({
-                endpoint: `/projects/${encodedProjectId}/repository/files/${encodeURIComponent(
-                  diff.old_path,
-                )}`,
-                params: { ref: sha },
-              });
-
-              if (!fileRes.error && fileRes.data) {
-                const fileData = fileRes.data as TGitLabFile;
-                const isMedia = checkMedia(diff.old_path);
-                let content = fileData.content || "";
-                if (!isMedia && fileData.encoding === "base64") {
-                  try {
-                    content = Buffer.from(content, "base64").toString("utf-8");
-                  } catch {}
-                }
-
-                actions.push({
-                  action: "create" as const,
-                  file_path: diff.old_path,
-                  content,
-                  encoding: isMedia ? ("base64" as const) : ("text" as const),
-                });
-              }
+              actions.push(await restore(diff.old_path, "create"));
             } else {
               // File was modified, fetch content from target commit and update
               const filePath = diff.new_path || diff.old_path || diff.path;
               // Without a path the request would resolve to a file named
               // "undefined"; a pathless diff carries nothing to revert.
               if (!filePath) continue;
-              const fileRes = await fetchWithBQ({
-                endpoint: `/projects/${encodedProjectId}/repository/files/${encodeURIComponent(
-                  filePath,
-                )}`,
-                params: { ref: sha },
-              });
-
-              if (!fileRes.error && fileRes.data) {
-                const fileData = fileRes.data as TGitLabFile;
-                const isMedia = checkMedia(filePath);
-                let content = fileData.content || "";
-                if (!isMedia && fileData.encoding === "base64") {
-                  try {
-                    content = Buffer.from(content, "base64").toString("utf-8");
-                  } catch {}
-                }
-
-                actions.push({
-                  action: "update" as const,
-                  file_path: filePath,
-                  content,
-                  encoding: isMedia ? ("base64" as const) : ("text" as const),
-                });
-              }
+              actions.push(await restore(filePath, "update"));
             }
           }
 
@@ -897,7 +855,7 @@ export const gitlabCommitApi = gitlabApi.injectEndpoints({
 export const {
   useGetGitLabCommitsQuery,
   useUpdateGitLabFilesMutation,
-  useRenameGitLabFolderMutation,
+  useMoveGitLabPathMutation,
   useGetGitLabCommitStatusQuery,
   useRevertToGitLabCommitMutation,
 } = gitlabCommitApi;

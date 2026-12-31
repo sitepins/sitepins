@@ -10,11 +10,16 @@ import { selectConfig } from "@/redux/features/config/slice";
 import { TFrontmatterData } from "@/types";
 import { Folder } from "lucide-react";
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { use } from "react";
 import { useSelector } from "react-redux";
-import EditorWrapper from "../../_components/editor-wrapper";
 import { ImagePasteListener } from "../../_components/image-paste-listener";
 import { ConfigSkeleton } from "./_components/config-skeleton";
+
+const EditorWrapper = dynamic(
+  () => import("../../_components/editor-wrapper"),
+  { loading: () => <ConfigSkeleton /> },
+);
 
 export default function Configuration(
   props: PageProps<"/[locale]/[orgId]/[projectId]/config/[...path]">,

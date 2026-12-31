@@ -5,7 +5,7 @@
         "account": "Tài khoản",
         "updates": "Cập nhật",
         "support": "Hỗ trợ",
-        "ai_agent": "Trợ lý AI",
+        "ai_agent": "AI Agent",
         "mcp_connection": "Kết nối MCP",
         "preferences": "Tùy chọn",
         "source_code": "Mã nguồn"
@@ -28,7 +28,7 @@
       },
       "project_dashboard": {
         "overview": "Tổng quan",
-        "media": "Tệp đa phương tiện",
+        "media": "Phương tiện",
         "settings": "Cài đặt"
       },
       "project_settings": {

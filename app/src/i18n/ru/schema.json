@@ -109,7 +109,7 @@
       "no_fields": "Полей пока нет",
       "add_first_field": "Добавьте первое поле ниже",
       "back_to_fields": "Назад к полям",
-      "field_count": "{count, plural, =0 {0 полей} one {1 поле} other {# полей}}",
+      "field_count": "{count, plural, =0 {0 полей} one {# поле} few {# поля} many {# полей} other {# поля}}",
       "configure_field": "Настроить свойства нового поля",
       "select_field_desc": "Выберите поле из списка, чтобы изменить его настройки",
       "no_fields_yet": "Полей пока нет",

@@ -62,19 +62,16 @@ const getOrganizationsByUserService = async (userId: string) => {
         from: "projects",
         localField: "org_id",
         foreignField: "org_id",
+        pipeline: [{ $project: { _id: 1 } }],
         as: "projects",
       },
     },
     {
       $lookup: {
         from: "users",
-        let: { memberIds: "$members.user_id" },
+        localField: "members.user_id",
+        foreignField: "user_id",
         pipeline: [
-          {
-            $match: {
-              $expr: { $in: ["$user_id", "$$memberIds"] },
-            },
-          },
           {
             $project: {
               user_id: 1,
@@ -83,9 +80,6 @@ const getOrganizationsByUserService = async (userId: string) => {
               image: 1,
               verified: 1,
               role: 1,
-              provider: 1,
-              subscribed: 1,
-              note: 1,
               status: 1,
               profession: 1,
               createdAt: 1,
@@ -99,13 +93,9 @@ const getOrganizationsByUserService = async (userId: string) => {
     {
       $lookup: {
         from: "users",
-        let: { ownerId: "$owner" },
+        localField: "owner",
+        foreignField: "user_id",
         pipeline: [
-          {
-            $match: {
-              $expr: { $eq: ["$user_id", "$$ownerId"] },
-            },
-          },
           {
             $project: {
               user_id: 1,
@@ -124,14 +114,12 @@ const getOrganizationsByUserService = async (userId: string) => {
         projectCount: { $size: "$projects" },
       },
     },
+    { $project: { projects: 0 } },
   ]);
 
-  for (let index = 0; index < orgs.length; index += 1) {
-    decryptOrgSandboxToken(orgs[index]);
-    orgs[index] = await decorateOrganization(orgs[index]);
-  }
-
-  return orgs;
+  return Promise.all(
+    orgs.map((org) => decorateOrganization(decryptOrgSandboxToken(org))),
+  );
 };
 
 // get organization by id
@@ -156,6 +144,7 @@ const getOrganizationService = async ({
         from: "projects",
         localField: "org_id",
         foreignField: "org_id",
+        pipeline: [{ $project: { _id: 1 } }],
         as: "projects",
       },
     },
@@ -217,13 +206,9 @@ const getOrganizationService = async ({
     {
       $lookup: {
         from: "users",
-        let: { ownerId: "$owner" },
+        localField: "owner",
+        foreignField: "user_id",
         pipeline: [
-          {
-            $match: {
-              $expr: { $eq: ["$user_id", "$$ownerId"] },
-            },
-          },
           {
             $project: {
               user_id: 1,
@@ -276,7 +261,7 @@ const createOrganizationService = async ({
   const existing = await Organization.findOne({ org_name, owner });
 
   if (existing) {
-    throw new Error("Organization already exists");
+    throw new ApiError("Organization already exists", 409);
   }
 
   const generatedOrgId = org_id ?? (await nanoId(10));
@@ -325,7 +310,7 @@ const ensureDefaultOrganizationService = async (userId: string) => {
 
   const user = await User.findOne({ user_id: userId });
   if (!user) {
-    throw new Error("User not found");
+    throw new ApiError("User not found", 404);
   }
 
   const orgOwnerName = user.full_name?.split(" ")[0] || "User";
@@ -393,7 +378,7 @@ const addTeamMemberService = async ({
   });
 
   if (!loggedInUser) {
-    throw Error("Only admins can add team members.");
+    throw new ApiError("Only admins can add team members.", 403);
   }
 
   assertAssignableRole(teamMember.role);
@@ -402,7 +387,10 @@ const addTeamMemberService = async ({
   const invitedEmail = teamMember.email?.trim().toLowerCase();
 
   if (!invitedEmail) {
-    throw Error("An email address is required to invite a team member.");
+    throw new ApiError(
+      "An email address is required to invite a team member.",
+      400,
+    );
   }
 
   const matcher = emailMatcher(invitedEmail);
@@ -415,7 +403,7 @@ const addTeamMemberService = async ({
     (userId && loggedInUserId === userId) ||
     (inviter?.email && matcher.test(inviter.email))
   ) {
-    throw Error("You cannot add yourself.");
+    throw new ApiError("You cannot add yourself.", 400);
   }
 
   // match on both, so a pending invite cannot be duplicated by address
@@ -428,7 +416,7 @@ const addTeamMemberService = async ({
   });
 
   if (isUserExistOnMember) {
-    throw Error("User is already a member of this organization.");
+    throw new ApiError("User is already a member of this organization.", 409);
   }
 
   const member = await Organization.findOneAndUpdate(
@@ -446,7 +434,7 @@ const addTeamMemberService = async ({
   );
 
   if (!member) {
-    throw Error("Organization not found.");
+    throw new ApiError("Organization not found.", 404);
   }
 
   // send mail to the invited member
@@ -487,7 +475,7 @@ const updateRoleService = async ({
   });
 
   if (!loggedInUser) {
-    throw Error("Only admins can update team members.");
+    throw new ApiError("Only admins can update team members.", 403);
   }
 
   assertAssignableRole(teamMember.role);
@@ -495,22 +483,22 @@ const updateRoleService = async ({
   const memberRef = teamMember.user_id;
 
   if (!memberRef) {
-    throw Error("A member identifier is required.");
+    throw new ApiError("A member identifier is required.", 400);
   }
 
   if (memberRef === loggedInUserId) {
-    throw Error("You cannot change your own role.");
+    throw new ApiError("You cannot change your own role.", 403);
   }
 
   const isUserExistOnMember = await Organization.findOne({ org_id });
   const target = findMember(isUserExistOnMember, memberRef);
 
   if (!target) {
-    throw Error("User is not a member of this organization.");
+    throw new ApiError("User is not a member of this organization.", 404);
   }
 
   if (isUserExistOnMember?.owner === target.user_id) {
-    throw Error("You cannot change the owner's role.");
+    throw new ApiError("You cannot change the owner's role.", 403);
   }
 
   const memberFilter = memberSelector(target, memberRef);
@@ -570,22 +558,22 @@ const removeTeamMemberService = async ({
   });
 
   if (!loggedInUser) {
-    throw Error("Only admins can remove team members.");
+    throw new ApiError("Only admins can remove team members.", 403);
   }
 
   if (userId === loggedInUserId) {
-    throw Error("You cannot remove yourself.");
+    throw new ApiError("You cannot remove yourself.", 403);
   }
 
   const organization = await Organization.findOne({ org_id });
   const target = findMember(organization, userId);
 
   if (!target) {
-    throw Error("User is not a member of this organization.");
+    throw new ApiError("User is not a member of this organization.", 404);
   }
 
   if (organization?.owner === target.user_id) {
-    throw Error("You cannot remove the owner.");
+    throw new ApiError("You cannot remove the owner.", 403);
   }
 
   const memberFilter = memberSelector(target, userId);
@@ -732,11 +720,11 @@ const updateOrganizationStatusService = async ({
 }) => {
   const organization = await Organization.findOne({ org_id });
   if (!organization) {
-    throw new Error("Organization not found");
+    throw new ApiError("Organization not found", 404);
   }
 
   if (status === "archived" && organization.default) {
-    throw new Error("Default organization cannot be archived");
+    throw new ApiError("Default organization cannot be archived", 400);
   }
 
   return await Organization.findOneAndUpdate(
@@ -760,11 +748,11 @@ const deleteOrganizationService = async ({
   }
   const organization = await Organization.findOne(filter);
   if (!organization) {
-    throw Error("Organization not found");
+    throw new ApiError("Organization not found", 404);
   }
 
   if (organization.default) {
-    throw Error("Default organization cannot be deleted");
+    throw new ApiError("Default organization cannot be deleted", 400);
   }
 
   const projects = await Project.find({ org_id }, { project_id: 1 });

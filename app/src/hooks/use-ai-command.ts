@@ -1,11 +1,14 @@
 "use client";
 
+import { toast } from "@/components/ui/toast";
 import { aiChatPlugin } from "@/editor/plugins/ai-kit";
-import { getAICredential } from "@/editor/plugins/copilot-kit";
+import { getAICredential } from "@/lib/ai/ai-credential";
+import { readAiError } from "@/lib/ai/read-ai-error";
 import { type UseChatHelpers, useChat as useBaseChat } from "@ai-sdk/react";
 import { AIChatPlugin } from "@platejs/ai/react";
 import { BlockSelectionPlugin } from "@platejs/selection/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
+import { useTranslations } from "next-intl";
 import { useEditorRef, usePluginOption } from "platejs/react";
 import * as React from "react";
 
@@ -30,6 +33,7 @@ export type TChat = UseChatHelpers<TChatMessage>;
 export type TChatMessage = UIMessage<Record<string, never>, TMessageDataPart>;
 
 export const useAiCommand = () => {
+  const tEditorSeo = useTranslations("editor.seo");
   const editor = useEditorRef();
   const options = usePluginOption(aiChatPlugin, "chatOptions");
 
@@ -53,6 +57,11 @@ export const useAiCommand = () => {
         editor.getApi(BlockSelectionPlugin).blockSelection.deselect();
         return;
       }
+    },
+    onError(error) {
+      toast.error(readAiError(error, tEditorSeo("ai.error")));
+      // Without this the menu offers to accept a result that never came.
+      editor.getOption(AIChatPlugin, "chat").setMessages?.([]);
     },
     ...options,
   });

@@ -17,8 +17,11 @@ import { errorMessageOr } from "@/lib/utils/error";
 import { unwrapValue } from "@/lib/utils/frontmatter-value";
 import { isConfigFile } from "@/lib/utils/is-config-file";
 import { selectConfig } from "@/redux/features/config/slice";
-import { useDeleteProjectContentMutation } from "@/redux/features/project-content/project-content-api";
-import { useAppSelector } from "@/redux/store";
+import {
+  projectContentApi,
+  useDeleteProjectContentMutation,
+} from "@/redux/features/project-content/project-content-api";
+import { useAppDispatch, useAppSelector } from "@/redux/store";
 import { TField, TFrontmatterData, TState } from "@/types";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter } from "next/navigation";
@@ -43,6 +46,8 @@ type EditorWrapperProps = {
   gitSha?: string;
   isLoadedFromDbDraft?: boolean;
   hasSavedDraft?: boolean;
+  discardsDraft?: boolean;
+  onDraftDiscarded?: () => Promise<void>;
 };
 
 const EditorWrapper: React.FC<EditorWrapperProps> = memo(
@@ -58,9 +63,12 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
     gitSha,
     isLoadedFromDbDraft = false,
     hasSavedDraft = false,
+    discardsDraft,
+    onDraftDiscarded,
   }) => {
     // Defensive: schema can be undefined from callers; default to empty array
     const safeSchema = schema ?? [];
+    const dispatch = useAppDispatch();
     const config = useAppSelector(selectConfig);
     const { snippets } = useSnippets();
     const tFeedback = useTranslations("common.feedback");
@@ -128,13 +136,16 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
       // contentRef.current = content;
     }, []);
 
-    const onUpdateContentRef = useCallback((content: string) => {
-      // only once
-      if (!initRef.current) {
-        setContentRef(content);
-        initRef.current = true;
-      }
-    }, []);
+    const onUpdateContentRef = useCallback(
+      (content: string, replace = false) => {
+        // only once
+        if (replace || !initRef.current) {
+          setContentRef(content);
+          initRef.current = true;
+        }
+      },
+      [],
+    );
 
     const isFrontmatterChange = useIsChanged({ data: state?.data, baseline });
     const isContentChanged = contentRef !== markdownContent;
@@ -171,7 +182,6 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
     const commitLogic = useCommitLogic({
       socket,
       state,
-      setState,
       filePath,
       fmType,
       schema,
@@ -182,6 +192,7 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
       onReplaceContentRef,
       newPath,
       gitSha,
+      discardsDraft,
       onRenameComplete,
       onCommitSuccess: () => {
         sandboxCommitSyncRef.current();
@@ -208,7 +219,23 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
       resolvePublishConflict,
     } = commitLogic;
 
-    useFrontmatterSync(collabBase, state, setState, setBaseline);
+    // Another tab discarded the draft this one may still list.
+    const onDiscardedElsewhere = useCallback(() => {
+      const id = `${params.projectId}:${orgIdSafe}:${filePath}`;
+      dispatch(
+        projectContentApi.util.invalidateTags([{ type: "ProjectContent", id }]),
+      );
+      toast.success(tFeedback("draft_discard_success"));
+    }, [dispatch, params.projectId, orgIdSafe, filePath, tFeedback]);
+
+    useFrontmatterSync(
+      collabBase,
+      state,
+      setState,
+      baseline && { ...baseline, page_content: contentRef },
+      setBaseline,
+      onDiscardedElsewhere,
+    );
 
     const getUncommittedFile = useCallback(() => {
       const formattedContent = contentFormatter({
@@ -301,7 +328,11 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
         if (cloned) cloned.page_content = markdownContent;
         setBaseline(cloned);
         onReplaceContentRef(markdownContent);
-      }, [state, markdownContent, onReplaceContentRef]),
+        collabBase.recordDraftSaved({
+          data: state?.data ?? {},
+          body: markdownContent,
+        });
+      }, [state, markdownContent, onReplaceContentRef, collabBase]),
     });
 
     const [isDiscardingSavedDraft, setIsDiscardingSavedDraft] = useState(false);
@@ -322,6 +353,7 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
           file: filePath,
         }).unwrap();
         setHasSavedDraftState(false);
+        await onDraftDiscarded?.();
         toast.success(tFeedback("draft_discard_success"));
       } catch (err) {
         logger.error("Failed to discard saved draft:", err);
@@ -337,6 +369,7 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
       orgIdSafe,
       filePath,
       tFeedback,
+      onDraftDiscarded,
     ]);
 
     const [resetKey, setResetKey] = useState(0);
@@ -374,6 +407,12 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
       }
     }, [contentRef, baseline]);
 
+    // Leaving the page only resets this tab; teammates may still be editing.
+    const handleResetForEveryone = useCallback(() => {
+      collabBase.replaceRoom();
+      handleReset();
+    }, [collabBase, handleReset]);
+
     const isDraft = isDraftRef.current;
 
     return (
@@ -392,7 +431,7 @@ const EditorWrapper: React.FC<EditorWrapperProps> = memo(
             shouldShowEditor={shouldShowEditor}
             isDraft={isDraft}
             isLoadedFromDbDraft={isLoadedFromDbDraft && hasSavedDraftState}
-            resetValue={handleReset}
+            resetValue={handleResetForEveryone}
             hasChanges={hasChanges}
             pending={pending}
             showDraftButton={!isConfigFile(filePath)}

@@ -77,6 +77,10 @@ organizationSchema.index(
   },
 );
 
+organizationSchema.index({ org_id: 1 });
+organizationSchema.index({ owner: 1, createdAt: 1 });
+organizationSchema.index({ "members.user_id": 1 });
+
 export const Organization = model<TOrganizationType>(
   "organization",
   organizationSchema,

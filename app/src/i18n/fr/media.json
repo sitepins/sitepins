@@ -24,7 +24,7 @@
     "preview": "Aperçu du média",
     "preview_desc": "Confirmez le téléversement de ce média.",
     "rename_file": "Renommer le fichier",
-    "rename_successful": "Fichier renommé en {name} avec succès",
+    "rename_successful": "Fichier renommé en {name}",
     "error_renaming": "Une erreur est survenue lors du renommage. Veuillez réessayer.",
     "move_item": "Déplacer l'élément",
     "move_item_desc": "Choisissez l'emplacement de destination dans le dossier des images",

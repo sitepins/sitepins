@@ -52,7 +52,6 @@ const openEditor = (gitSha: string | undefined) => {
     const hook = useCommitLogic({
       socket: null,
       state: { data: { title: "Hello, edited in Sitepins" }, page_content: "" },
-      setState: vi.fn(),
       setBaseline: vi.fn(),
       filePath: PATH,
       fmType: "yaml",
@@ -147,7 +146,11 @@ describe("useCommitLogic on GitHub", () => {
 
     // This tab loaded the new version, but joined a room still on the old one.
     const editor = openEditor(gh.fileAt("main", PATH)!.sha);
-    editor.collabBase.onRoomJoined({ baseSha: original, frontmatter: null });
+    editor.collabBase.onRoomJoined({
+      baseSha: original,
+      frontmatter: null,
+      saved: null,
+    });
     await editor.prepareCommit(false, false);
 
     expect(toast.warning).toHaveBeenCalledTimes(1);
@@ -206,6 +209,7 @@ describe("useCommitLogic on GitLab", () => {
     editor.collabBase.onRoomJoined({
       baseSha: gitBlobSha(ORIGINAL),
       frontmatter: null,
+      saved: null,
     });
     await editor.prepareCommit(false, false);
 

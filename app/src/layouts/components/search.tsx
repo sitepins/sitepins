@@ -1,10 +1,10 @@
 "use client";
 
 import { cn } from "@/lib/utils/cn";
-import { Loader2, SearchIcon } from "lucide-react";
+import { Loader2, SearchIcon, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useRef, useTransition } from "react";
 import { Input } from "./ui/input";
 
 export default function Search({
@@ -23,6 +23,8 @@ export default function Search({
   placeholder?: string;
 }) {
   const tCommon = useTranslations("common");
+  const tToolbar = useTranslations("editor.toolbar");
+  const inputRef = useRef<HTMLInputElement>(null);
   const { replace } = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -64,12 +66,13 @@ export default function Search({
           )}
         </div>
         <Input
+          ref={inputRef}
           type="text"
           name="search"
           {...(value && { value })}
           id="search"
           disabled={disabled}
-          className="bg-background h-10 w-full ps-9 focus:outline-none focus-visible:ring-0"
+          className="bg-background h-10 w-full ps-9 pe-9 focus:outline-none focus-visible:ring-0"
           placeholder={placeholder || tCommon("search_placeholder")}
           spellCheck={false}
           defaultValue={params.get("q") || ""}
@@ -78,6 +81,22 @@ export default function Search({
             else handleSearch(e.target.value);
           }}
         />
+        {!onChange && params.get("q") && (
+          <button
+            type="button"
+            aria-label={tToolbar("clear")}
+            title={tToolbar("clear")}
+            onClick={() => {
+              if (!inputRef.current) return;
+              inputRef.current.value = "";
+              inputRef.current.focus();
+              handleSearch("");
+            }}
+            className="text-muted-foreground hover:text-foreground absolute inset-y-0 inset-e-0 flex w-9 cursor-pointer items-center justify-center"
+          >
+            <X className="size-4" />
+          </button>
+        )}
       </div>
     </div>
   );

@@ -71,7 +71,7 @@ export default function MediaHeader() {
               dispatch(setSortBy(value));
             }}
           >
-            <SelectTrigger className="w-full data-[size=default]:h-10 lg:w-45">
+            <SelectTrigger className="w-full data-[size=default]:h-10 lg:w-50">
               <SelectValue placeholder={tMedia("sort_by")} />
             </SelectTrigger>
             <SelectContent>
@@ -98,6 +98,10 @@ export default function MediaHeader() {
                 title={tMedia(
                   item.value === "grid" ? "view_grid" : "view_list",
                 )}
+                aria-label={tMedia(
+                  item.value === "grid" ? "view_grid" : "view_list",
+                )}
+                aria-pressed={view === item.value}
               >
                 <item.icon className="size-5" />
               </Button>

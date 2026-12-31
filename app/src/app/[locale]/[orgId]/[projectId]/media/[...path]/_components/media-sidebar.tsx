@@ -15,7 +15,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import VideoThumbnail from "@/components/video-thumbnail";
 import { useGitProvider } from "@/hooks/use-git-provider";
+import { useLastCommitDate } from "@/hooks/use-last-commit-date";
 import { isVideo } from "@/lib/utils/check-media-file";
+import { formatFileSize } from "@/lib/utils/format-file-size";
 import { cn } from "@/lib/utils/cn";
 import {
   isGitHubProvider,
@@ -42,7 +44,7 @@ import MediaUpload from "./media-upload";
 
 export default function MediaSidebar({
   children,
-  file: { isFile, name, path: filepath },
+  file: { isFile, name, path: filepath, sha },
   ...props
 }: {
   file: TFiles;
@@ -62,16 +64,14 @@ export default function MediaSidebar({
   const [moveOpen, setMoveOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const { useGitCommits, useGitImage, adapter } = useGitProvider();
+  const { useGitImage } = useGitProvider();
   const mediaPath = filepath.replace("media/", "");
 
-  const { data: commit } = useGitCommits({
-    path: mediaPath,
+  const date = useLastCommitDate(mediaPath, {
+    sha,
     skip: !selectedId,
   });
   const { data } = useGitImage(mediaPath, { skip: !selectedId });
-
-  const date = adapter.commitDate(commit?.[0]);
 
   const downloadUrl = (() => {
     if (isGitHubProvider(provider) && data?.content) {
@@ -223,7 +223,7 @@ export default function MediaSidebar({
                   readOnly
                   value={
                     data?.size
-                      ? `${Math.ceil((data?.size ?? 0) / 1024)} kb`
+                      ? formatFileSize(data.size)
                       : tMedia("not_available")
                   }
                 />

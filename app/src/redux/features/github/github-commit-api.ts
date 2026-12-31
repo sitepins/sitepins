@@ -1,7 +1,7 @@
-import { BRAND_NAME } from "@/lib/brand";
 import { toast } from "@/components/ui/toast";
-import { IS_DEMO } from "@/lib/constant";
+import { BRAND_NAME } from "@/lib/brand";
 import { isSiteConfigPath, schemaFolder } from "@/lib/config-dir";
+import { IS_DEMO } from "@/lib/constant";
 import { logger } from "@/lib/logger";
 import { checkMedia } from "@/lib/utils/check-media-file";
 import { parseContentJson } from "@/lib/utils/content-serializer";
@@ -21,6 +21,7 @@ import { TreeCache } from "@/redux/features/git/provider-args";
 import { RootState } from "@/redux/store";
 import { TTree } from "@/types";
 import path from "path";
+import { upsertFileMetadata } from "../config/meta-slice";
 import { updateConfig } from "../config/slice";
 import {
   assertNoConflicts,
@@ -37,6 +38,8 @@ import {
   resolveAttributionTrailer,
   TCommitIdentity,
 } from "../git/commit-session";
+import { publishedMetadata } from "../git/file-dates";
+import { planMove, TMovePathArgs, TMoveResult } from "../git/move-path";
 import { githubApi } from "./github-api";
 import { githubContentApi } from "./github-content-api";
 import { TGitHubOption, TGitHubPromise } from "./github-type";
@@ -133,12 +136,12 @@ export const githubCommitApi = githubApi.injectEndpoints({
       }: {
         queryArgs: TGitHubOption<"GET /repos/{owner}/{repo}/commits">;
       }) => {
-        const { owner, repo, sha, path } = queryArgs;
-        return { owner, repo, sha, path };
+        const { owner, repo, sha, path, per_page } = queryArgs;
+        return { owner, repo, sha, path, per_page };
       },
       merge(currentCache, newItems, { arg }) {
         if (!newItems || !Array.isArray(newItems)) return currentCache;
-        if (!currentCache || !Array.isArray(currentCache) || arg?.page === 1) {
+        if (!Array.isArray(currentCache) || (arg?.page ?? 1) === 1) {
           return newItems;
         }
 
@@ -909,6 +912,16 @@ export const githubCommitApi = githubApi.injectEndpoints({
             ]),
           );
 
+          dispatch(
+            upsertFileMetadata(
+              publishedMetadata(
+                arg.files,
+                (getState() as RootState).gitMeta.files,
+                `${arg.owner}/${arg.repo}/${arg.tree}`,
+              ),
+            ),
+          );
+
           arg.files.map((file) => {
             // If this file was deleted, remove its cached content and tree entry
             if (file.delete) {
@@ -1312,210 +1325,126 @@ export const githubCommitApi = githubApi.injectEndpoints({
       },
     }),
 
-    /**
-     * Rename a folder in a GitHub repository
-     *
-     * Creates a new commit that renames all files in a folder by:
-     * 1. Fetching the current tree
-     * 2. Creating entries for renamed files
-     * 3. Deleting old file entries
-     * 4. Creating a new commit with the changes
-     */
-    renameGitHubFolder: build.mutation<
-      TGitHubPromise<"PATCH /repos/{owner}/{repo}/git/refs/{ref}">,
-      Omit<TGitHubOption<"POST /repos/{owner}/{repo}/git/commits">, "files"> & {
-        message: string;
-        oldFolder: string;
-        newFolder: string;
-        description?: string;
-      }
+    // Reuses each blob sha, so binary content is never re-encoded.
+    moveGitHubPath: build.mutation<
+      TMoveResult,
+      TMovePathArgs & { owner: string; repo: string; branch: string }
     >({
-      // @ts-ignore
       async queryFn(
-        {
-          owner,
-          repo,
-          tree: branch,
-          message,
-          newFolder,
-          oldFolder,
-          description,
-        },
-        api,
-        extraOptions,
+        { owner, repo, branch, from, to, message, copy },
+        { getState, dispatch },
+        _extraOptions,
         fetchWithBQ,
       ) {
-        if (IS_DEMO) {
-          return { data: null };
-        }
-        try {
-          const { dispatch, getState } = api;
-          const { config: storeConfig } = getState() as RootState;
+        if (IS_DEMO) return { data: null };
 
-          // Only the author lookup uses the user token; the rename itself runs as the app.
+        const { config: storeConfig } = getState() as RootState;
+        const session = createCommitTokenSession(
+          storeConfig.currentLoginUserToken,
+          storeConfig.token,
+        );
+        const request = async <T>(
+          endpoint: string,
+          options: Record<string, unknown> = {},
+        ): Promise<T> => {
+          const result = await session.run((token) =>
+            fetchWithBQ({
+              endpoint,
+              options: { owner, repo, ...options, ...(token && { token }) },
+            }),
+          );
+          if (result.error) throw result.error;
+          return result.data as T;
+        };
+
+        try {
           const trailer = await resolveAttributionTrailer({
             dispatch,
-            session: createCommitTokenSession(
-              storeConfig.currentLoginUserToken,
-              storeConfig.token,
-            ),
+            session,
             fetchUser: (token) =>
               fetchWithBQ({ endpoint: "GET /user", options: { token } }),
             mapUser: githubAccount,
           });
+          const identity = getGitAuthDetails("Github");
 
-          const auth_details = getGitAuthDetails("Github");
-          const commitMessage = createGitCommitMessage(
-            `${message} by ${BRAND_NAME}`,
-            description,
-            trailer,
-          );
+          for (let attempt = 0; ; attempt++) {
+            const head = await request<TGhBranch>(
+              `GET /repos/{owner}/{repo}/branches/{branch}?_nocache=${Date.now()}`,
+              { branch },
+            );
+            const headSha = head.commit?.sha;
+            if (!headSha) throw new Error("Failed to read the branch.");
 
-          // Step 1: Get the current branch details
-          const branchResponse = await fetchWithBQ({
-            endpoint: "GET /repos/{owner}/{repo}/branches/{branch}",
-            options: { owner, repo, branch },
-          });
+            const tree = await request<{ tree: TTree[]; truncated?: boolean }>(
+              "GET /repos/{owner}/{repo}/git/trees/{tree_sha}",
+              { tree_sha: headSha, recursive: "1" },
+            );
+            if (tree.truncated) {
+              throw new Error(
+                "This repository is too large to move files safely from here.",
+              );
+            }
 
-          if (!branchResponse.data) {
-            throw new Error("Failed to fetch branch details.");
-          }
-
-          const branchData = branchResponse.data as {
-            commit: {
-              sha: string;
-            };
-          };
-          const branchSha = branchData.commit.sha;
-
-          // Step 2: Get the current tree (list of files)
-          const treeResponse = await fetchWithBQ({
-            endpoint: "GET /repos/{owner}/{repo}/git/trees/{tree_sha}",
-            options: { owner, repo, tree_sha: branchSha, recursive: "1" },
-          });
-
-          if (!treeResponse.data) {
-            throw new Error("Failed to fetch tree details.");
-          }
-
-          const treeData = treeResponse.data as {
-            sha: string;
-            tree: TTree[];
-          };
-
-          const fileToRename = treeData.tree.filter((file) =>
-            file.path?.startsWith(oldFolder),
-          );
-
-          if (!fileToRename.length) {
-            throw new Error("File to rename not found.");
-          }
-
-          // Step 3: Create a new tree with the renamed file
-          const newTreeResponse = await fetchWithBQ({
-            endpoint: "POST /repos/{owner}/{repo}/git/trees",
-            options: {
-              owner,
-              repo,
-              base_tree: branchSha,
-              tree: fileToRename
-                .map((file) => [
-                  {
-                    ...file,
-                    path: file.path?.replace(oldFolder, newFolder),
-                  },
-                  {
-                    ...file,
-                    sha: null,
-                  },
-                ])
-                .flat(),
-            },
-          });
-
-          if (!newTreeResponse.data) {
-            throw new Error("Failed to create a new tree.");
-          }
-          const newTreeData = newTreeResponse.data as {
-            sha: string;
-          };
-
-          const newTreeSha = newTreeData.sha;
-          // Step 4: Create a new commit with the renamed file
-          const commitResponse = await fetchWithBQ({
-            endpoint: "POST /repos/{owner}/{repo}/git/commits",
-            options: {
-              owner,
-              repo,
-              message: commitMessage,
-              author: auth_details,
-              committer: auth_details,
-              tree: newTreeSha,
-              parents: [branchSha],
-            },
-          });
-
-          if (!commitResponse.data) {
-            throw new Error("Failed to create a new commit.");
-          }
-
-          const commitData = commitResponse.data as {
-            sha: string;
-          };
-          const commitSha = commitData.sha;
-          // Step 5: Update the branch to point to the new commit
-
-          dispatch(
-            githubContentApi.util.updateQueryData(
-              "getGitHubTrees",
+            const moves = planMove(tree.tree, { from, to });
+            const newTree = await request<{ sha: string }>(
+              "POST /repos/{owner}/{repo}/git/trees",
               {
-                owner,
-                repo,
-                tree_sha: branch,
-                recursive: "1",
-                config: storeConfig,
+                base_tree: head.commit?.commit?.tree?.sha ?? headSha,
+                tree: moves.flatMap(({ entry, ...move }) => {
+                  const { mode = "100644", type = "blob" } = entry;
+                  const added = { path: move.to, mode, type, sha: entry.sha };
+                  return copy
+                    ? [added]
+                    : [{ path: move.from, mode, type, sha: null }, added];
+                }),
               },
-              (draft: TreeCache) => {
-                const files = treeData.tree.filter(
-                  (file: TTree) => !file.path?.startsWith(oldFolder),
-                );
-                draft.files = files;
-                draft.trees = pathToDir(files, storeConfig);
-                return draft;
+            );
+            const commit = await request<{ sha: string }>(
+              "POST /repos/{owner}/{repo}/git/commits",
+              {
+                message: createGitCommitMessage(
+                  `${message} by ${BRAND_NAME}`,
+                  undefined,
+                  trailer,
+                ),
+                author: identity,
+                committer: identity,
+                tree: newTree.sha,
+                parents: [headSha],
               },
-            ),
-          );
+            );
 
-          return await fetchWithBQ({
-            endpoint: "PATCH /repos/{owner}/{repo}/git/refs/{ref}",
-            options: {
-              owner,
-              repo,
-              ref: `heads/${branch}`,
-              sha: commitSha,
+            try {
+              await request("PATCH /repos/{owner}/{repo}/git/refs/{ref}", {
+                ref: `heads/${branch}`,
+                sha: commit.sha,
+              });
+              return { data: { sha: commit.sha, count: moves.length } };
+            } catch (error) {
+              // 422: the branch moved, so retry on the new head.
+              if (errStatus(error) !== 422 || attempt >= MAX_REF_UPDATE_RETRIES)
+                throw error;
+            }
+          }
+        } catch (error) {
+          return {
+            error: {
+              status: errStatus(error) ?? 500,
+              message: errMessage(error) ?? "Failed to move files.",
             },
-          });
-        } catch {}
+          };
+        }
       },
-
-      async onQueryStarted(arg, { queryFulfilled, dispatch }) {
-        try {
-          await queryFulfilled;
-
-          // Invalidate all related tags after rename
-          dispatch(
-            githubApi.util.invalidateTags([
+      invalidatesTags: (_result, error) =>
+        error
+          ? []
+          : [
               { type: "GitHubCommit", id: "LIST" },
-              "GitHubContent",
               "GitHubComparison",
               "GitHubBranches",
               { type: "GitHubFiles", id: "LIST" },
-            ]),
-          );
-        } catch {
-          // Ignore errors
-        }
-      },
+              "GitHubCommitStatus",
+            ],
     }),
 
     /**
@@ -1804,7 +1733,7 @@ export const {
   useGetGitHubCommitsQuery,
   useGetGitHubCommitStatusQuery,
   useUpdateGitHubFilesMutation,
-  useRenameGitHubFolderMutation,
+  useMoveGitHubPathMutation,
   useRevertToGitHubCommitMutation,
   useRevertGitHubCommitMutation,
 } = githubCommitApi;

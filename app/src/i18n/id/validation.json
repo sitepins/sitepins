@@ -12,7 +12,7 @@
     "password_mismatch": "Kata sandi tidak cocok",
     "select_provider": "Silakan pilih penyedia.",
     "select_repository": "Silakan pilih repositori.",
-    "select_branch": "Silakan pilih cabang.",
+    "select_branch": "Silakan pilih branch.",
     "project_required": "Nama proyek wajib diisi",
     "select_file_type": "Silakan pilih jenis file",
     "select_frontmatter_type": "Silakan pilih jenis frontmatter",

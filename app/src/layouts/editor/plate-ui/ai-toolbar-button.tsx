@@ -9,7 +9,7 @@ import { ToolbarButton } from "./toolbar";
 export function AIToolbarButton(
   props: React.ComponentProps<typeof ToolbarButton>,
 ) {
-  const { api } = useEditorPlugin(AIChatPlugin);
+  const { api, editor } = useEditorPlugin(AIChatPlugin);
   const { checkAiAccess, isEditorAiEnabled } = useAiAccess();
   const { onClick, onMouseDown, ...restProps } = props;
 
@@ -33,6 +33,9 @@ export function AIToolbarButton(
         if (!checkAiAccess()) {
           api.aiChat.hide();
           return;
+        }
+        if (!editor.api.isFocused()) {
+          editor.tf.focus(editor.selection ? undefined : { edge: "endEditor" });
         }
         api.aiChat.show();
       }}

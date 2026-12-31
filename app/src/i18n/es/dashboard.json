@@ -11,7 +11,7 @@
         "as_bot": "Actuar como el bot",
         "as_bot_desc": "Todas las acciones del repositorio se atribuirán al bot del sistema. Esto asegura un registro de auditoría consistente y es la configuración recomendada para flujos de trabajo automatizados.",
         "updated": "Preferencia de coautor actualizada",
-        "error": "Error al actualizar preferencia de suplantación"
+        "error": "No se pudo actualizar preferencia de suplantación"
       },
       "language": {
         "title": "Idioma",
@@ -20,21 +20,21 @@
       },
       "theme": {
         "title": "Tema",
-        "description": "Elige tu tema de color preferido.",
-        "updated_success": "Tema actualizado exitosamente",
-        "updated_failed": "Error al actualizar tema"
+        "description": "Elige el tema de color que prefieras.",
+        "updated_success": "Tema actualizado",
+        "updated_failed": "No se pudo actualizar tema"
       }
     },
     "account": {
       "title": "Cuenta",
       "profile": {
-        "title": "Actualizar nombre de visualización",
+        "title": "Actualizar nombre visible",
         "description": "Este es el nombre que se mostrará en tu perfil.",
         "full_name": "Nombre completo",
         "submit": "Actualizar cuenta",
-        "success": "Detalles del usuario actualizados exitosamente",
-        "error": "Error al actualizar, por favor intenta de nuevo",
-        "demo_error": "Esta acción está deshabilitada en modo demostración."
+        "success": "Detalles del usuario actualizados",
+        "error": "No se pudo actualizar, inténtalo de nuevo",
+        "demo_error": "Esta acción está desactivada en el modo de demostración."
       },
       "password": {
         "title": "Cambiar contraseña",
@@ -42,22 +42,22 @@
         "current_password": "Contraseña actual",
         "new_password": "Nueva contraseña",
         "submit": "Actualizar contraseña",
-        "success": "Contraseña actualizada exitosamente",
-        "error": "Error al actualizar, por favor intenta de nuevo"
+        "success": "Contraseña actualizada",
+        "error": "No se pudo actualizar, inténtalo de nuevo"
       },
       "set_password": {
         "title": "Establecer contraseña",
-        "description": "Iniciaste sesión con un proveedor social. Crea una contraseña para habilitar opciones de seguridad adicionales y métodos de inicio de sesión alternativos.",
+        "description": "Iniciaste sesión con un proveedor social. Crea una contraseña para activar opciones de seguridad adicionales y métodos de inicio de sesión alternativos.",
         "new_password": "Nueva contraseña",
-        "submit": "Agregar contraseña",
-        "success": "Contraseña agregada exitosamente",
+        "submit": "Añadir contraseña",
+        "success": "Contraseña añadida",
         "error": "¡Algo salió mal! Intenta más tarde"
       },
       "avatar": {
         "title": "Actualizar imagen de perfil",
-        "description": "Haz tu espacio de trabajo profesional agregando una foto.",
-        "success": "Detalles del usuario actualizados exitosamente",
-        "error": "Error al actualizar, por favor intenta de nuevo"
+        "description": "Haz tu espacio de trabajo más profesional añadiendo una foto.",
+        "success": "Detalles del usuario actualizados",
+        "error": "No se pudo actualizar, inténtalo de nuevo"
       },
       "newsletter": {
         "title": "Suscripción al boletín",
@@ -66,7 +66,7 @@
         "submit": "Guardar preferencias",
         "success_sub": "Suscripción al boletín exitosa",
         "success_unsub": "Desuscripción del boletín exitosa",
-        "error": "Error al actualizar, por favor intenta de nuevo"
+        "error": "No se pudo actualizar, inténtalo de nuevo"
       },
       "delete": {
         "title": "Eliminar cuenta",
@@ -80,70 +80,70 @@
         "reasons": {
           "complex": "Demasiado complejo o difícil de usar",
           "not_work": "No funcionó para mi sitio web",
-          "poor_design": "Diseño o experiencia de usuario pobre",
+          "poor_design": "Diseño o experiencia de uso deficiente",
           "bugs": "Demasiados errores",
           "missing_features": "Faltan características que necesito",
           "better_alternative": "Encontré una alternativa mejor",
           "other": "Otro"
         },
         "feedback": {
-          "demo_disabled": "Eliminar cuenta está deshabilitado en modo demostración.",
-          "success": "Cuenta eliminada exitosamente",
-          "error": "Por favor intenta más tarde."
+          "demo_disabled": "Eliminar cuenta está desactivado en modo demostración.",
+          "success": "Cuenta eliminada",
+          "error": "Intenta más tarde."
         }
       }
     },
     "ai_agent": {
       "title": "Agente de IA",
-      "description": "Configura tu proveedor de IA para habilitar sugerencias de contenido inteligentes y características de autocompletado.",
+      "description": "Configura tu proveedor de IA para activar sugerencias de contenido inteligentes y características de autocompletado.",
       "provider_label": "Proveedor",
       "provider_placeholder": "Selecciona proveedor",
       "model_label": "Modelo",
       "model_placeholder": "Selecciona modelo",
-      "api_key_label": "Clave API",
-      "api_key_placeholder": "Ingresa tu clave API",
+      "api_key_label": "Clave de API",
+      "api_key_placeholder": "Introduce tu clave de API",
       "show": "Mostrar",
       "hide": "Ocultar",
       "copilot_title": "Sugerencia de autocompletado",
       "copilot_description": "Sugiere un autocompletado para la línea actual mientras escribes en el editor.",
       "delete_key": "Eliminar clave",
-      "delete_key_success": "Clave API eliminada con éxito",
+      "delete_key_success": "Clave de API eliminada",
       "save_changes": "Guardar cambios",
       "test_key": "Probar clave",
       "test_success": "Conexión exitosa. Tu clave de API y el modelo funcionan.",
       "test_error": "No se pudo conectar con el proveedor de IA.",
-      "save_success": "Configuración guardada exitosamente",
+      "save_success": "Configuración guardada",
       "save_error": "¡Algo salió mal!",
       "security_title": "Aviso de seguridad importante",
-      "security1": "**No almacenamos tu clave API** en nuestra base de datos para asegurar tu privacidad y cumplir con políticas de seguridad.",
-      "security2": "Tu clave se almacena localmente en tu navegador solo. Si cambias o limpias tu navegador, la clave se perderá.",
-      "security3": "Por favor mantén tu clave API segura y accesible para ti, ya que no podemos recuperarla por ti.",
+      "security1": "Para proteger tu privacidad y cumplir las políticas de seguridad, **no guardamos tu clave de API** en nuestra base de datos.",
+      "security2": "Tu clave se guarda solo en tu navegador. Si cambias de navegador o borras sus datos, se perderá.",
+      "security3": "Guarda tu clave de API en un lugar seguro, porque no podemos recuperarla.",
       "custom_model": "Introducir manualmente",
       "custom_model_input_label": "ID del modelo",
-      "custom_model_input_placeholder": "Introduzca el ID del modelo personalizado",
+      "custom_model_input_placeholder": "Introduce el ID del modelo personalizado",
       "find_model_id": "Encuentra el ID de tu modelo",
       "editor_ai_title": "Asistente de IA del editor",
-      "editor_ai_description": "Habilita comandos de redacción de IA, acciones de la barra de herramientas y asistencia de código.",
-      "copilot_enabled": "Sugerencia de autocompletado habilitada",
-      "copilot_disabled": "Sugerencia de autocompletado deshabilitada",
-      "editor_ai_enabled": "Asistente de IA del editor habilitado",
-      "editor_ai_disabled": "Asistente de IA del editor deshabilitado",
+      "editor_ai_description": "Activa los comandos de escritura con IA y sus acciones en la barra de herramientas del editor.",
+      "copilot_enabled": "Sugerencia de autocompletado activada",
+      "copilot_disabled": "Sugerencia de autocompletado desactivada",
+      "editor_ai_enabled": "Asistente de IA del editor activado",
+      "editor_ai_disabled": "Asistente de IA del editor desactivado",
       "code_ai_title": "Asistente de IA del editor de código",
-      "code_ai_description": "Habilita el copiloto de IA, corrección de errores y explicaciones en el editor de código.",
+      "code_ai_description": "Activa el copiloto de IA, corrección de errores y explicaciones en el editor de código.",
       "commit_ai_title": "Generador de commits de Git",
-      "commit_ai_description": "Genera mensajes y descripciones convencionales de confirmación en el diálogo de commit.",
+      "commit_ai_description": "Genera mensajes y descripciones de commit en formato convencional.",
       "seo_ai_title": "Asistente de SEO y metadatos",
       "seo_ai_description": "Permite el autorrelleno de frontmatter con 1 clic y recomendaciones de SEO Doctor.",
-      "code_ai_enabled": "Asistente de IA del editor de código habilitado",
-      "code_ai_disabled": "Asistente de IA del editor de código deshabilitado",
-      "commit_ai_enabled": "Generador de commits de Git habilitado",
-      "commit_ai_disabled": "Generador de commits de Git deshabilitado",
-      "seo_ai_enabled": "Asistente de SEO y metadatos habilitado",
-      "seo_ai_disabled": "Asistente de SEO y metadatos deshabilitado",
+      "code_ai_enabled": "Asistente de IA del editor de código activado",
+      "code_ai_disabled": "Asistente de IA del editor de código desactivado",
+      "commit_ai_enabled": "Generador de commits de Git activado",
+      "commit_ai_disabled": "Generador de commits de Git desactivado",
+      "seo_ai_enabled": "Asistente de SEO y metadatos activado",
+      "seo_ai_disabled": "Asistente de SEO y metadatos desactivado",
       "search_ai_title": "Copiloto de IA de búsqueda",
-      "search_ai_description": "Habilita el Copiloto de IA directamente en la paleta de búsqueda global para hacer preguntas y navegar por el contenido.",
-      "search_ai_enabled": "Copiloto de IA de búsqueda habilitado",
-      "search_ai_disabled": "Copiloto de IA de búsqueda deshabilitado"
+      "search_ai_description": "Activa el Copiloto de IA directamente en la paleta de búsqueda global para hacer preguntas y navegar por el contenido.",
+      "search_ai_enabled": "Copiloto de IA de búsqueda activado",
+      "search_ai_disabled": "Copiloto de IA de búsqueda desactivado"
     },
     "sidebar": {
       "back": "Atrás"
@@ -161,11 +161,11 @@
       "default_site": "Seleccionar sitio",
       "search": "Buscar...",
       "not_found": "No se encontró proyecto.",
-      "add_new": "Agregar nuevo sitio"
+      "add_new": "Añadir nuevo sitio"
     },
     "archived_project": {
       "title": "Proyecto archivado",
-      "description": "Este proyecto ha sido archivado y la mayoría de funcionalidades están deshabilitadas. Aún puedes acceder a la configuración del proyecto para restaurarlo o cambiar su estado.",
+      "description": "Este proyecto ha sido archivado y la mayoría de funcionalidades están desactivadas. Aún puedes acceder a la configuración del proyecto para restaurarlo o cambiar su estado.",
       "open_settings": "Abrir configuración"
     },
     "repo_access": {

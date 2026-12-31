@@ -9,12 +9,13 @@ export {
   encodeProjectPath,
   gitlabApi,
   useGetGitLabBranchesQuery,
-  useGetGitLabRepoTreeQuery,
   useGetGitLabReposQuery,
+  useGetGitLabRepoTreeQuery,
   useGetGitLabSingleRepoQuery,
   useLazyGetGitLabBranchesQuery,
   useLazyGetGitLabReposQuery,
 } from "./gitlab-api";
+
 export type { TGitLabQueryArgs, TGitLabQueryError } from "./gitlab-api";
 
 // Types
@@ -25,6 +26,7 @@ export {
   gitlabContentApi,
   useCreateGitLabBranchMutation,
   useGetGitLabContentQuery,
+  useGetGitLabFileDatesQuery,
   useGetGitLabImageQuery,
   useGetGitLabProjectQuery,
   useGetGitLabRawContentQuery,
@@ -39,9 +41,9 @@ export {
 // Commit API
 export {
   gitlabCommitApi,
-  useGetGitLabCommitStatusQuery,
   useGetGitLabCommitsQuery,
-  useRenameGitLabFolderMutation,
+  useGetGitLabCommitStatusQuery,
+  useMoveGitLabPathMutation,
   useRevertToGitLabCommitMutation,
   useUpdateGitLabFilesMutation,
 } from "./gitlab-commit-api";

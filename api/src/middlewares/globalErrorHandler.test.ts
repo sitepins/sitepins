@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import ApiError from "@/errors/ApiError";
+import { logger } from "@/lib/logger";
 import { globalErrorhandler } from "./globalErrorHandler";
 
 // The handler now withholds messages from non-operational errors (driver /
@@ -40,6 +41,15 @@ describe("globalErrorHandler message disclosure", () => {
   it("preserves the exact string fetchApi keys off", () => {
     const { body } = run(new Error("Token verification failed"));
     expect(body.message).toBe("Token verification failed");
+  });
+
+  it("logs a server fault, but not a user's mistake", () => {
+    const log = vi.spyOn(logger, "error").mockImplementation(() => {});
+    run(new ApiError("Site name already exist", 409));
+    expect(log).not.toHaveBeenCalled();
+    run(new Error("Set password failed"));
+    expect(log).toHaveBeenCalledTimes(1);
+    log.mockRestore();
   });
 
   it("keeps ApiError status and message", () => {

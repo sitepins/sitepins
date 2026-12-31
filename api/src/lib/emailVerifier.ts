@@ -51,6 +51,7 @@ export const verifyEmailWithReoon = async (
           key: config.reoon_api_key,
           mode: "power", // Use power mode for comprehensive verification including deliverability check
         },
+        timeout: 30_000,
       },
     );
 

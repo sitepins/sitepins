@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { ImageProvider } from "@/contexts/image-context";
 import { assignUniqueId } from "@/editor/utils/plate-utils";
 import { useGitProvider } from "@/hooks/use-git-provider";
-import { API_URL } from "@/lib/constant";
 import { schemaFolder } from "@/lib/config-dir";
+import { API_URL } from "@/lib/constant";
 import { logger } from "@/lib/logger";
 import { resolveRepoPath } from "@/lib/utils/common";
 import {
@@ -56,11 +56,14 @@ export default function FileEditor() {
   const filePathString = file.map(decodeURIComponent).join("/");
   const filepath = resolveRepoPath(filePathString, config);
 
-  const { data: draftRecord, isFetching: isDraftFetching } =
+  const { currentData: draftRecord, isFetching: isDraftFetching } =
     useGetProjectContentQuery(
       { projectId, orgId: orgIdSafe, file: filepath },
       { skip: !projectId || !orgIdSafe || !filepath },
     );
+
+  // A refetch after a save or publish must not unmount the open editor.
+  const isDraftLoading = isDraftFetching && draftRecord === undefined;
 
   const [deleteProjectContent] = useDeleteProjectContentMutation();
 
@@ -111,6 +114,7 @@ export default function FileEditor() {
     isSuccess,
     isError,
     fulfilledTimeStamp,
+    refetch: refetchContent,
   } = useGitContent(filepath, {
     parser: true,
     skip: !isConfigReady,
@@ -213,7 +217,7 @@ export default function FileEditor() {
   }, [hasValidSavedDraft, draftRecord, currentGitSha]);
 
   // Which source to load: 'draft', 'git', or null (waiting for choice)
-  const activeSource = useMemo(() => {
+  const currentSource = useMemo(() => {
     if (!hasValidSavedDraft) return "git";
     if (hasConflict) {
       if (conflictChoice === null) return null;
@@ -221,6 +225,14 @@ export default function FileEditor() {
     }
     return "draft";
   }, [hasValidSavedDraft, hasConflict, conflictChoice]);
+
+  // The open editor already holds what gets saved or published, so neither may
+  // swap its source. Only discarding the draft reloads it.
+  const [opened, setOpened] = useState<{
+    source: "draft" | "git";
+    discards: number;
+  } | null>(null);
+  const activeSource = opened?.source ?? currentSource;
 
   const parsedDraft = useMemo(() => {
     if (activeSource !== "draft" || !draftRecord?.content) return null;
@@ -297,12 +309,13 @@ export default function FileEditor() {
     return hasMissingInSchema || hasMissingInData;
   }, [finalData, schemaData]);
 
+  // A failed refetch must not close an editor that is already open.
   if (
-    !isSuccess ||
+    (!isSuccess && opened === null) ||
     !isFresh ||
     fetchingContent ||
     fetchingSchema ||
-    isDraftFetching
+    isDraftLoading
   ) {
     return <EditorSkeleton />;
   }
@@ -334,6 +347,8 @@ export default function FileEditor() {
       </>
     );
   }
+
+  if (opened === null) setOpened({ source: activeSource, discards: 0 });
 
   const inferredTemplate = convertSchema(finalData, finalComments);
   const schemaTemplate = schemaData?.data?.template || inferredTemplate;
@@ -367,13 +382,9 @@ export default function FileEditor() {
 
       <EditorWrapper
         socket={socket}
-        key={
-          useInferred === null
-            ? `initial-${activeSource}`
-            : useInferred
-              ? `inferred-${activeSource}`
-              : `schema-${activeSource}`
-        }
+        key={`${
+          useInferred === null ? "initial" : useInferred ? "inferred" : "schema"
+        }-${opened?.discards ?? 0}`}
         filePath={filepath}
         content={finalContent}
         data={assignUniqueId(finalData)}
@@ -381,8 +392,19 @@ export default function FileEditor() {
         fmType={finalFmType as format}
         startWith={finalStartWith}
         gitSha={gitShaForWrapper}
-        isLoadedFromDbDraft={activeSource === "draft"}
+        isLoadedFromDbDraft={currentSource === "draft"}
         hasSavedDraft={hasValidSavedDraft}
+        discardsDraft={
+          (opened?.discards ?? 0) > 0 || conflictChoice === "use-git"
+        }
+        onDraftDiscarded={async () => {
+          // Another tab may have published since this one opened the file.
+          await refetchContent();
+          setOpened((prev) => ({
+            source: "git",
+            discards: (prev?.discards ?? 0) + 1,
+          }));
+        }}
       />
     </ImageProvider>
   );

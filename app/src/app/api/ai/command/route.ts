@@ -1,6 +1,6 @@
 import { BaseEditorKit } from "@/editor/plugins/editor-base-kit";
 import { TChatMessage } from "@/hooks/use-ai-command";
-import { handleAiRouteError } from "@/lib/ai/ai-error-handler";
+import { getAiErrorText, handleAiRouteError } from "@/lib/ai/ai-error-handler";
 import {
   getSafeMaxOutputTokens,
   resolveLanguageModel,
@@ -126,7 +126,13 @@ export async function POST(req: NextRequest) {
           },
         });
 
-        writer.merge(stream.toUIMessageStream({ sendFinish: false }));
+        writer.merge(
+          stream.toUIMessageStream({
+            sendFinish: false,
+            onError: (error) =>
+              getAiErrorText(error, "AI command request failed"),
+          }),
+        );
       },
     });
 

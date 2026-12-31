@@ -31,15 +31,14 @@ export function SortSelect({ className, isCodePath }: SortSelectProps) {
 
   const options = useMemo(() => {
     return sorts.map((definition) => {
-      let label = tDirectoryView(`sort_options.${definition.labelKey}`);
-
-      if (isCodePath && definition.field === "title") {
-        label = label.replace("Title", tDirectoryView("headers.file_name"));
-      }
+      const labelKey =
+        isCodePath && definition.field === "title"
+          ? (`name_${definition.direction}` as const)
+          : definition.labelKey;
 
       return {
         ...definition,
-        label,
+        label: tDirectoryView(`sort_options.${labelKey}`),
       };
     });
   }, [isCodePath, tDirectoryView]);

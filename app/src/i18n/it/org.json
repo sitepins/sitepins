@@ -5,7 +5,7 @@
       "dialog_title": "Crea nuova organizzazione",
       "dialog_desc": "Aggiungi una nuova organizzazione al tuo account.",
       "demo_error": "Non puoi creare una nuova organizzazione in modalità demo.",
-      "success": "Organizzazione creata con successo. Ora puoi aggiungere membri.",
+      "success": "Organizzazione creata. Ora puoi aggiungere membri.",
       "name_label": "Nome dell'organizzazione",
       "submit_btn": "Crea organizzazione"
     },
@@ -21,7 +21,7 @@
         "description": "Aggiorna il nome della tua organizzazione",
         "update_btn": "Aggiorna organizzazione",
         "demo_error": "Non puoi aggiornare l'organizzazione in modalità demo.",
-        "success": "Organizzazione aggiornata con successo."
+        "success": "Organizzazione aggiornata."
       },
       "archive": {
         "title_archive": "Archivia organizzazione",
@@ -32,9 +32,9 @@
         "restore_btn": "Ripristina organizzazione",
         "dialog_title_archive": "Archivia organizzazione",
         "dialog_title_restore": "Ripristina organizzazione",
-        "dialog_desc_archive": "L'archiviazione nasconderà l'organizzazione dagli elenchi attivi.",
-        "dialog_desc_restore": "Ripristina questa organizzazione e rendila di nuovo attiva.",
-        "success_archive": "Organizzazione archiviata con successo.",
+        "dialog_desc_archive": "L'archiviazione nasconderà l'organizzazione dagli elenchi attivi. Potrai ripristinarla in seguito, se necessario.",
+        "dialog_desc_restore": "Ripristina questa organizzazione e rendila di nuovo attiva. Contenuti e impostazioni vengono conservati.",
+        "success_archive": "Organizzazione archiviata.",
         "success_restore": "Organizzazione ripristinata allo stato attivo.",
         "error": "Impossibile aggiornare l'organizzazione. Riprova più tardi."
       },
@@ -42,25 +42,25 @@
         "title": "Elimina organizzazione",
         "description": "L'eliminazione dell'organizzazione cancellerà definitivamente tutti i progetti, membri e impostazioni.",
         "delete_org_btn": "Elimina organizzazione",
-        "dialog_title": "Sei sicuro?",
-        "dialog_desc": "L'eliminazione dell'organizzazione comporterà la cancellazione permanente di tutti i dati.",
+        "dialog_title": "Confermi?",
+        "dialog_desc": "L'eliminazione dell'organizzazione cancellerà definitivamente tutti i progetti, i membri e le impostazioni. Questa azione non può essere annullata.",
         "placeholder": "Digita CONFIRM per confermare",
-        "demo_error": "Non puoi eliminare l'organizzazione demo.",
-        "success": "Organizzazione eliminata con successo",
+        "demo_error": "Non puoi eliminare l'organizzazione demo. Contattaci se vuoi eliminarla.",
+        "success": "Organizzazione eliminata",
         "error": "Si è verificato un errore"
       },
       "avatar": {
         "title": "Immagine dell'organizzazione",
         "description": "Rendi unica la tua organizzazione aggiungendo un'immagine.",
         "demo_error": "Non puoi aggiornare l'organizzazione in modalità demo.",
-        "success": "Immagine dell'organizzazione aggiornata con successo."
+        "success": "Immagine dell'organizzazione aggiornata."
       },
       "leave": {
         "title": "Lascia organizzazione",
         "description": "Revoca il tuo accesso a questa organizzazione. Avrai bisogno di un invito da parte di un proprietario o amministratore per rientrare.",
         "leave_org_btn": "Lascia organizzazione",
         "dialog_title": "Lasciare l'organizzazione?",
-        "dialog_desc": "Sei sicuro di voler lasciare questa organizzazione? Perderai immediatamente l'accesso a tutti i suoi progetti, media e impostazioni.",
+        "dialog_desc": "Vuoi davvero lasciare questa organizzazione? Perderai immediatamente l'accesso a tutti i suoi progetti, media e impostazioni.",
         "placeholder": "digita CONFIRM per confermare",
         "demo_error": "Non puoi lasciare le organizzazioni in modalità demo.",
         "success": "Hai lasciato l'organizzazione.",
@@ -91,26 +91,26 @@
       "actions": {
         "delete_user": "Elimina utente",
         "remove_member": "Rimuovi membro",
-        "make": "Rendi",
-        "are_you_sure": "Sei sicuro?",
+        "make": "Imposta come",
+        "are_you_sure": "Confermi?",
         "delete_warning": "Questa azione è irreversibile e comporterà l'eliminazione definitiva.",
         "placeholder": "Digita CONFIRM per confermare",
         "demo_error_delete": "Non puoi eliminare utenti in modalità demo.",
         "demo_error_update": "Questa funzionalità non è disponibile in modalità demo.",
-        "success_delete": "Utente eliminato con successo.",
+        "success_delete": "Utente eliminato.",
         "error_delete_suffix": "Non sei autorizzato a eliminare questo utente.",
         "error_update_fn": "Funzione di aggiornamento non disponibile",
-        "success_update": "Ruolo del membro aggiornato con successo.",
+        "success_update": "Ruolo del membro aggiornato.",
         "error_generic": "Si è verificato un errore",
         "leave_org": "Lascia organizzazione",
-        "leave_warning": "Sei sicuro di voler lasciare questa organizzazione? Perderai immediatamente l'accesso a tutti i progetti e le impostazioni di questa organizzazione.",
+        "leave_warning": "Vuoi davvero lasciare questa organizzazione? Perderai immediatamente l'accesso a tutti i progetti e le impostazioni di questa organizzazione.",
         "demo_error_leave": "Non puoi lasciare le organizzazioni in modalità demo.",
         "success_leave": "Hai lasciato l'organizzazione."
       }
     },
     "sandbox": {
       "title": "Sandbox Vercel",
-      "description": "Collega un token di accesso Vercel per abilitare le anteprime sandbox live per i tuoi progetti.",
+      "description": "Collega un token di accesso Vercel per attivare le anteprime sandbox live per i tuoi progetti.",
       "connected": "Connesso",
       "account": "Account",
       "project": "Progetto (attribuzione fatturazione)",
@@ -147,12 +147,12 @@
       "team_label": "Team",
       "change_token": "Cambia token",
       "security_title": "Sicurezza e privacy",
-      "security0": "Il sandbox esegue lo **script `dev`** del tuo progetto (es. `npm run dev`).",
+      "security0": "La sandbox di anteprima esegue lo **script `dev`** del tuo progetto (es. `npm run dev`). Se il tuo sito non si avvia con quello script, non funzionerà nemmeno nella sandbox.",
       "security1": "Il token di accesso viene **crittografato con AES-256-GCM** prima di essere archiviato.",
-      "security2": "**Compatibile con qualsiasi account Vercel** — personale o di team, gratuito o a pagamento.",
-      "security3": "Il token viene utilizzato **solo** per creare un progetto sandbox dedicato e gestire le anteprime.",
+      "security2": "**Compatibile con qualsiasi account Vercel** — personale o di team, con il piano Hobby gratuito o a pagamento. Le anteprime usano la tua quota Vercel, non la nostra.",
+      "security3": "Il token viene usato **solo** per creare un progetto sandbox dedicato e gestire i deploy di anteprima. Non viene fatto nient'altro sul tuo account Vercel.",
       "security4": "**Disconnetti in qualsiasi momento** per cancellare immediatamente il token dai nostri server.",
-      "security5": "Ogni organizzazione riceve un **progetto sandbox isolato** su Vercel."
+      "security5": "Ogni organizzazione ha il proprio **progetto sandbox dedicato** su Vercel, così le anteprime restano separate e la fatturazione è chiara."
     }
   },
   "org-sites": {
@@ -172,7 +172,7 @@
   },
   "org-archived": {
     "title": "Organizzazione archiviata",
-    "desc_full": "Questa organizzazione è stata archiviata. Tutti i contenuti sono in sola lettura e la maggior parte delle funzioni è disabilitata.",
+    "desc_full": "Questa organizzazione è stata archiviata. Tutti i contenuti sono in sola lettura e la maggior parte delle funzioni è disattivata.",
     "desc_banner": "Questa organizzazione è attualmente archiviata.",
     "org_settings": "Impostazioni organizzazione",
     "view_settings": "Visualizza impostazioni"

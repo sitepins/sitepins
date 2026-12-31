@@ -23,8 +23,8 @@ import { useAddLog } from "@/hooks/use-add-log";
 import { useDialog } from "@/hooks/use-dialog";
 import { useGitCacheUpdates } from "@/hooks/use-git-cache-updates";
 import { useGitProvider } from "@/hooks/use-git-provider";
+import { errorMessageOr } from "@/lib/utils/error";
 import { getLogType } from "@/lib/utils/project-log-type-detector";
-import { isGitLabProvider } from "@/lib/utils/provider-checker";
 import { createFileSchema, getCreateFileSchema } from "@/lib/validate";
 import { selectConfig } from "@/redux/features/config/slice";
 import { EAction } from "@/redux/features/project-log/type";
@@ -76,8 +76,7 @@ export function FileOperation({
   const { isOpen: internalIsOpen, onOpenChange: internalOnOpenChange } =
     useDialog();
   const [addLog] = useAddLog();
-  const { updateFiles, isPending, provider, useGitTrees, useGitContent } =
-    useGitProvider();
+  const { updateFiles, movePath, isPending, useGitTrees } = useGitProvider();
 
   const { updateCacheOnDelete, updateCacheOnRename, updateCacheOnDuplicate } =
     useGitCacheUpdates();
@@ -112,67 +111,31 @@ export function FileOperation({
     skip: operation === "create",
   });
 
-  const { data: content } = useGitContent(filepath, {
-    skip: operation === "create",
-  });
-
-  const hasFileContent =
-    typeof content?.data === "string" ||
-    typeof content?.content === "string" ||
-    typeof content === "string";
-  const fileContent =
-    typeof content?.data === "string"
-      ? content.data
-      : typeof content?.content === "string"
-        ? content.content
-        : "";
-
   const onRename = async (data: z.infer<typeof createFileSchema>) => {
-    if (!hasFileContent) {
-      toast.error(tCommon("feedback.rename_failed"));
+    const { dir, ext } = path.parse(filepath);
+    const newName = `${data.name}${ext}`;
+    const newPath = path.join(dir, newName);
+
+    const { error } = await movePath({
+      from: filepath,
+      to: newPath,
+      message: `Rename file ${fileName}`,
+      isFolder: false,
+    });
+    if (error) {
+      toast.error(errorMessageOr(error, tCommon("feedback.rename_failed")));
       return;
     }
 
-    const { dir, ext } = path.parse(filepath);
-    const updatePromise = updateFiles({
-      files: [
-        {
-          path: filepath,
-          delete: true,
-        },
-        {
-          path: `${dir}/${data.name}${ext}`,
-          content: fileContent,
-        },
-      ],
-      message: `Rename file ${fileName}`,
+    addLog({
+      project_id: params.projectId as string,
+      action: EAction.RENAME,
+      file: newPath,
+      file_type: getLogType(newPath, config),
     });
-
-    updatePromise.then((res) => {
-      if (!res.error?.message) {
-        addLog({
-          project_id: params.projectId as string,
-          action: EAction.RENAME,
-          file: `${dir}/${data.name}${ext}`,
-          file_type: getLogType(`${dir}/${data.name}${ext}`, config),
-        });
-        toast.success(tDirectoryViewActions("file_renamed"));
-
-        if (isGitLabProvider(provider)) {
-          updateCacheOnRename(filepath, {
-            name: `${data.name}${ext}`,
-            path: `${dir}/${data.name}${ext}`,
-          } as TFiles);
-        } else {
-          updateCacheOnRename(filepath, {
-            name: `${data.name}${ext}`,
-            path: `${dir}/${data.name}${ext}`,
-          } as TFiles);
-        }
-
-        onOpenChange?.(false);
-      }
-    });
+    toast.success(tDirectoryViewActions("file_renamed"));
+    updateCacheOnRename(filepath, { name: newName, path: newPath } as TFiles);
+    onOpenChange?.(false);
   };
 
   if (operation === "rename") {
@@ -278,11 +241,6 @@ export function FileOperation({
   };
 
   const onDuplicate = async () => {
-    if (!hasFileContent) {
-      toast.error(tCommon("feedback.duplicate_failed"));
-      return;
-    }
-
     const { dir, name, ext } = path.parse(filepath);
     const treesToUse = trees?.trees ?? [];
     const currentFolderFiles = treesToUse.filter((file) =>
@@ -306,40 +264,38 @@ export function FileOperation({
       ) || [0]),
     );
 
-    const newPath = `${dir}/${name.replace(/_copy_(\d+)/, "")}_copy_${number + 1}${ext}`;
     const newName = `${name.replace(/_copy_(\d+)/, "")}_copy_${number + 1}${ext}`;
+    const newPath = path.join(dir, newName);
 
-    const updatePromise = updateFiles({
-      files: [
-        {
-          path: newPath,
-          content: fileContent,
-        },
-      ],
+    const { error } = await movePath({
+      from: filepath,
+      to: newPath,
       message: `Duplicate file ${name}`,
+      isFolder: false,
+      copy: true,
     });
+    if (error) {
+      toast.error(errorMessageOr(error, tCommon("feedback.duplicate_failed")));
+      return;
+    }
 
-    updatePromise.then((res) => {
-      if (!res.error?.message) {
-        addLog({
-          project_id: params.projectId as string,
-          action: EAction.DUPLICATE,
-          file: newPath,
-          file_type: getLogType(newPath, config),
-        });
-        toast.success(tDirectoryViewActions("file_duplicated"));
-        updateCacheOnDuplicate({
-          name: newName,
-          path: newPath,
-          sha: null,
-          type: "file",
-          commitDate: new Date().toISOString(),
-          isFile: true,
-          size: 0,
-        });
-        onOpenChange?.(false);
-      }
+    addLog({
+      project_id: params.projectId as string,
+      action: EAction.DUPLICATE,
+      file: newPath,
+      file_type: getLogType(newPath, config),
     });
+    toast.success(tDirectoryViewActions("file_duplicated"));
+    updateCacheOnDuplicate({
+      name: newName,
+      path: newPath,
+      sha: null,
+      type: "file",
+      commitDate: new Date().toISOString(),
+      isFile: true,
+      size: 0,
+    });
+    onOpenChange?.(false);
   };
 
   if (operation === "duplicate") {

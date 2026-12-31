@@ -1,9 +1,9 @@
 "use client";
 
 import { useGitProvider } from "@/hooks/use-git-provider";
+import { useLastCommitDate } from "@/hooks/use-last-commit-date";
 import { Skeleton } from "@/components/ui/skeleton";
 import dateFormat from "@/lib/utils/date-format";
-import { isGitLabProvider } from "@/lib/utils/provider-checker";
 import { slugify } from "@/lib/utils/text-converter";
 import { selectConfig } from "@/redux/features/config/slice";
 import { TFiles } from "@/types";
@@ -30,7 +30,7 @@ export default function FileRow({ file }: { file: TFiles }) {
   );
   const groupName = arrangement?.groupName;
   const isInView = useInView(container, { once: true });
-  const { useGitContent, useGitCommits } = useGitProvider();
+  const { useGitContent } = useGitProvider();
   const {
     data: response,
     isLoading,
@@ -40,8 +40,8 @@ export default function FileRow({ file }: { file: TFiles }) {
     skip: !isInView || !file.isFile,
   });
 
-  const { data: commit } = useGitCommits({
-    path: fileName,
+  const commitDate = useLastCommitDate(fileName, {
+    sha: file.sha,
     skip: !isInView || !file.isFile,
   });
 
@@ -85,11 +85,6 @@ export default function FileRow({ file }: { file: TFiles }) {
     (response as { data?: { title?: string; draft?: boolean } }) || {};
   const title = data?.title?.trim() || groupName || fileName;
   const { name, ext } = path.parse(fileName);
-  const commitDate = isGitLabProvider(config.provider)
-    ? // @ts-ignore
-      commit?.[0]?.committed_date
-    : // @ts-ignore
-      commit?.[0]?.commit.author?.date;
   const date = commitDate || file.commitDate;
 
   return (

@@ -6,7 +6,7 @@
     },
     "header": {
       "reset_dialog_title": "Ripristinare le modifiche?",
-      "reset_dialog_desc": "Sei sicuro di voler ripristinare tutte le modifiche? Questo riporterà all'ultimo stato salvato e non potrà essere annullato.",
+      "reset_dialog_desc": "Vuoi davvero ripristinare tutte le modifiche? Questo riporterà all'ultimo stato salvato e non potrà essere annullato.",
       "reset_btn": "Ripristina",
       "status": {
         "no_status": "Nessuno stato",
@@ -20,7 +20,7 @@
       "draft_btn": "Bozza",
       "save_btn": "Salva",
       "save_as_draft_btn": "Salva come bozza",
-      "discard_saved_btn": "Scarta salvati",
+      "discard_saved_btn": "Scarta la bozza salvata",
       "push_as_draft_button": "Invia come bozza",
       "publish_now_btn": "Pubblica ora",
       "reset_tooltip": "Ripristina le modifiche all'ultimo stato salvato"
@@ -144,7 +144,7 @@
       "copy": "Copia",
       "auto": "Auto",
       "plain_text": "Testo normale",
-      "reset_image_error": "Qualcosa è andato storto nel ripristino dell'immagine",
+      "reset_image_error": "Si è verificato un errore durante il ripristino dell'immagine",
       "paste_embed_link": "Incolla il link di incorporamento...",
       "replace": "Sostituisci",
       "alt_text": "Testo alternativo",
@@ -174,7 +174,7 @@
       "no_results": "Nessun risultato"
     },
     "commit": {
-      "title": "Salva modifiche (Commit)",
+      "title": "Fai commit delle modifiche",
       "message": "Messaggio di commit",
       "message_placeholder": "Inserisci un messaggio di commit descrittivo",
       "description": "Descrizione estesa (opzionale)",
@@ -442,7 +442,8 @@
       "preview_truncated": "...anteprima troncata",
       "cancel": "Continua a modificare",
       "overwrite": "Sovrascrivi comunque",
-      "collab_outdated": "Altre persone stanno modificando questo file da una versione precedente. Stai vedendo le loro modifiche non pubblicate e, alla pubblicazione, ti verrà chiesto prima di sostituire modifiche più recenti nel repository."
+      "collab_outdated": "Altre persone stanno modificando questo file da una versione precedente. Stai vedendo le loro modifiche non pubblicate e, alla pubblicazione, ti verrà chiesto prima di sostituire modifiche più recenti nel repository.",
+      "collab_unavailable": "La modifica in tempo reale non si è connessa, quindi in questa scheda non vedrai le modifiche degli altri. Ricarica la pagina per riprovare."
     },
     "footnote": {
       "new": "Nuova nota a piè di pagina",

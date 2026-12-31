@@ -27,7 +27,7 @@
         "title_archive": "Lưu trữ tổ chức",
         "title_restore": "Khôi phục tổ chức",
         "desc_archive": "Lưu trữ tổ chức này — tổ chức sẽ bị ẩn khỏi danh sách hoạt động nhưng có thể khôi phục sau này.",
-        "desc_restore": "Tổ chức này đang được lưu trữ. Bạn có thể khôi phục để kích hoạt lại.",
+        "desc_restore": "Tổ chức này đang được lưu trữ và bị ẩn khỏi danh sách hoạt động. Bạn có thể khôi phục để kích hoạt lại.",
         "archive_btn": "Lưu trữ tổ chức",
         "restore_btn": "Khôi phục tổ chức",
         "dialog_title_archive": "Lưu trữ tổ chức",
@@ -43,9 +43,9 @@
         "description": "Xóa tổ chức sẽ xóa vĩnh viễn tất cả dự án, thành viên và cài đặt. Thao tác này không thể hoàn tác.",
         "delete_org_btn": "Xóa tổ chức",
         "dialog_title": "Bạn có chắc chắn không?",
-        "dialog_desc": "Xóa tổ chức sẽ xóa vĩnh viễn toàn bộ dữ liệu dự án và thành viên.",
+        "dialog_desc": "Xóa tổ chức sẽ xóa vĩnh viễn toàn bộ dự án, thành viên và cài đặt. Thao tác này không thể hoàn tác.",
         "placeholder": "Nhập CONFIRM để xác nhận",
-        "demo_error": "Bạn không thể xóa tổ chức demo.",
+        "demo_error": "Bạn không thể xóa tổ chức demo — hãy liên hệ với chúng tôi nếu bạn muốn xóa",
         "success": "Đã xóa tổ chức thành công",
         "error": "Đã xảy ra lỗi"
       },
@@ -147,12 +147,12 @@
       "team_label": "Nhóm",
       "change_token": "Đổi token",
       "security_title": "Bảo mật & Quyền riêng tư",
-      "security0": "Sandbox chạy **lệnh `dev`** của dự án của bạn (ví dụ: `npm run dev`).",
-      "security1": "Mã token của bạn được **mã hóa bằng AES-256-GCM** trước khi lưu trữ.",
-      "security2": "**Hỗ trợ mọi tài khoản Vercel** — cá nhân hoặc nhóm, gói miễn phí hoặc trả phí.",
-      "security3": "Token **chỉ** được sử dụng để tạo dự án sandbox và quản lý xem trước.",
+      "security0": "Preview Sandbox chạy **script `dev`** của dự án (ví dụ: `npm run dev`). Nếu trang web của bạn không khởi động bằng script đó thì cũng sẽ không chạy được trong sandbox.",
+      "security1": "Token truy cập của bạn được **mã hóa bằng AES-256-GCM** trước khi lưu — không bao giờ lưu dưới dạng văn bản thuần.",
+      "security2": "**Tài khoản Vercel nào cũng dùng được** — cá nhân hoặc nhóm, gói Hobby miễn phí hoặc trả phí. Bản xem trước sandbox dùng hạn mức Vercel của bạn, không phải của chúng tôi.",
+      "security3": "Token **chỉ** được dùng để tạo một dự án sandbox riêng và quản lý các bản triển khai xem trước. Không có thao tác nào khác trên tài khoản Vercel của bạn.",
       "security4": "**Ngắt kết nối bất cứ lúc nào** để xóa ngay lập tức token khỏi máy chủ của chúng tôi.",
-      "security5": "Mỗi tổ chức đều có một **dự án sandbox độc lập** trên Vercel."
+      "security5": "Mỗi tổ chức có **dự án sandbox riêng** trên Vercel — bản xem trước được tách biệt theo tổ chức và chi phí được ghi rõ ràng."
     }
   },
   "org-sites": {
@@ -173,7 +173,7 @@
   "org-archived": {
     "title": "Tổ chức đã được lưu trữ",
     "desc_full": "Tổ chức này đã được lưu trữ. Tất cả nội dung hiện ở chế độ chỉ đọc và hầu hết các chức năng quản lý bị vô hiệu hóa.",
-    "desc_banner": "Tổ chức này hiện đang được lưu trữ.",
+    "desc_banner": "Tổ chức này hiện đang được lưu trữ và hầu hết chức năng đã bị tắt.",
     "org_settings": "Cài đặt tổ chức",
     "view_settings": "Xem cài đặt"
   }

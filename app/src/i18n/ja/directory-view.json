@@ -5,7 +5,7 @@
       "size": "サイズ",
       "last_modified": "最終更新日時",
       "title": "タイトル",
-      "slug": "スラッグ (Slug)",
+      "slug": "スラッグ",
       "last_update": "最終更新",
       "status": "ステータス",
       "action": "アクション"
@@ -25,7 +25,7 @@
     "failed_to_create_file": "ファイルの作成に失敗しました",
     "error_creating_file": "ファイル作成エラー",
     "form_title": "タイトル",
-    "form_slug": "スラッグ (Slug)",
+    "form_slug": "スラッグ (スラッグ)",
     "create": "作成",
     "commit_message": "新しい {folder} を作成",
     "sort_files": "ファイルを並び替え",

@@ -1,54 +1,54 @@
 {
   "project": {
     "activity": {
-      "recent_file_changes": "Alterações de Arquivo Recentes",
-      "latest_activity": "Atividade mais recente por você ou sua equipe",
+      "recent_file_changes": "Alterações recentes em arquivos",
+      "latest_activity": "Atividade recente sua ou da sua equipe",
       "updated": "Atualizado",
       "created": "Criado",
-      "deleted": "Deletado",
+      "deleted": "Excluído",
       "renamed": "Renomeado",
       "duplicated": "Duplicado",
       "no_more": "Sem mais",
-      "load_more": "Carregar Mais"
+      "load_more": "Carregar mais"
     },
     "branching": {
       "incoming_request": "Solicitação Recebida de {provider}",
       "merge": "Mesclar",
       "details": "Detalhes",
       "changes_detected": "Alterações detectadas",
-      "view_request": "Ver Solicitação",
-      "create_request": "Criar Solicitação {provider}",
+      "view_request": "Ver solicitação",
+      "create_request": "Criar solicitação {provider}",
       "title": "Título",
       "description_optional": "Descrição (Opcional)",
       "placeholder_title": "Título do recurso",
       "placeholder_description": "Descreva suas alterações...",
       "merge_into": "Mesclar {head} em {base}",
       "merge_description": "Mesclar alterações de {head} em {base}",
-      "success_created": "{type} criado com sucesso!",
-      "success_merged": "Mesclado {branch} com sucesso!",
-      "error_create": "Falha ao criar {type}",
-      "error_merge": "Falha ao mesclar",
-      "permission_error_title": "Erro de Permissão da GitHub App",
-      "permission_error_description": "Sua GitHub App precisa da permissão 'Pull requests: Write'. Por favor, aceite as novas permissões nas suas configurações do GitHub.",
+      "success_created": "{type} criado!",
+      "success_merged": "{branch} mesclada!",
+      "error_create": "Não foi possível criar {type}",
+      "error_merge": "Não foi possível mesclar",
+      "permission_error_title": "Erro de permissão da GitHub App",
+      "permission_error_description": "Sua GitHub App precisa da permissão 'Pull requests: Write'. Aceite as novas permissões nas suas configurações do GitHub.",
       "review": "Revisar",
       "switcher": {
         "placeholder": "Procurar branch...",
         "no_results": "Nenhuma branch encontrada.",
         "default": "padrão",
-        "create_new": "Criar Nova Branch"
+        "create_new": "Criar nova branch"
       },
       "create": {
-        "title": "Criar Nova Branch",
+        "title": "Criar nova branch",
         "desc": "Criar uma nova branch a partir de <branch>{branchName}</branch>",
-        "label": "Nome da Branch",
+        "label": "Nome da branch",
         "placeholder": "ex: staging",
-        "submit": "Criar Branch",
+        "submit": "Criar branch",
         "error": {
           "required": "Nome da branch é obrigatório",
           "sha": "Não foi possível encontrar SHA da branch base",
-          "failed": "Falha ao criar nova branch"
+          "failed": "Não foi possível criar nova branch"
         },
-        "success": "Branch {name} criada com sucesso!"
+        "success": "Branch {name} criada!"
       },
       "status": {
         "on_default": "Você está na branch padrão: {branch}",
@@ -56,11 +56,11 @@
       }
     },
     "git": {
-      "recent_activities": "Atividades Git Recentes",
+      "recent_activities": "Atividades Git recentes",
       "recent_commits": "Commits recentes no seu repositório",
       "revert": "Reverter",
       "reset": "Redefinir",
-      "commit": "Confirmar",
+      "commit": "Fazer commit",
       "restore_version": "Restaurar versão",
       "undo_commit": "Desfazer commit",
       "admin_only": "Apenas admins e proprietários podem realizar esta ação",
@@ -73,15 +73,15 @@
       "undo_description": "Isso criará uma nova atualização que reverte tudo que foi alterado nesta versão específica.",
       "undo_warning": "✓ Isto é seguro! Adicionaremos uma nova versão ao seu histórico que cancela essas mudanças específicas, mantendo tudo mais intacto.",
       "feedback": {
-        "reset_success": "Branch redefinido para {sha} com sucesso!",
+        "reset_success": "Branch redefinida para {sha}!",
         "revert_success": "Commit revertido! Novo commit: {sha}",
-        "revert_failed": "Falha ao reverter"
+        "revert_failed": "Não foi possível reverter"
       },
       "actions": {
         "restoring": "Restaurando",
         "undoing": "Desfazendo",
-        "confirm_restore": "Confirmar Restauração",
-        "confirm_undo": "Confirmar Desfeita"
+        "confirm_restore": "Confirmar restauração",
+        "confirm_undo": "Confirmar"
       },
       "commit_messages": {
         "add_file": "Adicionar {name}",
@@ -95,51 +95,51 @@
       }
     },
     "setup-steps": {
-      "getting_started": "Começando",
-      "description": "Complete essas etapas para configurar o {brand} e publicar seu primeiro conteúdo",
+      "getting_started": "Primeiros passos",
+      "description": "Siga estes passos para configurar o {brand} e publicar seu primeiro conteúdo",
       "progress": "Progresso",
       "progress_count": "{completed} de {total}",
       "steps": {
         "add_site": {
-          "title": "Adicionar Novo Site",
+          "title": "Adicionar novo site",
           "description": "Seu site foi criado e está pronto para configuração"
         },
         "configure_project": {
-          "title": "Configurar Projeto",
-          "description": "Configure sua estrutura de repositório (Pasta de Conteúdo, Raiz de Mídia, etc.)"
+          "title": "Configurar projeto",
+          "description": "Configure sua estrutura de repositório (Pasta de conteúdo, Raiz de mídia, etc.)"
         },
         "publish_content": {
-          "title": "Publicar Primeiro Conteúdo",
+          "title": "Publicar primeiro conteúdo",
           "description": "Publique seu primeiro conteúdo do painel esquerdo"
         },
         "deploy_site": {
-          "title": "Implantar Site",
-          "description": "Implante seu site no Vercel pela primeira vez"
+          "title": "Implantar site",
+          "description": "Implante seu site na Vercel pela primeira vez"
         }
       },
-      "edit_config": "Editar Configuração do Projeto",
-      "deploy_to_vercel": "Implantar no Vercel",
+      "edit_config": "Editar configuração do projeto",
+      "deploy_to_vercel": "Implantar na Vercel",
       "login_signup": "Faça Login ou Cadastre-se",
       "create_account": "Crie uma conta",
       "deploy_repo": "Implante seu repositório",
       "one_click": "com um clique",
       "or": "Ou",
       "already_deployed": "Já implantado? Insira a URL agora",
-      "vercel_host": "no Vercel para hospedar seu site"
+      "vercel_host": "na Vercel para hospedar seu site"
     },
     "no_sites": {
       "welcome": "Bem-vindo ao {brand} 👋",
       "connect_description": "Conecte seu site existente para começar em poucos minutos.",
-      "add_site": "Adicionar Novo Site"
+      "add_site": "Adicionar novo site"
     },
     "preview": {
       "button": "Pré-visualização",
       "starting": "Iniciando",
       "booting": "Inicializando",
       "pushing": "Enviando",
-      "sync": "Sincronizar Pré-visualização",
-      "open": "Abrir Pré-visualização",
-      "destroy": "Destruir Pré-visualização",
+      "sync": "Sincronizar pré-visualização",
+      "open": "Abrir pré-visualização",
+      "destroy": "Destruir pré-visualização",
       "options": "Opções de pré-visualização",
       "outdated_tooltip": "A pré-visualização pode estar desatualizada — use Sincronizar",
       "toast_expired": "Sessão de pré-visualização expirada",
@@ -153,7 +153,7 @@
       "description": "Não há configuração disponível para este conteúdo. Crie um esquema primeiro para configurar este conteúdo."
     },
     "code_preview": {
-      "edit_code": "Editar Código",
+      "edit_code": "Editar código",
       "lines": "Linhas:",
       "characters": "Caracteres:",
       "language": "Idioma:",
@@ -162,9 +162,9 @@
     "code_ai": {
       "generating": "Gerando diretamente no editor",
       "streaming": "Transmitindo {count} linhas para {file}...",
-      "view_raw": "Ver trecho bruto de saída",
-      "target_scope": "Escopo Alvo:",
-      "quick_actions": "Ações Rápidas:",
+      "view_raw": "Ver snippet bruto de saída",
+      "target_scope": "Escopo alvo:",
+      "quick_actions": "Ações rápidas:",
       "refine_shortcut": "⌘+↵ para refinar",
       "run_shortcut": "⌘+↵ para executar",
       "close_explanation": "Fechar explicação"

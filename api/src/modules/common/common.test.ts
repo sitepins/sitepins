@@ -241,4 +241,112 @@ describe("Common Module", () => {
       expect(socket.leave).toHaveBeenCalledWith(key);
     });
   });
+
+  describe("bad input", () => {
+    const connect = async (gateway: "editor" | "presence") => {
+      let connectionHandler: Listener | undefined;
+      const emit = vi.fn();
+      const io = {
+        on: vi.fn((_event: string, handler: Listener) => {
+          connectionHandler = handler;
+        }),
+        to: vi.fn(() => ({ emit })),
+      };
+      if (gateway === "editor") {
+        const { initEditorGateway } = await import("./editor.gateway.js");
+        initEditorGateway(io as any);
+      } else {
+        const { initPresenceGateway } = await import("./presence.gateway.js");
+        initPresenceGateway(io as any);
+      }
+
+      const handlers: Record<string, Listener> = {};
+      const socket = {
+        id: "socket-bad",
+        data: { user: { user_id: "u1", full_name: "Alice" } },
+        rooms: new Set<string>(),
+        on: vi.fn((event: string, handler: Listener) => {
+          handlers[event] = handler;
+        }),
+        join: vi.fn(),
+        leave: vi.fn(),
+        emit: vi.fn(),
+        to: vi.fn(() => ({ emit })),
+      };
+      connectionHandler!(socket);
+      return { socket, handlers, emit };
+    };
+
+    const events = [
+      ["presence", "join-file"],
+      ["presence", "leave-file"],
+      ["editor", "join-editor"],
+      ["editor", "leave-editor"],
+      ["editor", "commit"],
+    ] as const;
+    const payloads = [undefined, null, "text", 7, {}, { orgId: { $ne: 1 } }];
+
+    it.each(events)(
+      "%s: %s ignores malformed payloads",
+      async (gateway, event) => {
+        const { socket, handlers, emit } = await connect(gateway);
+        for (const payload of payloads) {
+          await expect(handlers[event](payload)).resolves.toBeUndefined();
+        }
+        expect(isOrgMemberMock).not.toHaveBeenCalled();
+        expect(socket.join).not.toHaveBeenCalled();
+        expect(emit).not.toHaveBeenCalled();
+      },
+    );
+
+    const joins = [
+      [
+        "presence",
+        "join-file",
+        "leave-file",
+        { orgId: "o", projectId: "p", filePath: "bad.md" },
+      ],
+      [
+        "editor",
+        "join-editor",
+        "leave-editor",
+        { org_id: "o", project_id: "p", file: "bad.md" },
+      ],
+    ] as const;
+
+    it.each(joins)(
+      "%s: a database error while joining stays inside the handler",
+      async (gateway, join, _leave, payload) => {
+        const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+        const { socket, handlers } = await connect(gateway);
+        isOrgMemberMock.mockRejectedValueOnce(new Error("no primary"));
+
+        await expect(handlers[join](payload)).resolves.toBeUndefined();
+
+        expect(socket.join).not.toHaveBeenCalled();
+        expect(stderr).toHaveBeenCalled();
+        stderr.mockRestore();
+      },
+    );
+
+    it.each(joins)(
+      "%s: leaving or disconnecting during the check cancels the join",
+      async (gateway, join, leave, payload) => {
+        for (const exit of [leave, "disconnect"]) {
+          const { socket, handlers } = await connect(gateway);
+          let finish: (value: boolean) => void = () => {};
+          isOrgMemberMock.mockReturnValueOnce(
+            new Promise((resolve) => {
+              finish = resolve;
+            }),
+          );
+          const joining = handlers[join](payload);
+          await handlers[exit](payload);
+          finish(true);
+          await joining;
+          expect(socket.join).not.toHaveBeenCalled();
+        }
+      },
+    );
+  });
 });

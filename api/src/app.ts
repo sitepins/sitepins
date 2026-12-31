@@ -2,6 +2,7 @@ import brand from "@/config/brand";
 import config from "@/config/variables";
 import { globalErrorhandler } from "@/middlewares/globalErrorHandler";
 import { apiLimiter } from "@/middlewares/rateLimiters";
+import { readinessCheck } from "@/middlewares/readinessCheck";
 import { sanitizeInput } from "@/middlewares/sanitizeInput";
 import router from "@/routes";
 import { toNodeHandler } from "better-auth/node";
@@ -79,10 +80,10 @@ app.get("/", async (req, res) => {
   res.send(`Welcome to ${brand.name} API`);
 });
 
-// Liveness/readiness probe for orchestrators (Docker, DO App Platform, k8s).
 app.get("/healthz", (req, res) => {
   res.status(200).json({ status: "ok", uptime: process.uptime() });
 });
+app.get("/readyz", readinessCheck);
 
 // Strip Mongo operator keys before anything can reach a query filter, then
 // apply a broad request ceiling. better-auth runs its own rate limiter on

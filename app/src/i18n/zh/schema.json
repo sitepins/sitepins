@@ -1,17 +1,17 @@
 {
   "schema": {
     "types": {
-      "string": "文本 (String)",
-      "number": "数字 (Number)",
-      "boolean": "布尔值 (Boolean)",
-      "media": "媒体文件 (Media)",
-      "gallery": "相册 (Gallery)",
-      "array": "数组列表 (Array)",
-      "date": "日期时间 (Date)",
-      "object": "对象结构 (Object)"
+      "string": "文本",
+      "number": "数字",
+      "boolean": "布尔值",
+      "media": "媒体文件",
+      "gallery": "相册",
+      "array": "数组列表",
+      "date": "日期时间",
+      "object": "对象结构"
     },
     "fields": {
-      "label": "显示标签 (Label)",
+      "label": "显示标签",
       "name": "字段名称",
       "type": "字段类型",
       "placeholder": {

@@ -3,13 +3,13 @@
     "placeholder": "खोजें या AI से पूछें...",
     "ask_ai_copilot": "AI Copilot से पूछें",
     "ask_about_query": "AI Copilot से पूछें: \"{query}\"",
-    "create_in_collection": "{collection} में नई प्रविष्टि बनाएं",
-    "ai_placeholder": "अपनी साइट, सामग्री या CMS के बारे में कुछ भी पूछें...",
+    "create_in_collection": "{collection} में नई एंट्री बनाएँ",
+    "ai_placeholder": "अपनी साइट, कंटेंट या CMS के बारे में कुछ भी पूछें...",
     "ai_send": "भेजें",
     "copilot_title": "AI Copilot",
-    "copilot_subtitle": "कुछ भी पूछें — मुझे आपके प्रोजेक्ट की संरचना और संग्रह पता हैं।",
+    "copilot_subtitle": "कुछ भी पूछें — मुझे आपके प्रोजेक्ट का कंटेंट स्ट्रक्चर और कलेक्शन पता हैं।",
     "suggestion_1": "नया ब्लॉग पोस्ट कैसे बनाएं?",
-    "suggestion_2": "साइट कॉन्फ़िगरेशन क्या है और इसे कैसे संपादित करें?",
+    "suggestion_2": "साइट कॉन्फ़िगरेशन क्या है और इसे कैसे एडिट करें?",
     "suggestion_3": "नए टीम सदस्य को कैसे आमंत्रित करें?",
     "suggestion_4": "इस प्रोजेक्ट की फ़ोल्डर संरचना समझाएं",
     "suggestion_file_1": "इस पेज का सारांश दें",
@@ -30,11 +30,11 @@
     "stop_generating": "जनरेट करना रोकें",
     "groupLabels": {
       "organizations": "संगठन",
-      "preferences": "प्राथमिकताएं",
+      "preferences": "प्रेफ़रेंस",
       "organization_settings": "संगठन सेटिंग्स",
-      "ai_agent": "एआई एजेंट",
-      "support_updates": "सहायता और अपडेट्स",
-      "account": "खाता",
+      "ai_agent": "AI एजेंट",
+      "support_updates": "सपोर्ट और अपडेट",
+      "account": "अकाउंट",
       "files": "फ़ाइलें"
     },
     "controls": {
@@ -82,7 +82,7 @@
         ]
       },
       "display-name": {
-        "label": "प्रदर्शित नाम अपडेट करें",
+        "label": "डिस्प्ले नाम अपडेट करें",
         "href": "/dashboard/account/#display-name",
         "keywords": [
           "प्रदर्शित नाम",
@@ -150,7 +150,7 @@
         ]
       },
       "newsletter": {
-        "label": "न्यूज़लेटर सदस्यता",
+        "label": "न्यूज़लेटर सब्सक्रिप्शन",
         "href": "/dashboard/account/#newsletter",
         "keywords": [
           "न्यूज़लेटर",
@@ -220,7 +220,7 @@
         ]
       },
       "coauthor": {
-        "label": "सह-लेखक प्राथमिकता",
+        "label": "को-ऑथर सेटिंग",
         "href": "/dashboard/preference#coauthor",
         "keywords": [
           "सह-लेखक",
@@ -243,7 +243,7 @@
         ]
       },
       "ai-agent": {
-        "label": "एआई एजेंट सेटिंग्स",
+        "label": "AI एजेंट सेटिंग्स",
         "href": "/dashboard/ai-agent",
         "keywords": [
           "एआई",
@@ -309,7 +309,7 @@
         ]
       },
       "updates-feedback": {
-        "label": "अपडेट और प्रतिक्रिया",
+        "label": "अपडेट और फ़ीडबैक",
         "href": "https://updates{configDir}.com/",
         "target": "_blank",
         "keywords": [

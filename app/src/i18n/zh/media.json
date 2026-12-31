@@ -44,10 +44,10 @@
     "sort_options": {
       "title_asc": "名称 (A -> Z)",
       "title_desc": "名称 (Z -> A)",
-      "created_new_to_old": "创建时间 (从新到旧)",
-      "created_old_to_new": "创建时间 (从旧到新)",
-      "updated_new_to_old": "修改时间 (从新到旧)",
-      "updated_old_to_new": "修改时间 (从旧到新)"
+      "created_new_to_old": "创建时间（从新到旧）",
+      "created_old_to_new": "创建时间（从旧到新）",
+      "updated_new_to_old": "修改时间（从新到旧）",
+      "updated_old_to_new": "修改时间（从旧到新）"
     },
     "view_grid": "网格视图",
     "view_list": "列表视图",

@@ -5,6 +5,7 @@ import {
   getSafeMaxOutputTokens,
   resolveLanguageModel,
 } from "@/lib/ai/ai-provider";
+import { SEO_FIX_CONTENT_LIMIT } from "@/lib/ai/seo-fix";
 import { getAuth } from "@/lib/auth/auth-server";
 import { logger } from "@/lib/logger";
 import { extractArrayItemsFromText } from "@/lib/utils/frontmatter-value";
@@ -170,7 +171,7 @@ Focus Keyphrase: ${focusKeyword || "None provided"}
 ${isContentMetric ? "TASK: Write the actual expanded/improved article markdown content directly resolving the recommendation above. Do NOT output commentary or advice." : ""}
 
 Current Document Body:
-${content ? content.slice(0, 8000) : "No body text currently present."}`;
+${content ? content.slice(0, SEO_FIX_CONTENT_LIMIT) : "No body text currently present."}`;
 
   try {
     const response = await generateText({

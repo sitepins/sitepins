@@ -5,7 +5,7 @@
       "dialog_title": "Créer une organisation",
       "dialog_desc": "Ajoutez une nouvelle organisation à votre compte.",
       "demo_error": "Impossible de créer une organisation en mode démo.",
-      "success": "Organisation créée avec succès. Vous pouvez maintenant ajouter des membres.",
+      "success": "Organisation créée. Vous pouvez maintenant ajouter des membres.",
       "name_label": "Nom de l'organisation",
       "submit_btn": "Créer l'organisation"
     },
@@ -21,21 +21,21 @@
         "description": "Mettez à jour le nom de votre organisation",
         "update_btn": "Mettre à jour l'organisation",
         "demo_error": "Impossible de modifier l'organisation en mode démo.",
-        "success": "Organisation mise à jour avec succès."
+        "success": "Organisation mise à jour."
       },
       "archive": {
         "title_archive": "Archiver l'organisation",
         "title_restore": "Restaurer l'organisation",
         "desc_archive": "Archiver cette organisation — elle sera masquée des listes actives mais pourra être restaurée plus tard.",
-        "desc_restore": "Cette organisation est archivée. Vous pouvez la restaurer pour la réactiver.",
+        "desc_restore": "Cette organisation est archivée et masquée des listes actives. Vous pouvez la restaurer pour la réactiver.",
         "archive_btn": "Archiver l'organisation",
         "restore_btn": "Restaurer l'organisation",
         "dialog_title_archive": "Archiver l'organisation",
         "dialog_title_restore": "Restaurer l'organisation",
         "dialog_desc_archive": "L'archivage masquera l'organisation des listes actives. Vous pourrez la restaurer à tout moment.",
         "dialog_desc_restore": "Restaurez cette organisation pour la réactiver. Tous les contenus et paramètres sont préservés.",
-        "success_archive": "Organisation archivée avec succès.",
-        "success_restore": "Organisation réactivée avec succès.",
+        "success_archive": "Organisation archivée.",
+        "success_restore": "Organisation réactivée.",
         "error": "Échec de la mise à jour. Veuillez réessayer plus tard."
       },
       "delete": {
@@ -43,17 +43,17 @@
         "description": "La suppression de votre organisation effacera définitivement tous les projets, membres et paramètres. Cette action est irréversible.",
         "delete_org_btn": "Supprimer l'organisation",
         "dialog_title": "Êtes-vous sûr ?",
-        "dialog_desc": "La suppression effacera définitivement tous les projets, membres et paramètres de l'organisation.",
+        "dialog_desc": "La suppression de votre organisation effacera définitivement tous les projets, membres et paramètres. Cette action est irréversible.",
         "placeholder": "Saisissez CONFIRM pour confirmer",
-        "demo_error": "Vous ne pouvez pas supprimer l'organisation de démonstration.",
-        "success": "Organisation supprimée avec succès",
+        "demo_error": "Vous ne pouvez pas supprimer l'organisation de démonstration. Contactez-nous si vous souhaitez la supprimer.",
+        "success": "Organisation supprimée",
         "error": "Une erreur est survenue"
       },
       "avatar": {
         "title": "Miniature de l'organisation",
         "description": "Personnalisez votre organisation en ajoutant une image de profil.",
         "demo_error": "Impossible de modifier l'organisation en mode démo.",
-        "success": "Miniature de l'organisation mise à jour avec succès."
+        "success": "Miniature de l'organisation mise à jour."
       },
       "leave": {
         "title": "Quitter l'organisation",
@@ -97,10 +97,10 @@
         "placeholder": "Saisissez CONFIRM pour confirmer",
         "demo_error_delete": "Impossible de supprimer des utilisateurs en mode démo.",
         "demo_error_update": "Cette fonctionnalité n'est pas disponible en mode démo.",
-        "success_delete": "Utilisateur supprimé avec succès.",
+        "success_delete": "Utilisateur supprimé.",
         "error_delete_suffix": "Vous n'êtes pas autorisé à supprimer cet utilisateur.",
         "error_update_fn": "Fonction de mise à jour indisponible",
-        "success_update": "Rôle du membre mis à jour avec succès.",
+        "success_update": "Rôle du membre mis à jour.",
         "error_generic": "Une erreur est survenue",
         "leave_org": "Quitter l'organisation",
         "leave_warning": "Êtes-vous sûr de vouloir quitter cette organisation ? Vous perdrez immédiatement l'accès à tous les projets et paramètres de cette organisation.",
@@ -147,12 +147,12 @@
       "team_label": "Équipe",
       "change_token": "Modifier le jeton",
       "security_title": "Sécurité et confidentialité",
-      "security0": "Le bac à sable exécute le **script `dev`** de votre projet (ex. `npm run dev`).",
-      "security1": "Votre jeton est **chiffré avec AES-256-GCM** avant d'être stocké.",
-      "security2": "**Compatible avec tous les comptes Vercel** — personnel ou d'équipe, gratuit ou payant.",
-      "security3": "Le jeton sert **uniquement** à créer et gérer les déploiements de prévisualisation.",
+      "security0": "Le bac à sable de prévisualisation exécute le **script `dev`** de votre projet (ex. `npm run dev`). Si votre site ne démarre pas avec ce script, il ne fonctionnera pas non plus dans le bac à sable.",
+      "security1": "Votre jeton d'accès est **chiffré avec AES-256-GCM** avant d'être stocké : il n'est jamais enregistré en clair.",
+      "security2": "**Tous les comptes Vercel conviennent** : personnels ou d'équipe, offre Hobby gratuite ou payante. Les aperçus consomment votre propre quota Vercel, pas le nôtre.",
+      "security3": "Le jeton sert **uniquement** à créer un projet bac à sable dédié et à gérer les déploiements de prévisualisation. Aucune autre action n'est effectuée sur votre compte Vercel.",
       "security4": "Vous pouvez **déconnecter le service à tout moment** pour supprimer immédiatement le jeton de nos serveurs.",
-      "security5": "Chaque organisation dispose d'un **projet bac à sable dédié et isolé** sur Vercel."
+      "security5": "Chaque organisation dispose de son **propre projet bac à sable** sur Vercel, ce qui isole les aperçus de chaque organisation et clarifie la facturation."
     }
   },
   "org-sites": {
@@ -173,7 +173,7 @@
   "org-archived": {
     "title": "Organisation archivée",
     "desc_full": "Cette organisation a été archivée. Tous les contenus sont en lecture seule et la plupart des fonctionnalités de gestion sont désactivées.",
-    "desc_banner": "Cette organisation est actuellement archivée.",
+    "desc_banner": "Cette organisation est actuellement archivée et la plupart des fonctionnalités sont désactivées.",
     "org_settings": "Paramètres de l'organisation",
     "view_settings": "Voir les paramètres"
   }

@@ -29,9 +29,9 @@
     "copilot_label": "Copilot",
     "stop_generating": "إيقاف التوليد",
     "groupLabels": {
-      "organizations": "المنظمات",
+      "organizations": "المؤسسات",
       "preferences": "التفضيلات",
-      "organization_settings": "إعدادات المنظمة",
+      "organization_settings": "إعدادات المؤسسة",
       "ai_agent": "وكيل الذكاء الاصطناعي",
       "support_updates": "الدعم والتحديثات",
       "account": "الحساب",
@@ -43,7 +43,7 @@
       "close": "إغلاق"
     },
     "org_keywords": [
-      "منظمة",
+      "مؤسسة",
       "مساحة عمل",
       "فريق",
       "تبديل",

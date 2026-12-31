@@ -1,4 +1,5 @@
 import { pathToDir } from "@/lib/utils/path-to-dir";
+import { upsertFileMetadata } from "@/redux/features/config/meta-slice";
 import { selectConfig } from "@/redux/features/config/slice";
 import {
   DirectoryEntry,
@@ -53,8 +54,26 @@ export const useGitCacheUpdates = () => {
     [adapter, dispatch, store],
   );
 
+  const { owner, repoName, branch } = config;
+  const markAsNew = useCallback(
+    (path: string) => {
+      const date = new Date().toISOString();
+      dispatch(
+        upsertFileMetadata({
+          [`${owner}/${repoName}/${branch}/${path}`]: {
+            sha: null,
+            commitDate: date,
+            createdDate: date,
+          },
+        }),
+      );
+    },
+    [branch, dispatch, owner, repoName],
+  );
+
   const updateCacheOnCreate = useCallback(
     (newFile: TFiles) => {
+      markAsNew(newFile.path);
       updateDirectoryCaches(parentDir(newFile.path), (files) => [
         ...files,
         newFile as DirectoryEntry,
@@ -66,7 +85,7 @@ export const useGitCacheUpdates = () => {
         },
       );
     },
-    [adapter, updateDirectoryCaches, updateTreeCaches],
+    [adapter, markAsNew, updateDirectoryCaches, updateTreeCaches],
   );
 
   const updateCacheOnDelete = useCallback(
@@ -88,6 +107,7 @@ export const useGitCacheUpdates = () => {
 
   const updateCacheOnRename = useCallback(
     (oldPath: string, newFile: TFiles) => {
+      markAsNew(newFile.path);
       updateTreeCaches(
         () => true,
         (draft) => {
@@ -98,11 +118,12 @@ export const useGitCacheUpdates = () => {
         },
       );
     },
-    [updateTreeCaches],
+    [markAsNew, updateTreeCaches],
   );
 
   const updateCacheOnDuplicate = useCallback(
     (newFile: TFiles) => {
+      markAsNew(newFile.path);
       updateTreeCaches(
         (args) => adapter.treeScopeCovers(args, newFile.path),
         (draft) => {
@@ -110,7 +131,7 @@ export const useGitCacheUpdates = () => {
         },
       );
     },
-    [adapter, updateTreeCaches],
+    [adapter, markAsNew, updateTreeCaches],
   );
 
   return {

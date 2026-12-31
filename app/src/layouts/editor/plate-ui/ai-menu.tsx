@@ -6,12 +6,16 @@ import {
   CommandGroup,
   CommandItem,
   CommandList,
+  CommandShortcut,
 } from "@/components/ui/command";
+import { Kbd } from "@/components/ui/kbd";
 import {
   Popover,
   PopoverAnchor,
   PopoverContent,
 } from "@/components/ui/popover";
+import { getReviewAnchor } from "@/editor/utils/review-anchor";
+import { useAiAccess } from "@/hooks/use-ai-access";
 import { cn } from "@/lib/utils/cn";
 import {
   AIChatPlugin,
@@ -25,6 +29,7 @@ import { getTransientSuggestionKey } from "@platejs/suggestion";
 import { Command as CommandPrimitive } from "cmdk";
 import {
   Album,
+  ArrowUp,
   BadgeHelp,
   BookOpenCheck,
   Check,
@@ -37,6 +42,7 @@ import {
   PauseIcon,
   PenLine,
   SmileIcon,
+  Sparkles,
   Wand,
   X,
 } from "lucide-react";
@@ -64,7 +70,9 @@ import { AIChatEditor } from "./ai-chat-editor";
 
 export function AIMenu() {
   const tEditorAi = useTranslations("editor.ai");
+  const tSearch = useTranslations("search");
   const { api, editor } = useEditorPlugin(AIChatPlugin);
+  const { checkAiAccess, isEditorAiEnabled } = useAiAccess();
   const mode = usePluginOption(AIChatPlugin, "mode");
   const toolName = usePluginOption(AIChatPlugin, "toolName");
 
@@ -184,6 +192,11 @@ export function AIMenu() {
       }, 0);
     },
     onOpenSelection: () => {
+      // A triple-click ends at the start of the next block; leave that one out.
+      const range =
+        editor.selection && editor.api.unhangRange(editor.selection);
+      if (range) editor.tf.select(range);
+
       setTimeout(() => {
         let rect: DOMRect | null = null;
 
@@ -220,42 +233,71 @@ export function AIMenu() {
 
   useHotkeys("esc", () => {
     api.aiChat.stop();
-
-    // remove when you implement the route /api/ai/command
-    (chat as unknown as { _abortFakeStream: () => void })._abortFakeStream();
   });
+
+  useHotkeys(
+    "mod+j",
+    () => {
+      if (isEditorAiEnabled && checkAiAccess()) api.aiChat.show();
+    },
+    { enableOnContentEditable: true, preventDefault: true },
+    [checkAiAccess, isEditorAiEnabled],
+  );
 
   const isLoading = status === "streaming" || status === "submitted";
 
+  const isReviewingEdit =
+    open && toolName === "edit" && mode === "chat" && !isLoading;
+
+  // The suggestion arrives after loading ends and takes more room than the
+  // text it replaces, so keep the menu clear of it instead of measuring once.
   React.useEffect(() => {
-    if (toolName === "edit" && mode === "chat" && !isLoading) {
-      let anchorNode = editor.api.node({
+    if (!isReviewingEdit) return;
+    const editorElement = editor.api.toDOMNode(editor);
+    if (!editorElement) return;
+
+    const toRect = (entry?: NodeEntry) => {
+      const block = entry && editor.api.block({ at: entry[1] });
+      return block && editor.api.toDOMNode(block[0])?.getBoundingClientRect();
+    };
+    const findChange = (reverse: boolean) =>
+      editor.api.node({
         at: [],
-        reverse: true,
+        reverse,
         match: (n) => !!n[KEYS.suggestion] && !!n[getTransientSuggestionKey()],
       });
 
-      if (!anchorNode) {
-        anchorNode = editor
-          .getApi(BlockSelectionPlugin)
-          .blockSelection.getNodes({ selectionFallback: true, sort: true })
-          .at(-1);
-      }
+    const follow = () => {
+      const selected = editor
+        .getApi(BlockSelectionPlugin)
+        .blockSelection.getNodes({ selectionFallback: true, sort: true });
+      const first = toRect(findChange(false) ?? selected.at(0));
+      const last = toRect(findChange(true) ?? selected.at(-1));
+      if (!first || !last) return;
 
-      if (!anchorNode) return;
+      const { top, bottom } = getReviewAnchor(
+        { top: first.top, bottom: last.bottom },
+        window.innerHeight,
+      );
+      setAnchorRect(new DOMRect(first.left, top, first.width, bottom - top));
+    };
 
-      const block = editor.api.block({ at: anchorNode[1] });
-      if (block) {
-        const domNode = editor.api.toDOMNode(block[0]);
-        if (domNode) {
-          setTimeout(() => {
-            setAnchorRect(domNode.getBoundingClientRect());
-          }, 0);
-        }
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading]);
+    const observer = new ResizeObserver(follow);
+    observer.observe(editorElement);
+    window.addEventListener("scroll", follow, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", follow, true);
+    };
+  }, [editor, isReviewingEdit]);
+
+  const submitInput = () => {
+    void api.aiChat.submit(input, {
+      mode: isSelecting ? "chat" : "insert",
+      toolName: isSelecting ? "edit" : "generate",
+    });
+    setInput("");
+  };
 
   if (isLoading && mode === "insert") return null;
 
@@ -314,32 +356,39 @@ export function AIMenu() {
                 : tEditorAi("thinking")}
             </div>
           ) : (
-            <CommandPrimitive.Input
-              autoFocus
-              className={cn(
-                "placeholder:text-muted-foreground dark:bg-input/30 flex h-9 w-full min-w-0 rounded border-transparent bg-transparent px-3 py-1 text-base transition-[color,box-shadow] outline-none md:text-sm",
-                "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
-                "border-b-border border-b focus-visible:ring-transparent",
+            <div className="border-border flex items-center gap-2 border-b ps-3 pe-1.5">
+              <Sparkles className="text-primary size-4 shrink-0" />
+              <CommandPrimitive.Input
+                autoFocus
+                className="placeholder:text-muted-foreground h-10 min-w-0 flex-1 border-0 bg-transparent px-0 py-1 text-base ring-0 outline-none md:text-sm"
+                data-plate-focus
+                onKeyDown={(e) => {
+                  if (isHotkey("backspace")(e) && input.length === 0) {
+                    e.preventDefault();
+                    api.aiChat.hide();
+                  }
+                  if (isHotkey("enter")(e) && !e.shiftKey && !value) {
+                    e.preventDefault();
+                    submitInput();
+                  }
+                }}
+                onValueChange={setInput}
+                placeholder={tEditorAi("placeholder")}
+                value={input}
+              />
+              {input.trim() && (
+                <Button
+                  aria-label={tSearch("ai_send")}
+                  className="size-7 shrink-0"
+                  onClick={submitInput}
+                  size="icon-sm"
+                  title={tSearch("ai_send")}
+                  type="button"
+                >
+                  <ArrowUp className="size-4" />
+                </Button>
               )}
-              data-plate-focus
-              onKeyDown={(e) => {
-                if (isHotkey("backspace")(e) && input.length === 0) {
-                  e.preventDefault();
-                  api.aiChat.hide();
-                }
-                if (isHotkey("enter")(e) && !e.shiftKey && !value) {
-                  e.preventDefault();
-                  void api.aiChat.submit(input, {
-                    mode: isSelecting ? "chat" : "insert",
-                    toolName: isSelecting ? "edit" : "generate",
-                  });
-                  setInput("");
-                }
-              }}
-              onValueChange={setInput}
-              placeholder={tEditorAi("placeholder")}
-              value={input}
-            />
+            </div>
           )}
 
           {!isLoading && (
@@ -483,7 +532,7 @@ export const AIMenuItems = ({
       discard: {
         icon: <X />,
         label: tEditorAi("discard"),
-        shortcut: "Escape",
+        shortcut: "Esc",
         value: "discard",
         onSelect: ({ editor }: { editor: PlateEditor }) => {
           editor.getTransforms(AIPlugin).ai.undo();
@@ -788,6 +837,7 @@ export const AIMenuItems = ({
             <CommandItem
               className="[&_svg]:text-muted-foreground"
               key={menuItem.value}
+              keywords={[menuItem.label]}
               onSelect={() => {
                 menuItem.onSelect?.({
                   aiEditor,
@@ -800,6 +850,11 @@ export const AIMenuItems = ({
             >
               {menuItem.icon}
               <span>{menuItem.label}</span>
+              {menuItem.shortcut && (
+                <CommandShortcut className="flex tracking-normal">
+                  <Kbd>{menuItem.shortcut}</Kbd>
+                </CommandShortcut>
+              )}
             </CommandItem>
           ))}
         </CommandGroup>

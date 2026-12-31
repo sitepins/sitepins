@@ -16,13 +16,14 @@ import { Editor, EditorContainer } from "./plate-ui/editor";
 import { EditorKit, MyEditor } from "./plugins/editor-kit";
 import { YjsKit } from "./plugins/yjs.kit";
 import { joinCollabRoom } from "./utils/join-collab-room";
+import { RichTextType } from "./utils/plate-types";
 import {
   applyMarkdownToEditor,
+  deserializeBody,
   editorBlockKeys,
   editorPointAtMarkdownOffset,
   patchMarkdownFromEditor,
 } from "./utils/raw-collab";
-import { RichTextType } from "./utils/plate-types";
 
 const CURSOR_MARKER = "\uE000"; // Private Use Area character as a marker
 
@@ -30,7 +31,7 @@ type RichEditorProps = RichTextType & {
   onUpdateMarkdown: (content: string) => void;
   markdownContent: string;
   isMobile?: boolean;
-  onUpdateContentRef: (content: string) => void;
+  onUpdateContentRef: (content: string, replace?: boolean) => void;
 };
 
 const colors = [
@@ -184,6 +185,7 @@ export const RichEditor = ({
     const { ready, leave } = joinCollabRoom(editor, {
       id: documentId,
       value: initialValue,
+      markdown: markdownContent,
       collab,
     });
     ready.catch((error) =>
@@ -374,7 +376,7 @@ export const RichEditor = ({
         content: string;
         mode?: "replace" | "append";
       }>;
-      if (!editor || !customEvent.detail?.content) return;
+      if (!editor || customEvent.detail?.content === undefined) return;
       try {
         const newMd = customEvent.detail.content;
         const cleanNodes = editor
@@ -421,11 +423,19 @@ export const RichEditor = ({
     };
   }, [editor, onUpdateMarkdown]);
 
+  const adoptSavedBody = () => {
+    const saved = collab?.takeSavedBody();
+    if (saved === undefined) return false;
+    const nodes = deserializeBody(editor, saved) as TElement[];
+    onUpdateContentRef(serializeEditor(editor, nodes), true);
+    return true;
+  };
+
   const onSerialize = useDebouncedCallback(
     (editor: MyEditor, value: TElement[]) => {
       const cleanMd = serializeEditor(editor, value);
       onUpdateMarkdown(cleanMd);
-      onUpdateContentRef(cleanMd);
+      if (!adoptSavedBody()) onUpdateContentRef(cleanMd);
     },
     200,
   );
@@ -500,6 +510,7 @@ export const RichEditor = ({
           // Runs regardless of isRemoteUpdate: a collaborator's change skipped
           // here would be reverted by the next raw keystroke.
           if (isRawMode) {
+            adoptSavedBody();
             const sync = rawSyncRef.current;
             if (!sync) {
               startRawSync();

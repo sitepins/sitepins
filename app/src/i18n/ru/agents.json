@@ -2,7 +2,7 @@
   "agents": {
     "scopes": {
       "projects_read": {
-        "title": "Видеть сайты",
+        "title": "Просмотр сайтов",
         "description": "Показывать сайты, выбранные ниже."
       },
       "content_read": {

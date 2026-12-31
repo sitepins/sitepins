@@ -1,11 +1,13 @@
 import { siteConfigPath } from "@/lib/config-dir";
 import { selectConfig } from "@/redux/features/config/slice";
 import { ExpectedShas } from "@/redux/features/git/commit-conflict";
+import { TDatedFile } from "@/redux/features/git/file-dates";
+import { TMovePathArgs } from "@/redux/features/git/move-path";
 import {
   CommitsQueryOptions,
+  TreeQueryOptions,
   getGitProviderAdapter,
   gitProviderAdapters,
-  TreeQueryOptions,
 } from "@/redux/features/git/provider-adapter";
 import {
   useCreateNewGitHubBranchRefMutation,
@@ -13,9 +15,11 @@ import {
   useGetGitHubCommitStatusQuery,
   useGetGitHubCommitsQuery,
   useGetGitHubContentQuery,
+  useGetGitHubFileDatesQuery,
   useGetGitHubImageQuery,
   useGetGitHubSiteConfigQuery,
   useGetGitHubTreesQuery,
+  useMoveGitHubPathMutation,
   useUpdateGitHubFilesMutation,
 } from "@/redux/features/github";
 import {
@@ -24,9 +28,11 @@ import {
   useGetGitLabCommitStatusQuery,
   useGetGitLabCommitsQuery,
   useGetGitLabContentQuery,
+  useGetGitLabFileDatesQuery,
   useGetGitLabImageQuery,
   useGetGitLabSiteConfigQuery,
   useGetGitLabTreesQuery,
+  useMoveGitLabPathMutation,
   useUpdateGitLabFilesMutation,
 } from "@/redux/features/gitlab";
 import { useAppSelector } from "@/redux/store";
@@ -104,12 +110,19 @@ export function useGitProvider() {
   const [updateGitLabFiles, { isLoading: isGitLabPending }] =
     useUpdateGitLabFilesMutation();
 
+  const [moveGitHubPath, { isLoading: isGitHubMoving }] =
+    useMoveGitHubPathMutation();
+  const [moveGitLabPath, { isLoading: isGitLabMoving }] =
+    useMoveGitLabPathMutation();
+
   const [createGhBranch, { isLoading: isGhBranchCreating }] =
     useCreateNewGitHubBranchRefMutation();
   const [createGlBranch, { isLoading: isGlBranchCreating }] =
     useCreateGitLabBranchMutation();
 
-  const isPending = isGitLab ? isGitLabPending : isGitHubPending;
+  const isPending = isGitLab
+    ? isGitLabPending || isGitLabMoving
+    : isGitHubPending || isGitHubMoving;
   const isBranchCreating = isGitLab ? isGlBranchCreating : isGhBranchCreating;
 
   const updateFiles = useCallback(
@@ -137,27 +150,21 @@ export function useGitProvider() {
     [config, isGitLab, updateGitHubFiles, updateGitLabFiles],
   );
 
-  const deleteFile = useCallback(
-    async (path: string, message: string) =>
-      updateFiles({ files: [{ path, delete: true }], message }),
-    [updateFiles],
-  );
-
-  const renameFile = useCallback(
-    async (
-      oldPath: string,
-      newPath: string,
-      content: string,
-      message: string,
-    ) =>
-      updateFiles({
-        files: [
-          { path: oldPath, delete: true },
-          { path: newPath, content },
-        ],
-        message,
-      }),
-    [updateFiles],
+  const movePath = useCallback(
+    async (args: TMovePathArgs) =>
+      isGitLab
+        ? moveGitLabPath({
+            ...args,
+            id: gl.repoId(config),
+            branch: config.branch,
+          })
+        : moveGitHubPath({
+            ...args,
+            owner: config.owner,
+            repo: config.repoName,
+            branch: config.branch,
+          }),
+    [config, isGitLab, moveGitHubPath, moveGitLabPath],
   );
 
   /**
@@ -221,6 +228,29 @@ export function useGitProvider() {
         skip: !isGitLab || isDisabled || options?.skip,
         refetchOnMountOrArgChange: options?.refetchOnMountOrArgChange,
       },
+    );
+    return isGitLab ? glQuery : ghQuery;
+  };
+
+  /** Fills the file metadata cache; read the dates from there. */
+  const useGitFileDates = (
+    files: TDatedFile[],
+    { withCreated, skip }: QueryOptions & { withCreated: boolean },
+  ) => {
+    const { owner, repoName: repo, branch: ref } = config;
+    const ghQuery = useGetGitHubFileDatesQuery(
+      { owner, repo, ref, files },
+      { skip: isGitLab || isDisabled || skip },
+    );
+    const glQuery = useGetGitLabFileDatesQuery(
+      {
+        id: gl.repoId(config) as string,
+        project: `${owner}/${repo}`,
+        ref,
+        files,
+        withCreated,
+      },
+      { skip: !isGitLab || isDisabled || skip },
     );
     return isGitLab ? glQuery : ghQuery;
   };
@@ -310,11 +340,11 @@ export function useGitProvider() {
     provider: config.provider,
     adapter,
     updateFiles,
-    deleteFile,
-    renameFile,
+    movePath,
     createBranch,
     useGitTrees,
     useGitContent,
+    useGitFileDates,
     useGitSiteConfig,
     useGitImage,
     useGitBranches,

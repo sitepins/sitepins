@@ -6,7 +6,7 @@ import {
   toRepoPath,
 } from "./global-search-ai";
 
-vi.mock("@/editor/plugins/copilot-kit", () => ({
+vi.mock("@/lib/ai/ai-credential", () => ({
   getAICredential: () => undefined,
 }));
 

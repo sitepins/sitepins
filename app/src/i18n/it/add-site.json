@@ -13,7 +13,7 @@
     "repository_label": "Repository",
     "select_repository_placeholder": "Seleziona un repository",
     "branch_label": "Branch",
-    "please_wait": "Attendere prego",
+    "please_wait": "Un attimo",
     "choose_branch_placeholder": "Scegli il branch",
     "no_repository_found": "Nessun repository trovato",
     "cant_see_repo": "Non trovi il tuo repository qui?",
@@ -22,7 +22,7 @@
     "site_url_placeholder": "https://example.com",
     "back": "Indietro",
     "create_site": "Crea sito",
-    "project_created_success": "Progetto creato con successo",
+    "project_created_success": "Progetto creato",
     "something_went_wrong": "Si è verificato un errore!"
   }
 }

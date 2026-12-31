@@ -39,6 +39,24 @@ export function handleAiRouteError(
   );
 }
 
+/** Text for errors that surface after a stream has started, when no status can be sent. */
+export function getAiErrorText(
+  error: unknown,
+  fallbackMessage = "Failed to process AI request",
+): string {
+  const root = extractRootCause(error);
+  const message = getUserFacingMessage(
+    root,
+    getStatusCode(root),
+    fallbackMessage,
+  );
+  logger.error("AI stream error", {
+    message,
+    originalError: root instanceof Error ? root.message : String(root),
+  });
+  return message;
+}
+
 /**
  * Walks the AI SDK error chain to find the innermost actionable error.
  * AI_RetryError wraps multiple AI_APICallError instances; we want the last one.

@@ -1,11 +1,11 @@
 {
   "org": {
     "create": {
-      "add_org_btn": "Añadir nueva org",
+      "add_org_btn": "Añadir organización",
       "dialog_title": "Crear nueva organización",
       "dialog_desc": "Añade una nueva organización a tu cuenta.",
       "demo_error": "No puedes crear una nueva organización en modo de demostración.",
-      "success": "Organización creada con éxito. Ahora puedes añadir miembros.",
+      "success": "Organización creada. Ahora puedes añadir miembros.",
       "name_label": "Nombre de la organización",
       "submit_btn": "Crear organización"
     },
@@ -13,7 +13,7 @@
       "default_org": "Organización",
       "search": "Buscar...",
       "not_found": "No se encontró ninguna organización.",
-      "add_new": "Añadir nueva org"
+      "add_new": "Añadir organización"
     },
     "general": {
       "form": {
@@ -21,7 +21,7 @@
         "description": "Actualiza el nombre de tu organización",
         "update_btn": "Actualizar organización",
         "demo_error": "No puedes actualizar la organización en modo de demostración.",
-        "success": "Organización actualizada con éxito."
+        "success": "Organización actualizada."
       },
       "archive": {
         "title_archive": "Archivar organización",
@@ -34,9 +34,9 @@
         "dialog_title_restore": "Restaurar organización",
         "dialog_desc_archive": "Al archivarla, la organización se ocultará de las listas activas. Podrás restaurarla cuando quieras.",
         "dialog_desc_restore": "Restaura esta organización para activarla. Todos los contenidos y configuraciones se conservan.",
-        "success_archive": "Organización archivada con éxito.",
+        "success_archive": "Organización archivada.",
         "success_restore": "Organización restaurada a estado activo.",
-        "error": "Error al actualizar la organización. Inténtalo de nuevo más tarde."
+        "error": "No se pudo actualizar la organización. Inténtalo de nuevo más tarde."
       },
       "delete": {
         "title": "Eliminar organización",
@@ -45,15 +45,15 @@
         "dialog_title": "¿Estás seguro?",
         "dialog_desc": "Eliminar tu organización borrará permanentemente todos los proyectos, miembros y ajustes. Esta acción es irreversible.",
         "placeholder": "Escribe CONFIRM para confirmar",
-        "demo_error": "No puedes eliminar la organización de demostración.",
-        "success": "Organización eliminada con éxito",
+        "demo_error": "No puedes eliminar la organización de demostración. Contáctanos si quieres eliminarla.",
+        "success": "Organización eliminada",
         "error": "Algo salió mal"
       },
       "avatar": {
         "title": "Icono de la organización",
         "description": "Personaliza tu organización añadiendo una imagen distintiva.",
         "demo_error": "No puedes actualizar la organización en modo de demostración.",
-        "success": "Icono de la organización actualizado con éxito."
+        "success": "Icono de la organización actualizado."
       },
       "leave": {
         "title": "Abandonar organización",
@@ -64,7 +64,7 @@
         "placeholder": "escribe CONFIRM para confirmar",
         "demo_error": "No puedes abandonar organizaciones en el modo de demostración.",
         "success": "Has abandonado la organización.",
-        "error": "Error al abandonar la organización."
+        "error": "No se pudo abandonar la organización."
       }
     },
     "members": {
@@ -97,10 +97,10 @@
         "placeholder": "Escribe CONFIRM para confirmar",
         "demo_error_delete": "No puedes eliminar usuarios en modo de demostración.",
         "demo_error_update": "Esta función no está disponible en modo de demostración.",
-        "success_delete": "Usuario eliminado con éxito.",
+        "success_delete": "Usuario eliminado.",
         "error_delete_suffix": "No tienes autorización para eliminar a este usuario.",
         "error_update_fn": "Función de actualización no disponible",
-        "success_update": "Rol del miembro actualizado con éxito.",
+        "success_update": "Rol del miembro actualizado.",
         "error_generic": "Algo salió mal",
         "leave_org": "Abandonar organización",
         "leave_warning": "¿Estás seguro de que quieres abandonar esta organización? Perderás inmediatamente el acceso a todos los proyectos y configuraciones de esta organización.",
@@ -110,7 +110,7 @@
     },
     "sandbox": {
       "title": "Sandbox de Vercel",
-      "description": "Conecta un token de acceso de Vercel para habilitar vistas previas interactivas en tus proyectos.",
+      "description": "Conecta un token de acceso de Vercel para activar vistas previas interactivas en tus proyectos.",
       "connected": "Conectado",
       "account": "Cuenta",
       "project": "Proyecto (atribución de facturación)",
@@ -136,23 +136,23 @@
       "disconnect_confirm_btn": "Desconectar",
       "disconnect_cancel_btn": "Cancelar",
       "toast_token_required": "Introduce tu token de acceso de Vercel",
-      "toast_connect_success": "Sandbox conectado con éxito",
+      "toast_connect_success": "Sandbox conectado",
       "toast_connect_success_desc": "Las vistas previas de sandbox se ejecutarán en la cuenta de Vercel de {username}.",
-      "toast_connect_error": "Error al conectar el sandbox",
+      "toast_connect_error": "No se pudo conectar el sandbox",
       "toast_disconnect_success": "Sandbox desconectado",
-      "toast_disconnect_error": "Error al desconectar el sandbox",
+      "toast_disconnect_error": "No se pudo desconectar el sandbox",
       "no_permission": "Solo los propietarios y administradores de la org pueden gestionar los ajustes de sandbox.",
       "select_team_title": "Seleccionar cuenta de Vercel",
       "personal_account": "Cuenta personal",
       "team_label": "Equipo",
       "change_token": "Cambiar token",
       "security_title": "Seguridad y privacidad",
-      "security0": "El sandbox ejecuta el **script `dev`** de tu proyecto (por ejemplo `npm run dev`).",
-      "security1": "Tu token de acceso se **encripta con AES-256-GCM** antes de guardarse.",
-      "security2": "**Compatible con cualquier cuenta de Vercel**, personal o de equipo, gratuita o de pago.",
-      "security3": "El token se utiliza **únicamente** para gestionar el proyecto de sandbox y las vistas previas.",
+      "security0": "La vista previa en sandbox ejecuta el **script `dev`** de tu proyecto (por ejemplo `npm run dev`). Si tu sitio no arranca con ese script, tampoco funcionará en el sandbox.",
+      "security1": "Tu token de acceso se **cifra con AES-256-GCM** antes de guardarse y nunca se almacena en texto plano.",
+      "security2": "**Sirve cualquier cuenta de Vercel**: personal o de equipo, con el plan Hobby gratuito o de pago. Las vistas previas usan tu cuota de Vercel, no la nuestra.",
+      "security3": "El token se usa **únicamente** para crear un proyecto de sandbox dedicado y gestionar los despliegues de vista previa. No se hace nada más en tu cuenta de Vercel.",
       "security4": "Puedes **desconectarlo en cualquier momento** para borrarlo de inmediato de nuestros servidores.",
-      "security5": "Cada organización cuenta con su propio **proyecto de sandbox aislado** en Vercel."
+      "security5": "Cada organización tiene su propio **proyecto de sandbox dedicado** en Vercel, lo que mantiene separadas las vistas previas y la facturación de cada una."
     }
   },
   "org-sites": {
@@ -172,8 +172,8 @@
   },
   "org-archived": {
     "title": "Organización archivada",
-    "desc_full": "Esta organización ha sido archivada. Todos los contenidos son de solo lectura y las funciones de gestión están deshabilitadas.",
-    "desc_banner": "Esta organización está archivada y la mayoría de funciones están deshabilitadas.",
+    "desc_full": "Esta organización ha sido archivada. Todos los contenidos son de solo lectura y las funciones de gestión están desactivadas.",
+    "desc_banner": "Esta organización está archivada y la mayoría de las funciones están desactivadas.",
     "org_settings": "Configuración de organización",
     "view_settings": "Ver configuración"
   }

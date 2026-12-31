@@ -121,9 +121,9 @@
       "type_array": "Matriz",
       "type_date": "Data",
       "type_object": "Objeto",
-      "opt_static": "Opções Estáticas",
-      "opt_folder": "Arquivos da Pasta",
-      "opt_file": "Dados do Arquivo",
+      "opt_static": "Opções estáticas",
+      "opt_folder": "Arquivos da pasta",
+      "opt_file": "Dados do arquivo",
       "placeholder_subtype": "Escolha o subtipo",
       "placeholder_default": "Selecione o valor padrão",
       "placeholder_style": "Escolha o estilo de entrada"

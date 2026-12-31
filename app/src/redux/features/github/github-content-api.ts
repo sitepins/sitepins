@@ -7,19 +7,66 @@ import { parseContentJson } from "@/lib/utils/content-serializer";
 import { Framework } from "@/lib/utils/framework-detector";
 import { fmDetector } from "@/lib/utils/frontmatter-detector";
 import { parseSnippetFile } from "@/lib/utils/git-utils";
-import { pathToDir } from "@/lib/utils/path-to-dir";
-import { store } from "@/redux/store";
+import { pathToDir, treeConfigKey } from "@/lib/utils/path-to-dir";
+import { RootState, store } from "@/redux/store";
 import { TConfig, TFiles, TTree } from "@/types";
 import path from "path";
-import { TFileMetaCacheEntry, upsertFileMetadata } from "../config/meta-slice";
+import { upsertFileMetadata } from "../config/meta-slice";
 import { updateConfig } from "../config/slice";
+import { loadFileDates, TDatedFile, TFileDates } from "../git/file-dates";
 import { githubApi } from "./github-api";
-import { githubCommitApi } from "./github-commit-api";
 import {
   TGitHubContentEntry,
   TGitHubOption,
   TGitHubPromise,
 } from "./github-type";
+
+const FILES_PER_DATE_REQUEST = 25;
+
+type TFileDatesResponse = {
+  data?: {
+    repository?: {
+      object?: Record<string, { nodes: { authoredDate: string }[] }> | null;
+    } | null;
+  };
+};
+
+const fileDatesQuery = (paths: string[]) => `
+  query ($owner: String!, $repo: String!, $ref: String!) {
+    repository(owner: $owner, name: $repo) {
+      object(expression: $ref) {
+        ... on Commit {
+          ${paths
+            .map(
+              (file, index) =>
+                `f${index}: history(first: 100, path: ${JSON.stringify(file)}) { nodes { authoredDate } }`,
+            )
+            .join("\n")}
+        }
+      }
+    }
+  }`;
+
+const datesOf = (
+  newestFirst: (string | undefined)[],
+): TFileDates | undefined =>
+  newestFirst.length > 0
+    ? { commitDate: newestFirst[0], createdDate: newestFirst.at(-1) }
+    : undefined;
+
+const readFileDates = (
+  response: TFileDatesResponse | undefined,
+  paths: string[],
+) => {
+  const histories = response?.data?.repository?.object ?? {};
+  const dates: Record<string, TFileDates> = {};
+  paths.forEach((file, index) => {
+    const commits = histories[`f${index}`]?.nodes ?? [];
+    const found = datesOf(commits.map((commit) => commit.authoredDate));
+    if (found) dates[file] = found;
+  });
+  return dates;
+};
 
 /** Demo mode serves pre-parsed content that carries `fmType`. */
 const demoFmType = (value: unknown): string | undefined =>
@@ -107,6 +154,21 @@ async function loadGitHubSnippets(
   return snippets;
 }
 
+const readBlob = async (
+  { owner, repo }: { owner: string; repo: string },
+  file_sha: string,
+): Promise<string> => {
+  const blob = await store
+    .dispatch(
+      githubContentApi.endpoints.getGitHubBlob.initiate(
+        { owner, repo, file_sha },
+        { subscribe: false },
+      ),
+    )
+    .unwrap();
+  return blob.content;
+};
+
 export const githubContentApi = githubApi.injectEndpoints({
   overrideExisting: true,
   endpoints: (builder) => ({
@@ -193,9 +255,13 @@ export const githubContentApi = githubApi.injectEndpoints({
       }
     >({
       query: ({ owner, repo, tree_sha, recursive }) => ({
-        endpoint: `GET /repos/{owner}/{repo}/git/trees/{tree_sha}?_nocache=${Date.now()}`,
+        endpoint: "GET /repos/{owner}/{repo}/git/trees/{tree_sha}",
         options: { owner, repo, tree_sha, recursive },
       }),
+      serializeQueryArgs: ({ queryArgs }) => {
+        const { owner, repo, tree_sha, recursive, config } = queryArgs;
+        return { owner, repo, tree_sha, recursive, ...treeConfigKey(config) };
+      },
       providesTags: [{ type: "GitHubFiles", id: "LIST" }],
       // @ts-ignore
       async transformResponse(
@@ -208,10 +274,57 @@ export const githubContentApi = githubApi.injectEndpoints({
         const response =
           baseQueryReturnValue as TGitHubPromise<"GET /repos/{owner}/{repo}/git/trees/{tree_sha}">;
 
+        if (response.truncated) {
+          logger.warn("GitHub shortened the file tree; some files are missing");
+        }
+
         return {
           trees: pathToDir(response.tree as unknown as TTree[], arg.config),
           files: response.tree,
         };
+      },
+    }),
+
+    getGitHubBlob: builder.query<
+      TGitHubPromise<"GET /repos/{owner}/{repo}/git/blobs/{file_sha}">,
+      TGitHubOption<"GET /repos/{owner}/{repo}/git/blobs/{file_sha}">
+    >({
+      query: (options) => ({
+        endpoint: "GET /repos/{owner}/{repo}/git/blobs/{file_sha}",
+        options: { ...options },
+      }),
+    }),
+
+    getGitHubFileDates: builder.query<
+      null,
+      { owner: string; repo: string; ref: string; files: TDatedFile[] }
+    >({
+      async queryFn({ files, ...repository }, api, _extraOptions, fetchWithBQ) {
+        const { owner, repo, ref } = repository;
+        const updates = await loadFileDates(files, {
+          metadata: (api.getState() as RootState).gitMeta.files,
+          prefix: `${owner}/${repo}/${ref}`,
+          filesPerBatch: FILES_PER_DATE_REQUEST,
+          loadBatch: async (paths) => {
+            const { data } = await fetchWithBQ({
+              endpoint: "POST /graphql",
+              options: { query: fileDatesQuery(paths), variables: repository },
+            });
+            return readFileDates(data as TFileDatesResponse, paths);
+          },
+          loadOne: async (path) => {
+            const { data } = await fetchWithBQ({
+              endpoint: "GET /repos/{owner}/{repo}/commits",
+              options: { owner, repo, sha: ref, path, per_page: 100 },
+            });
+            const commits =
+              (data as TGitHubPromise<"GET /repos/{owner}/{repo}/commits">) ??
+              [];
+            return datesOf(commits.map((item) => item.commit.author?.date));
+          },
+        });
+        api.dispatch(upsertFileMetadata(updates));
+        return { data: null };
       },
     }),
 
@@ -223,7 +336,7 @@ export const githubContentApi = githubApi.injectEndpoints({
       }
     >({
       query: ({ owner, repo, path, ref }) => ({
-        endpoint: `GET /repos/{owner}/{repo}/contents/{path}?_nocache=${Date.now()}`,
+        endpoint: "GET /repos/{owner}/{repo}/contents/{path}",
         options: { owner, repo, path, ref },
       }),
       providesTags: (_result, _error, arg) => [
@@ -236,75 +349,12 @@ export const githubContentApi = githubApi.injectEndpoints({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async transformResponse(baseQueryReturnValue: any, _meta: any, arg: any) {
         if (Array.isArray(baseQueryReturnValue)) {
-          // Increased limit from 200 to 500 to support date sorting for larger media folders
-          if (baseQueryReturnValue.length > 500) {
-            return baseQueryReturnValue;
-          }
-
-          const dispatch = store.dispatch;
-          const state = store.getState();
-          const metadataCache = state.gitMeta?.files ?? {};
-          const branchRef = arg.ref ?? state.config.branch ?? "HEAD";
-          const cacheBaseKey = `${arg.owner}/${arg.repo}/${branchRef}`;
-          const pendingUpdates: Record<string, TFileMetaCacheEntry> = {};
-
-          const enrichedFiles = await Promise.all(
-            baseQueryReturnValue.map(async (file) => {
-              if (file.type !== "file") {
-                return file;
-              }
-
-              const cacheKey = `${cacheBaseKey}/${file.path}`;
-              const cachedMeta = metadataCache[cacheKey];
-
-              if (cachedMeta && cachedMeta.sha === file.sha) {
-                return {
-                  ...file,
-                  commitDate: cachedMeta.commitDate,
-                  createdDate: cachedMeta.createdDate,
-                };
-              }
-
-              const commits = await dispatch(
-                githubCommitApi.endpoints.getGitHubCommits.initiate({
-                  owner: arg.owner,
-                  repo: arg.repo,
-                  sha: arg.ref,
-                  path: file.path,
-                }),
-              ).unwrap();
-
-              const latestCommitDate = commits?.[0]?.commit.author?.date;
-              const oldestCommitDate = Array.isArray(commits)
-                ? commits[commits.length - 1]?.commit.author?.date
-                : undefined;
-
-              if (latestCommitDate || oldestCommitDate) {
-                pendingUpdates[cacheKey] = {
-                  sha: file.sha,
-                  commitDate: latestCommitDate,
-                  createdDate: oldestCommitDate ?? latestCommitDate,
-                };
-              }
-
-              return {
-                ...file,
-                commitDate: latestCommitDate,
-                createdDate: oldestCommitDate ?? latestCommitDate,
-              };
-            }),
-          );
-
-          if (Object.keys(pendingUpdates).length > 0) {
-            store.dispatch(upsertFileMetadata(pendingUpdates));
-          }
-
           return {
             trees: pathToDir(
-              enrichedFiles as unknown as TTree[],
+              baseQueryReturnValue as TTree[],
               arg.config || store.getState().config,
             ),
-            files: enrichedFiles,
+            files: baseQueryReturnValue,
           };
         } else if (
           typeof baseQueryReturnValue === "object" &&
@@ -324,11 +374,14 @@ export const githubContentApi = githubApi.injectEndpoints({
             };
           }
 
-          const decodedContent = Buffer.from(
-            //@ts-ignore
-            baseQueryReturnValue.content || "",
-            "base64",
-          ).toString("utf-8");
+          // GitHub leaves the content out of this response above 1 MB.
+          const encoded =
+            baseQueryReturnValue.encoding === "none"
+              ? await readBlob(arg, baseQueryReturnValue.sha)
+              : baseQueryReturnValue.content || "";
+          const decodedContent = Buffer.from(encoded, "base64").toString(
+            "utf-8",
+          );
 
           if (parser) {
             const fm = fmDetector(decodedContent, path.parse(arg.path).ext);
@@ -464,7 +517,7 @@ export const githubContentApi = githubApi.injectEndpoints({
     >({
       query: (arg) => {
         return {
-          endpoint: `GET /repos/{owner}/{repo}/contents/{path}?_nocache=${Date.now()}`,
+          endpoint: "GET /repos/{owner}/{repo}/contents/{path}",
           options: arg,
         };
       },
@@ -499,6 +552,7 @@ export const {
   useGetGitHubTreesQuery,
   useGetGitHubSiteConfigQuery,
   useGetGitHubContentQuery,
+  useGetGitHubFileDatesQuery,
   useLazyGetGitHubContentQuery,
   useGetGitHubSnippetsQuery,
   useGetGitHubImageQuery,

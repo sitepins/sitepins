@@ -1,19 +1,19 @@
 {
   "project": {
     "activity": {
-      "recent_file_changes": "Những thay đổi tập tin gần đây",
+      "recent_file_changes": "Những thay đổi tệp gần đây",
       "latest_activity": "Hoạt động mới nhất của bạn hoặc nhóm của bạn",
       "updated": "Đã cập nhật",
       "created": "Đã tạo",
       "deleted": "Đã xóa",
       "renamed": "Đã đổi tên",
-      "duplicated": "Trùng lặp",
+      "duplicated": "Đã nhân bản",
       "no_more": "Không còn",
       "load_more": "Tải thêm"
     },
     "branching": {
-      "incoming_request": "Yêu cầu {provider} đang đến",
-      "merge": "Hợp nhất",
+      "incoming_request": "Yêu cầu {provider} mới đến",
+      "merge": "Gộp",
       "details": "Chi tiết",
       "changes_detected": "Đã phát hiện thấy những thay đổi",
       "view_request": "Xem yêu cầu",
@@ -22,59 +22,59 @@
       "description_optional": "Mô tả (Tùy chọn)",
       "placeholder_title": "Tiêu đề tính năng",
       "placeholder_description": "Hãy mô tả những thay đổi của bạn...",
-      "merge_into": "Hợp nhất {head} thành {base}",
-      "merge_description": "Hợp nhất các thay đổi từ {head} thành {base}",
+      "merge_into": "Gộp {head} vào {base}",
+      "merge_description": "Gộp các thay đổi từ {head} vào {base}",
       "success_created": "{type} đã tạo thành công!",
-      "success_merged": "Đã hợp nhất {branch} thành công!",
+      "success_merged": "Đã gộp {branch} thành công!",
       "error_create": "Không tạo được {type}",
-      "error_merge": "Không hợp nhất được",
+      "error_merge": "Không gộp được",
       "permission_error_title": "Lỗi cấp phép ứng dụng GitHub",
-      "permission_error_description": "Ứng dụng GitHub của bạn cần có quyền 'Kéo yêu cầu: Viết'. Vui lòng chấp nhận các quyền mới trong cài đặt GitHub của bạn.",
-      "review": "Đánh giá",
+      "permission_error_description": "GitHub App của bạn cần quyền 'Pull requests: Write'. Vui lòng chấp nhận quyền mới trong cài đặt GitHub.",
+      "review": "Xem lại",
       "switcher": {
-        "placeholder": "Tìm kiếm chi nhánh...",
-        "no_results": "Không tìm thấy chi nhánh.",
+        "placeholder": "Tìm kiếm nhánh...",
+        "no_results": "Không tìm thấy nhánh.",
         "default": "mặc định",
-        "create_new": "Tạo chi nhánh mới"
+        "create_new": "Tạo nhánh mới"
       },
       "create": {
-        "title": "Tạo chi nhánh mới",
-        "desc": "Tạo một nhánh mới từ <branch> {branchName} </branch>",
-        "label": "Tên chi nhánh",
-        "placeholder": "ví dụ. dàn dựng",
-        "submit": "Tạo chi nhánh",
+        "title": "Tạo nhánh mới",
+        "desc": "Tạo nhánh mới từ <branch> {branchName} </branch>",
+        "label": "Tên nhánh",
+        "placeholder": "ví dụ: staging",
+        "submit": "Tạo nhánh",
         "error": {
-          "required": "Tên chi nhánh là bắt buộc",
-          "sha": "Không thể tìm thấy nhánh cơ sở SHA",
-          "failed": "Không thể tạo chi nhánh mới"
+          "required": "Tên nhánh là bắt buộc",
+          "sha": "Không tìm thấy SHA của nhánh gốc",
+          "failed": "Không thể tạo nhánh mới"
         },
-        "success": "Chi nhánh {name} đã được tạo thành công!"
+        "success": "Nhánh {name} đã được tạo thành công!"
       },
       "status": {
         "on_default": "Bạn đang ở nhánh mặc định: {branch}",
-        "ahead": "{branch} trước {base} ."
+        "ahead": "{branch} đang đi trước {base}."
       }
     },
     "git": {
       "recent_activities": "Hoạt động Git gần đây",
-      "recent_commits": "Các cam kết gần đây đối với kho lưu trữ của bạn",
+      "recent_commits": "Các commit gần đây đối với kho lưu trữ của bạn",
       "revert": "Hoàn nguyên",
       "reset": "Đặt lại",
-      "commit": "Cam kết",
+      "commit": "Commit",
       "restore_version": "Khôi phục phiên bản",
-      "undo_commit": "Hoàn tác cam kết",
+      "undo_commit": "Hoàn tác commit",
       "admin_only": "Chỉ quản trị viên và chủ sở hữu mới có thể thực hiện hành động này",
       "restore_title": "Khôi phục về phiên bản này",
-      "restore_description_github": "Điều này sẽ quay ngược thời gian về chính xác trang web của bạn trông như thế nào vào thời điểm này. Mọi thay đổi được thực hiện sau phiên bản này sẽ bị xóa.",
-      "restore_description_gitlab": "Điều này sẽ đưa trang web của bạn trở lại chính xác như thế nào vào thời điểm hiện tại. Chúng tôi sẽ tạo bản cập nhật mới để thực hiện điều này, vì vậy lịch sử của bạn vẫn được an toàn.",
+      "restore_description_github": "Trang web của bạn sẽ quay về đúng như tại thời điểm phiên bản này. Mọi thay đổi sau phiên bản này sẽ bị xóa.",
+      "restore_description_gitlab": "Trang web của bạn sẽ trở lại đúng như tại thời điểm đó. Chúng tôi tạo một bản cập nhật mới để làm việc này, nên lịch sử vẫn an toàn.",
       "restore_warning_github": "⚠️ Cảnh báo: Đây là sự thay đổi vĩnh viễn. Tất cả các bản cập nhật mới hơn sẽ bị xóa khỏi nhánh này. Chỉ sử dụng điều này nếu bạn muốn loại bỏ hoàn toàn công việc gần đây.",
-      "restore_warning_gitlab": "✓ Điều này an toàn. Tác phẩm gần đây của bạn sẽ không bị xóa; chúng tôi chỉ tạo một phiên bản mới dựa trên phiên bản cũ này.",
-      "undo_title": "Hoàn tác cam kết này",
-      "undo_description": "Điều này sẽ tạo ra một bản cập nhật mới đảo ngược mọi thứ đã thay đổi trong phiên bản cụ thể này.",
+      "restore_warning_gitlab": "✓ Thao tác này an toàn. Công việc gần đây của bạn không bị xóa; chúng tôi chỉ tạo phiên bản mới dựa trên phiên bản cũ này.",
+      "undo_title": "Hoàn tác commit này",
+      "undo_description": "Thao tác này tạo một bản cập nhật mới, đảo ngược mọi thay đổi trong phiên bản này.",
       "undo_warning": "✓ Điều này an toàn! Chúng tôi sẽ thêm phiên bản mới vào lịch sử của bạn để hủy bỏ những thay đổi cụ thể này, giữ nguyên mọi thứ khác.",
       "feedback": {
-        "reset_success": "Đặt lại chi nhánh về {sha} thành công!",
-        "revert_success": "Cam kết được hoàn nguyên! Cam kết mới: {sha}",
+        "reset_success": "Đặt lại nhánh về {sha} thành công!",
+        "revert_success": "Commit được hoàn nguyên! Commit mới: {sha}",
         "revert_failed": "Không thể hoàn nguyên"
       },
       "actions": {
@@ -85,12 +85,12 @@
       },
       "commit_messages": {
         "add_file": "Thêm {name}",
-        "rename_file": "Đổi tên tập tin {name}",
-        "delete_file": "Xóa tập tin {name}",
-        "duplicate_file": "Tập tin trùng lặp {name}",
-        "create_schema": "Tạo lược đồ {name}",
-        "update_schema": "Cập nhật lược đồ {name}",
-        "delete_schema": "Xóa lược đồ {name}",
+        "rename_file": "Đổi tên tệp {name}",
+        "delete_file": "Xóa tệp {name}",
+        "duplicate_file": "Nhân bản tệp {name}",
+        "create_schema": "Tạo schema {name}",
+        "update_schema": "Cập nhật schema {name}",
+        "delete_schema": "Xóa schema {name}",
         "update_config": "Cập nhật cấu hình trang web"
       }
     },
@@ -98,7 +98,7 @@
       "getting_started": "Bắt đầu",
       "description": "Hoàn thành các bước này để thiết lập {brand} và xuất bản nội dung đầu tiên của bạn",
       "progress": "Tiến độ",
-      "progress_count": "{completed} của {total}",
+      "progress_count": "{completed}/{total}",
       "steps": {
         "add_site": {
           "title": "Thêm trang web mới",
@@ -150,7 +150,7 @@
     },
     "config_empty": {
       "title": "Không có gì ở đây",
-      "description": "Không có cấu hình nào khả dụng cho nội dung này. Vui lòng tạo một lược đồ trước để định cấu hình nội dung này."
+      "description": "Không có cấu hình nào khả dụng cho nội dung này. Vui lòng tạo một schema trước để định cấu hình nội dung này."
     },
     "code_preview": {
       "edit_code": "Chỉnh sửa mã",

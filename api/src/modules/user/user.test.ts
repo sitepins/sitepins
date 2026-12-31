@@ -12,6 +12,11 @@ const organizationUpdateManyMock = vi.fn();
 const runUserDeletionHooksMock = vi.fn();
 const deleteProviderByUserIdServiceMock = vi.fn();
 const organizationDeleteManyMock = vi.fn();
+const teamOrgsMock = vi.fn((_filter: unknown) => [] as unknown[]);
+const projectDistinctMock = vi.fn(
+  (_field: string, _filter: unknown) => [] as string[],
+);
+const projectUpdateManyMock = vi.fn();
 const agentGrantDeleteManyMock = vi.fn();
 const projectDeleteManyMock = vi.fn();
 const projectContentDeleteManyMock = vi.fn();
@@ -45,7 +50,10 @@ vi.mock("../organization/organization.model", () => ({
   Organization: {
     deleteMany: (...a: unknown[]) => organizationDeleteManyMock(...a),
     updateMany: (...a: unknown[]) => organizationUpdateManyMock(...a),
-    find: () => ({ distinct: async () => ["org-owned"] }),
+    find: (filter: unknown) => ({
+      distinct: async () => ["org-owned"],
+      lean: async () => teamOrgsMock(filter),
+    }),
   },
 }));
 
@@ -58,6 +66,10 @@ vi.mock("../agent/agent-grant.model", () => ({
 vi.mock("../project/project.model", () => ({
   Project: {
     deleteMany: (...a: unknown[]) => projectDeleteManyMock(...a),
+    updateMany: (...a: unknown[]) => projectUpdateManyMock(...a),
+    find: (filter: unknown) => ({
+      distinct: async (field: string) => projectDistinctMock(field, filter),
+    }),
   },
 }));
 
@@ -207,6 +219,9 @@ beforeEach(() => {
   organizationDeleteManyMock.mockReset();
   agentGrantDeleteManyMock.mockReset();
   projectDeleteManyMock.mockReset();
+  projectUpdateManyMock.mockReset();
+  projectDistinctMock.mockReset().mockReturnValue([]);
+  teamOrgsMock.mockReset().mockReturnValue([]);
   projectContentDeleteManyMock.mockReset();
   projectLogDeleteManyMock.mockReset();
   projectPreviewDeleteManyMock.mockReset();
@@ -301,6 +316,48 @@ describe("User Module", () => {
           kind: "delete_account",
         });
         expect(result.success).toBe(true);
+      });
+
+      it("hands projects in another owner's organization to that owner", async () => {
+        userFindOneMock.mockResolvedValueOnce({ user_id: "u1" });
+        projectDistinctMock.mockImplementation((field) =>
+          field === "org_id" ? ["org-team", "org-gone"] : ["p-own", "p-orphan"],
+        );
+        teamOrgsMock.mockReturnValue([{ org_id: "org-team", owner: "boss" }]);
+
+        const { userService } = await import("./user.service.js");
+        await userService.deleteUserService("test reason", {
+          user: { user_id: "u1", email: "alice@example.com" },
+          headers: {},
+        } as unknown as Request);
+
+        const inSession = { session: sessionMock };
+        expect(projectUpdateManyMock.mock.calls).toEqual([
+          [
+            { user_id: "u1", org_id: "org-team" },
+            { user_id: "boss" },
+            inSession,
+          ],
+        ]);
+        expect(projectDeleteManyMock).toHaveBeenCalledWith(
+          { $or: [{ user_id: "u1" }, { org_id: { $in: ["org-owned"] } }] },
+          inSession,
+        );
+        expect(projectUpdateManyMock.mock.invocationCallOrder[0]).toBeLessThan(
+          projectDeleteManyMock.mock.invocationCallOrder[0],
+        );
+
+        const byProject = { project_id: { $in: ["p-own", "p-orphan"] } };
+        for (const mock of [
+          projectContentDeleteManyMock,
+          projectPreviewDeleteManyMock,
+        ]) {
+          expect(mock.mock.calls).toEqual([[byProject, inSession]]);
+        }
+        expect(projectLogDeleteManyMock).toHaveBeenCalledWith(
+          byProject,
+          inSession,
+        );
       });
 
       it("does not touch better-auth's own delete endpoint", async () => {

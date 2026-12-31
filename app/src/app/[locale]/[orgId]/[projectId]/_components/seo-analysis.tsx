@@ -15,9 +15,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { openUnlockPrompt } from "@/hooks/use-unlock-prompt";
-import { getAICredential } from "@/editor/plugins/copilot-kit";
 import { useAiAccess } from "@/hooks/use-ai-access";
+import { openUnlockPrompt } from "@/hooks/use-unlock-prompt";
+import { getAICredential } from "@/lib/ai/ai-credential";
+import { canApplySeoFix } from "@/lib/ai/seo-fix";
 import {
   getSeoStatus,
   type TSeoResults,
@@ -642,37 +643,42 @@ export default function SeoAnalysis({
                                           </>
                                         )}
                                       </Button>
-                                      {targetField && onApplyFix && (
-                                        <Button
-                                          type="button"
-                                          size="sm"
-                                          className="h-6 px-2 text-[11px]"
-                                          onClick={() => {
-                                            handleApplyFixClick(
-                                              result.key,
-                                              targetField,
-                                              suggestionText,
-                                            );
-                                          }}
-                                        >
-                                          {currentFix.applied ? (
-                                            <>
-                                              <Check className="text-success me-1 size-3" />
-                                              {tEditorSeo("ai.applied") ||
-                                                "Applied"}
-                                            </>
-                                          ) : (
-                                            <>
-                                              <Wand2 className="me-1 size-3" />
-                                              {targetField === "content"
-                                                ? tEditorSeo(
-                                                    "ai.apply_to_editor",
-                                                  ) || "Apply to Editor"
-                                                : tEditorSeo("ai.apply_fix")}
-                                            </>
-                                          )}
-                                        </Button>
-                                      )}
+                                      {targetField &&
+                                        onApplyFix &&
+                                        canApplySeoFix(
+                                          targetField,
+                                          content,
+                                        ) && (
+                                          <Button
+                                            type="button"
+                                            size="sm"
+                                            className="h-6 px-2 text-[11px]"
+                                            onClick={() => {
+                                              handleApplyFixClick(
+                                                result.key,
+                                                targetField,
+                                                suggestionText,
+                                              );
+                                            }}
+                                          >
+                                            {currentFix.applied ? (
+                                              <>
+                                                <Check className="text-success me-1 size-3" />
+                                                {tEditorSeo("ai.applied") ||
+                                                  "Applied"}
+                                              </>
+                                            ) : (
+                                              <>
+                                                <Wand2 className="me-1 size-3" />
+                                                {targetField === "content"
+                                                  ? tEditorSeo(
+                                                      "ai.apply_to_editor",
+                                                    ) || "Apply to Editor"
+                                                  : tEditorSeo("ai.apply_fix")}
+                                              </>
+                                            )}
+                                          </Button>
+                                        )}
                                     </div>
                                   </div>
                                 );

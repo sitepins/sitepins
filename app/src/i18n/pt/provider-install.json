@@ -23,10 +23,10 @@
       "step_fork": "Faça um fork do repositório manualmente.",
       "step_push": "Envie o código-fonte para o seu repositório do GitHub.",
       "step_go_to": "Acesse o {brand}",
-      "step_new_site": "Clique no botão + Novo Site no canto superior direito.",
+      "step_new_site": "Clique no botão + Novo site no canto superior direito.",
       "step_grant_access": "Selecione o GitHub e conceda acesso ao seu repositório.",
-      "step_grant_forked": "Selecione o GitHub e conceda acesso apenas ao repositório clonado (forked).",
-      "step_final": "Preencha os detalhes necessários e clique em Criar Site.",
+      "step_grant_forked": "Selecione o GitHub e conceda acesso apenas ao repositório clonado (do fork).",
+      "step_final": "Preencha os detalhes necessários e clique em Criar site.",
       "revoke_access": "O acesso pode ser revogado a qualquer momento nas configurações do GitHub",
       "watch_tutorial": "Assista a um tutorial rápido",
       "close": "Fechar"

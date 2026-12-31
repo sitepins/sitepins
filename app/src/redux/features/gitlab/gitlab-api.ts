@@ -47,6 +47,8 @@ export type TGitLabQueryMeta = {
 };
 
 const GITLAB_API_BASE_URL = `https://gitlab.com/api/${GITLAB_API_VERSION}`;
+/** The one endpoint GitLab serves outside its versioned API. */
+export const GITLAB_GRAPHQL = "https://gitlab.com/api/graphql";
 
 /**
  * URL-encode a project path for use in GitLab API endpoints
@@ -63,7 +65,11 @@ function buildUrl(
   endpoint: string,
   params?: Record<string, string | number | boolean | undefined>,
 ): string {
-  const url = new URL(`${GITLAB_API_BASE_URL}${endpoint}`);
+  const url = new URL(
+    endpoint === GITLAB_GRAPHQL
+      ? endpoint
+      : `${GITLAB_API_BASE_URL}${endpoint}`,
+  );
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
@@ -211,7 +217,7 @@ const gitlabBaseQuery: BaseQueryFn<
       fetchOptions.body = JSON.stringify(body);
     }
 
-    const response = await fetch(url, fetchOptions);
+    const response = await fetch(url, { ...fetchOptions, cache: "no-cache" });
 
     // Handle HEAD requests (no body)
     if (method === "HEAD") {

@@ -18,15 +18,15 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { getAICredential } from "@/editor/plugins/copilot-kit";
 import { useAiAccess } from "@/hooks/use-ai-access";
 import { useDeploymentStatusPollingInterval } from "@/hooks/use-deployment-status-polling";
+import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { useGitProvider } from "@/hooks/use-git-provider";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { useFeatureAccess } from "@/hooks/use-feature-access";
 import { usePresence } from "@/hooks/use-presence";
 import { useSandboxPreview } from "@/hooks/use-sandbox-preview";
 import { useVercelIntegration } from "@/hooks/use-vercel-integration";
+import { getAICredential } from "@/lib/ai/ai-credential";
 import { logger } from "@/lib/logger";
 import { isExplanationQuery } from "@/lib/utils/ai-intent";
 import { cn } from "@/lib/utils/cn";
@@ -35,18 +35,21 @@ import {
   getDeploymentStatusI18nKey,
   isDisplayableDeploymentStatus,
 } from "@/lib/utils/deployment-status";
+import { gitBlobSha } from "@/lib/utils/git-utils";
 import { configureMonacoLoader } from "@/lib/utils/monaco";
 import { normalizePath } from "@/lib/utils/normalize-path";
-import { isGitLabProvider } from "@/lib/utils/provider-checker";
 import {
   applyShikiToMonaco,
   hasShikiHighlighter,
   preloadShiki,
 } from "@/lib/utils/shiki";
 import { selectConfig } from "@/redux/features/config/slice";
+import {
+  type CommitConflict,
+  isCommitConflict,
+} from "@/redux/features/git/commit-conflict";
 import { commitStatusState } from "@/redux/features/git/provider-adapter";
-import { useUpdateGitHubFilesMutation } from "@/redux/features/github";
-import { useUpdateGitLabFilesMutation } from "@/redux/features/gitlab";
+import { useAppDispatch } from "@/redux/store";
 import type {
   MonacoDiffEditor as MonacoDiffEditorType,
   OnMount,
@@ -74,6 +77,7 @@ import CommitModal from "../../../_components/commit-modal";
 import PresenceAvatars from "../../../_components/presence-avatars";
 import PreventNavigation from "../../../_components/prevent-navigation";
 import PreviewButton from "../../../_components/preview-button";
+import PublishConflictDialog from "../../../_components/publish-conflict-dialog";
 import { CodeAiWidget } from "./code-ai-widget";
 import CodeSkeleton from "./code-skeleton";
 import { getLanguageFromExtension } from "./file-icons";
@@ -106,6 +110,7 @@ type MonacoRange = {
 type CodeEditorProps = {
   filePath: string;
   content: string;
+  sha?: string;
   orgId: string;
   projectId: string;
 };
@@ -113,6 +118,7 @@ type CodeEditorProps = {
 export default function CodeEditor({
   filePath,
   content,
+  sha,
   orgId,
   projectId,
 }: CodeEditorProps) {
@@ -122,18 +128,18 @@ export default function CodeEditor({
   const isMobile = useMediaQuery("(max-width: 768px)");
   const config = useSelector(selectConfig);
   const router = useRouter();
-  const [updateGhFiles, { isLoading: isGhSaving }] =
-    useUpdateGitHubFilesMutation();
-  const [updateGlFiles, { isLoading: isGlSaving }] =
-    useUpdateGitLabFilesMutation();
+  const dispatch = useAppDispatch();
 
   const { vercelToken, vercelTeamId, vercelProjectId } =
     useVercelIntegration(orgId);
 
-  const isSaving = isGitLabProvider(config.provider) ? isGlSaving : isGhSaving;
-
   const { hasAdvancedFeatures } = useFeatureAccess();
-  const { useGitCommitStatus } = useGitProvider();
+  const {
+    adapter,
+    updateFiles,
+    isPending: isSaving,
+    useGitCommitStatus,
+  } = useGitProvider();
 
   const [statusState, setStatusState] = useState<string | undefined>(undefined);
   const pollingInterval = useDeploymentStatusPollingInterval(statusState);
@@ -199,8 +205,10 @@ export default function CodeEditor({
   // Reload the editor when a different file (or a new revision) arrives,
   // without discarding in-progress edits to the same content.
   const [loadedContent, setLoadedContent] = useState(content);
+  const [baseSha, setBaseSha] = useState(sha);
   if (loadedContent !== content) {
     setLoadedContent(content);
+    setBaseSha(sha);
     setSavedContent(content);
     setValue(content);
   }
@@ -240,6 +248,9 @@ export default function CodeEditor({
   // Commit Modal state (Option D)
   const [showCommitModal, setShowCommitModal] = useState(false);
   const [autoGenerateCommitAi, setAutoGenerateCommitAi] = useState(false);
+  const [publishConflict, setPublishConflict] = useState<
+    (CommitConflict & { message: string }) | null
+  >(null);
 
   // AI Inline Copilot states (Option A)
   const [isAiWidgetOpen, setIsAiWidgetOpen] = useState(false);
@@ -253,6 +264,8 @@ export default function CodeEditor({
   const preAiCodeRef = useRef<string>("");
   const currentStreamingRangeRef = useRef<MonacoRange | null>(null);
   const diffEditorRef = useRef<MonacoDiffEditorType | null>(null);
+  const aiAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => aiAbortRef.current?.abort(), []);
 
   // Derived visible state (closed if Code AI is disabled)
   const isAiWidgetVisible = isCodeAiEnabled && isAiWidgetOpen;
@@ -340,11 +353,15 @@ export default function CodeEditor({
       setIsAiWidgetOpen(true);
       setIsExplaining(true);
       setExplanationText("");
+      aiAbortRef.current?.abort();
+      const controller = new AbortController();
+      aiAbortRef.current = controller;
 
       try {
         const cred = getAICredential();
         const response = await fetch("/api/ai/code-explain", {
           method: "POST",
+          signal: controller.signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             code: targetCode,
@@ -376,11 +393,12 @@ export default function CodeEditor({
           setExplanationText(accumulated);
         }
       } catch (err: unknown) {
+        if (controller.signal.aborted) return;
         const msg =
           err instanceof Error ? err.message : "Failed to analyze code";
         toast.error(msg);
       } finally {
-        setIsExplaining(false);
+        if (aiAbortRef.current === controller) setIsExplaining(false);
       }
     },
     [checkAiAccess, config.framework, filePath, language, tEditor],
@@ -413,6 +431,12 @@ export default function CodeEditor({
 
     const effectiveScope =
       scopeOverride || (aiSelectedText ? "selection" : "file");
+    const codeBefore = value;
+    const reviewedBefore = aiGeneratedCode;
+    aiAbortRef.current?.abort();
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
+
     setIsAiGenerating(true);
     setAiGeneratedCode(null);
     setExplanationText("");
@@ -444,6 +468,7 @@ export default function CodeEditor({
       const cred = getAICredential();
       const response = await fetch("/api/ai/code-edit", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           instruction,
@@ -516,23 +541,26 @@ export default function CodeEditor({
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "AI code generation failed";
-      toast.error(msg);
+      if (!controller.signal.aborted) toast.error(msg);
 
-      // Restore editor to original pre-AI content on failure
-      if (editor && preAiCodeRef.current !== undefined) {
-        const currentModel = editor.getModel();
-        if (currentModel) {
-          currentModel.setValue(preAiCodeRef.current);
-          setValue(preAiCodeRef.current);
-        }
+      // Half-written code goes away; an earlier edit under review stays.
+      const currentModel = editor?.getModel();
+      if (currentModel && currentModel.getValue() !== codeBefore) {
+        currentModel.setValue(codeBefore);
       }
-      setAiGeneratedCode(null);
-      setPreAiOriginalCode("");
+      setValue(codeBefore);
+      setAiGeneratedCode(reviewedBefore);
+      if (reviewedBefore === null) {
+        preAiCodeRef.current = "";
+        setPreAiOriginalCode("");
+      }
       currentStreamingRangeRef.current = null;
     } finally {
       setIsAiGenerating(false);
     }
   };
+
+  const handleAiStop = () => aiAbortRef.current?.abort();
 
   const handleAiAccept = () => {
     const acceptedCode = value;
@@ -580,12 +608,51 @@ export default function CodeEditor({
     toast(tEditor("code.discard_success"));
   };
 
+  // Typing updates the ref at once, so a shortcut right after it isn't too early.
+  const hasUnsavedText = () => valueRef.current !== savedContent;
+
   const handleSave = () => {
-    if (!hasChanges) {
+    if (isAiGenerating) return;
+    if (!hasUnsavedText()) {
       toast(tEditor("code.no_changes_save"));
       return;
     }
     setShowCommitModal(true);
+  };
+
+  const commitFile = async (message: string, overwrite = false) => {
+    const { error } = await updateFiles({
+      files: [{ path: filePath, content: value }],
+      message,
+      expectedShas: baseSha && !overwrite ? { [filePath]: baseSha } : undefined,
+    });
+
+    if (isCommitConflict(error)) {
+      setShowCommitModal(false);
+      setPublishConflict({ ...error.conflicts[0], message });
+      return;
+    }
+    setPublishConflict(null);
+    if (error) {
+      logger.error("Save error:", error);
+      toast.error(tEditor("code.save_error"));
+      return;
+    }
+
+    const committedSha = gitBlobSha(value);
+    setSavedContent(value);
+    setBaseSha(committedSha);
+    adapter.updateContentCache(
+      dispatch,
+      adapter.contentArgs(config, filePath, { parser: false }),
+      (draft) => {
+        draft.data = value;
+        draft.sha = committedSha;
+      },
+    );
+    setShowCommitModal(false);
+    toast.success(tEditor("code.update_success", { fileName }));
+    triggerCommitSync();
   };
 
   const handleCommitConfirm = async (details: {
@@ -593,40 +660,10 @@ export default function CodeEditor({
     description: string;
     createPullRequest: boolean;
   }) => {
-    try {
-      const commitTitle =
-        details.message.trim() || tEditor("code.update_message", { fileName });
-      const fullMessage = details.description?.trim()
-        ? `${commitTitle}\n\n${details.description.trim()}`
-        : commitTitle;
-
-      if (isGitLabProvider(config.provider)) {
-        await updateGlFiles({
-          id: config.repoName
-            ? `${config.owner}/${config.repoName}`
-            : config.owner,
-          branch: config.branch,
-          files: [{ path: filePath, content: value }],
-          message: fullMessage,
-        }).unwrap();
-      } else {
-        await updateGhFiles({
-          owner: config.owner,
-          repo: config.repoName,
-          tree: config.branch,
-          files: [{ path: filePath, content: value }],
-          message: fullMessage,
-        }).unwrap();
-      }
-
-      setSavedContent(value);
-      setShowCommitModal(false);
-      toast.success(tEditor("code.update_success", { fileName }));
-      triggerCommitSync();
-    } catch (error) {
-      logger.error("Save error:", error);
-      toast.error(tEditor("code.save_error"));
-    }
+    const title =
+      details.message.trim() || tEditor("code.update_message", { fileName });
+    const description = details.description?.trim();
+    await commitFile(description ? `${title}\n\n${description}` : title);
   };
 
   const handleReset = () => {
@@ -634,7 +671,8 @@ export default function CodeEditor({
   };
 
   const handleDiscardWithConfirmation = () => {
-    if (!hasChanges) {
+    if (isAiGenerating) return;
+    if (!hasUnsavedText()) {
       toast(tEditor("code.no_changes_discard"));
       return;
     }
@@ -647,6 +685,12 @@ export default function CodeEditor({
     toast.success(tEditor("code.discard_success"));
   };
 
+  // Monaco keeps the callbacks it got at mount.
+  const shortcutsRef = useRef({ handleSave, handleDiscardWithConfirmation });
+  useEffect(() => {
+    shortcutsRef.current = { handleSave, handleDiscardWithConfirmation };
+  });
+
   const handleEditorDidMount: OnMount = (monacoEditor, monaco) => {
     monacoEditorRef.current = monacoEditor;
     monacoModuleRef.current = monaco;
@@ -654,11 +698,11 @@ export default function CodeEditor({
     setTimeout(() => setIsEditorReady(true), 100);
 
     monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
-      handleSave();
+      shortcutsRef.current.handleSave();
     });
 
     monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyR, () => {
-      handleDiscardWithConfirmation();
+      shortcutsRef.current.handleDiscardWithConfirmation();
     });
 
     // Monaco Actions for Context Menu & Shortcuts (only when Code AI is enabled)
@@ -849,6 +893,8 @@ export default function CodeEditor({
                 onClick={() => {
                   if (isAiWidgetVisible) {
                     setIsAiWidgetOpen(false);
+                  } else if (isAiGenerating || aiGeneratedCode !== null) {
+                    setIsAiWidgetOpen(true);
                   } else {
                     handleOpenAiWidget();
                   }
@@ -858,6 +904,8 @@ export default function CodeEditor({
                   isAiWidgetVisible &&
                     "bg-primary text-primary-foreground hover:bg-primary/90",
                 )}
+                aria-label={tEditor("code.ai.copilot_button")}
+                aria-pressed={isAiWidgetVisible}
               >
                 <Sparkles className="size-4" />
                 <span className="hidden sm:inline">
@@ -872,7 +920,7 @@ export default function CodeEditor({
               className="size-9 gap-1.5 p-0 sm:size-auto sm:h-9 sm:px-2.5"
               type="button"
               onClick={handleDiscardWithConfirmation}
-              disabled={!hasChanges || isSaving}
+              disabled={!hasChanges || isSaving || isAiGenerating}
             >
               <RotateCcw className="size-4" />
               <span className="hidden sm:inline">
@@ -885,7 +933,7 @@ export default function CodeEditor({
               className="h-9 px-2.5 text-xs font-medium sm:px-3 sm:text-sm"
               onClick={handleSave}
               isLoading={isSaving}
-              disabled={!hasChanges}
+              disabled={!hasChanges || isAiGenerating}
             >
               <Save className="size-4" />
               {tEditor("code.commit")}
@@ -1139,7 +1187,9 @@ export default function CodeEditor({
                 language={language}
                 value={value}
                 onChange={(newValue) => {
-                  if (newValue !== undefined) setValue(newValue);
+                  if (newValue === undefined) return;
+                  valueRef.current = newValue;
+                  setValue(newValue);
                 }}
                 theme={monacoTheme}
                 loading={null}
@@ -1159,6 +1209,7 @@ export default function CodeEditor({
           onGenerate={handleAiGenerate}
           onAccept={handleAiAccept}
           onDiscard={handleAiDiscard}
+          onStop={handleAiStop}
           initialPrompt={aiInitialPrompt}
           filePath={filePath}
           language={language}
@@ -1167,6 +1218,7 @@ export default function CodeEditor({
           explanation={explanationText}
           isExplaining={isExplaining}
           onClearExplanation={() => {
+            if (isExplaining) aiAbortRef.current?.abort();
             setExplanationText("");
             setIsExplaining(false);
           }}
@@ -1220,6 +1272,17 @@ export default function CodeEditor({
         getUncommittedContent={() => ({ path: filePath, content: value })}
         getBaselineContent={() => ({ path: filePath, content: savedContent })}
         autoGenerateAi={autoGenerateCommitAi}
+      />
+
+      <PublishConflictDialog
+        open={publishConflict !== null}
+        filePath={filePath}
+        remoteContent={publishConflict?.remoteContent}
+        remoteDeleted={publishConflict?.remoteSha === null}
+        localContent={value}
+        pending={isSaving}
+        onOverwrite={() => commitFile(publishConflict?.message ?? "", true)}
+        onCancel={() => setPublishConflict(null)}
       />
     </div>
   );

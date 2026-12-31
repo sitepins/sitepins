@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger";
 import { agentGitLimiter } from "@/middlewares/rateLimiters";
 import express, { NextFunction, Request, Response } from "express";
 import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import type { ReadableStream as TWebReadableStream } from "node:stream/web";
 import {
   AgentAuthError,
@@ -17,6 +18,7 @@ import { EAgentScope } from "./agent.type";
 
 const UPLOAD_PACK = "git-upload-pack";
 const MAX_BYTES = 2 * 1024 ** 3;
+const UPSTREAM_START_TIMEOUT_MS = 60_000;
 const FORWARDED_REQUEST_HEADERS = [
   "content-type",
   "content-encoding",
@@ -101,14 +103,21 @@ const proxy =
         if (typeof value === "string") headers[name] = value;
       }
 
+      // Covers the wait for headers only; a large clone may stream for minutes.
+      const controller = new AbortController();
+      const timer = setTimeout(
+        () => controller.abort(),
+        UPSTREAM_START_TIMEOUT_MS,
+      );
       const upstream = await fetch(`${remote.url}/${path}${search}`, {
+        signal: controller.signal,
         method: req.method,
         headers,
         ...(req.method === "POST" && {
           body: Readable.toWeb(req) as unknown as RequestInit["body"],
           duplex: "half",
         }),
-      } as RequestInit);
+      } as RequestInit).finally(() => clearTimeout(timer));
 
       if (!upstream.ok || !upstream.body) {
         logger.warn("[agents] git proxy upstream refused", {
@@ -130,21 +139,22 @@ const proxy =
       }
 
       let sent = 0;
-      const body = Readable.fromWeb(
-        upstream.body as unknown as TWebReadableStream,
-      );
-      body.on("data", (chunk: Buffer) => {
-        sent += chunk.length;
-        if (sent > MAX_BYTES)
-          body.destroy(new Error("clone size limit reached"));
-      });
-      body.on("error", (error) => {
+      await pipeline(
+        Readable.fromWeb(upstream.body as unknown as TWebReadableStream),
+        async function* (chunks: AsyncIterable<Buffer>) {
+          for await (const chunk of chunks) {
+            sent += chunk.length;
+            if (sent > MAX_BYTES) throw new Error("clone size limit reached");
+            yield chunk;
+          }
+        },
+        res,
+      ).catch((error: Error) => {
         logger.warn("[agents] git proxy stream ended early", {
           error: error.message,
         });
         res.destroy();
       });
-      body.pipe(res);
     } catch (error) {
       const status = error instanceof ApiError ? error.statusCode : 502;
       if (!(error instanceof ApiError))

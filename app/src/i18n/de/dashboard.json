@@ -5,8 +5,8 @@
       "coauthor": {
         "title": "Git-Co-Authoring",
         "description": "Wähle, welche Identität für Repository-Aktionen verwendet werden soll.",
-        "as_you": "Handeln als du",
-        "as_you_desc": "Commits werden vom Bot erstellt und nennen dich in der Nachricht: als Co-Autor, wenn du mit deinem Git-Konto angemeldet bist, sonst mit deinem Namen. Deine {brand}-E-Mail wird nie veröffentlicht.",
+        "as_you": "In Ihrem Namen",
+        "as_you_desc": "Commits werden vom Bot erstellt und nennen Sie in der Nachricht: als Co-Autor, wenn Sie mit Ihrem Git-Konto angemeldet sind, sonst mit Ihrem Namen. Ihre {brand}-E-Mail wird nie veröffentlicht.",
         "as_you_fallback": "Falls persönliche Berechtigungen nicht ausreichen, wird automatisch auf den Bot zurückgegriffen, damit Aufgaben abgeschlossen werden können.",
         "as_bot": "Handeln als Bot",
         "as_bot_desc": "Alle Repository-Aktionen werden dem System-Bot zugeordnet. Das sorgt für einen konsistenten Audit-Trail und ist die empfohlene Einstellung für automatisierte Workflows.",
@@ -15,13 +15,13 @@
       },
       "language": {
         "title": "Sprache",
-        "description": "Wähle deine bevorzugte Sprache für die Oberfläche. Änderungen werden sofort angewendet.",
+        "description": "Wählen Sie die Sprache der Oberfläche. Änderungen werden sofort übernommen.",
         "label": "Oberflächensprache"
       },
       "theme": {
         "title": "Design",
-        "description": "Wähle dein bevorzugtes Farbdesign.",
-        "updated_success": "Design erfolgreich aktualisiert",
+        "description": "Wählen Sie Ihr bevorzugtes Farbdesign.",
+        "updated_success": "Design aktualisiert",
         "updated_failed": "Design konnte nicht aktualisiert werden"
       }
     },
@@ -29,52 +29,52 @@
       "title": "Konto",
       "profile": {
         "title": "Anzeigenamen aktualisieren",
-        "description": "Dieser Name wird in deinem Profil angezeigt.",
+        "description": "Dieser Name wird in Ihrem Profil angezeigt.",
         "full_name": "Vollständiger Name",
         "submit": "Konto aktualisieren",
-        "success": "Benutzerdaten erfolgreich aktualisiert",
-        "error": "Aktualisierung fehlgeschlagen, bitte versuche es erneut",
+        "success": "Benutzerdaten aktualisiert",
+        "error": "Aktualisierung fehlgeschlagen, bitte versuchen Sie es erneut",
         "demo_error": "Diese Aktion ist im Demo-Modus deaktiviert."
       },
       "password": {
         "title": "Passwort ändern",
-        "description": "Aktualisiere dein Passwort regelmäßig, um dein Konto sicher zu halten und vor unbefugtem Zugriff zu schützen.",
+        "description": "Ändern Sie Ihr Passwort regelmäßig, um Ihr Konto vor unbefugtem Zugriff zu schützen.",
         "current_password": "Aktuelles Passwort",
         "new_password": "Neues Passwort",
         "submit": "Passwort aktualisieren",
-        "success": "Passwort erfolgreich aktualisiert",
-        "error": "Aktualisierung fehlgeschlagen, bitte versuche es erneut"
+        "success": "Passwort aktualisiert",
+        "error": "Aktualisierung fehlgeschlagen, bitte versuchen Sie es erneut"
       },
       "set_password": {
         "title": "Passwort festlegen",
-        "description": "Du hast dich über einen Social-Provider angemeldet. Erstelle ein Passwort, um zusätzliche Sicherheitsoptionen und alternative Anmeldemethoden zu aktivieren.",
+        "description": "Sie haben sich über einen Social-Login angemeldet. Erstellen Sie ein Passwort, um zusätzliche Sicherheitsoptionen und weitere Anmeldemethoden zu aktivieren.",
         "new_password": "Neues Passwort",
         "submit": "Passwort hinzufügen",
         "success": "Passwort erfolgreich hinzugefügt",
-        "error": "Etwas ist schiefgelaufen! Versuche es später erneut"
+        "error": "Etwas ist schiefgelaufen! Versuchen Sie es später erneut"
       },
       "avatar": {
         "title": "Profilbild aktualisieren",
-        "description": "Mache deinen Workspace professioneller, indem du ein Foto hinzufügst.",
-        "success": "Benutzerdaten erfolgreich aktualisiert",
-        "error": "Aktualisierung fehlgeschlagen, bitte versuche es erneut"
+        "description": "Geben Sie Ihrem Workspace mit einem Foto einen professionellen Auftritt.",
+        "success": "Benutzerdaten aktualisiert",
+        "error": "Aktualisierung fehlgeschlagen, bitte versuchen Sie es erneut"
       },
       "newsletter": {
         "title": "Newsletter-Abonnement",
-        "description": "Wir senden gelegentlich E-Mails zu neuen Funktionen, Updates und Angeboten. Du kannst dich jederzeit abmelden.",
+        "description": "Wir senden gelegentlich E-Mails zu neuen Funktionen, Updates und Angeboten. Sie können sich jederzeit abmelden.",
         "label": "Newsletter und Produktupdates erhalten",
         "submit": "Einstellungen speichern",
-        "success_sub": "Erfolgreich für den Newsletter angemeldet",
-        "success_unsub": "Erfolgreich vom Newsletter abgemeldet",
-        "error": "Aktualisierung fehlgeschlagen, bitte versuche es erneut"
+        "success_sub": "Für den Newsletter angemeldet",
+        "success_unsub": "Vom Newsletter abgemeldet",
+        "error": "Aktualisierung fehlgeschlagen, bitte versuchen Sie es erneut"
       },
       "delete": {
         "title": "Konto löschen",
-        "description": "Warnung: Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird dein Konto dauerhaft gelöscht und alle deine Daten von unseren Servern entfernt.",
-        "confirm_label": "Gib <strong>DELETE</strong> zur Bestätigung ein",
-        "confirm_placeholder": "Gib hier DELETE ein",
+        "description": "Warnung: Diese Aktion kann nicht rückgängig gemacht werden. Ihr Konto wird dauerhaft gelöscht und alle Ihre Daten werden von unseren Servern entfernt.",
+        "confirm_label": "Geben Sie zur Bestätigung <strong>DELETE</strong> ein",
+        "confirm_placeholder": "Hier DELETE eingeben",
         "button": "Konto löschen",
-        "reason_title": "Was ist der Hauptgrund für das Löschen deines Kontos?",
+        "reason_title": "Warum löschen Sie Ihr Konto hauptsächlich?",
         "other_reason_label": "Anderer Grund (max. 200 Zeichen)",
         "other_reason_placeholder": "Erzähl uns mehr (max. 200 Zeichen)",
         "reasons": {
@@ -88,36 +88,36 @@
         },
         "feedback": {
           "demo_disabled": "Konto löschen ist im Demo-Modus deaktiviert.",
-          "success": "Konto erfolgreich gelöscht",
-          "error": "Bitte versuche es später erneut."
+          "success": "Konto gelöscht",
+          "error": "Bitte versuchen Sie es später erneut."
         }
       }
     },
     "ai_agent": {
       "title": "KI-Agent",
-      "description": "Konfiguriere deinen KI-Provider, um intelligente Inhaltsvorschläge und Autovervollständigungsfunktionen zu aktivieren.",
+      "description": "Richten Sie Ihren KI-Anbieter ein, um intelligente Inhaltsvorschläge und Autovervollständigung zu aktivieren.",
       "provider_label": "Provider",
       "provider_placeholder": "Provider auswählen",
       "model_label": "Modell",
       "model_placeholder": "Modell auswählen",
       "api_key_label": "API-Key",
-      "api_key_placeholder": "Gib deinen API-Key ein",
+      "api_key_placeholder": "Geben Sie Ihren API-Key ein",
       "show": "Anzeigen",
       "hide": "Ausblenden",
       "copilot_title": "Autovervollständigungsvorschlag",
       "copilot_description": "Schlägt beim Tippen im Editor eine Autovervollständigung für die aktuelle Zeile vor.",
       "delete_key": "Key löschen",
-      "delete_key_success": "API-Schlüssel erfolgreich gelöscht",
+      "delete_key_success": "API-Schlüssel gelöscht",
       "save_changes": "Änderungen speichern",
       "test_key": "Schlüssel testen",
       "test_success": "Verbindung erfolgreich. Ihr API-Schlüssel und das Modell funktionieren.",
       "test_error": "Verbindung zum KI-Anbieter fehlgeschlagen.",
-      "save_success": "Einstellungen erfolgreich gespeichert",
+      "save_success": "Einstellungen gespeichert",
       "save_error": "Etwas ist schiefgelaufen!",
       "security_title": "Wichtiger Sicherheitshinweis",
-      "security1": "Wir **speichern deinen API-Key nicht** in unserer Datenbank, um deine Privatsphäre zu schützen und Sicherheitsrichtlinien einzuhalten.",
-      "security2": "Dein Key wird nur lokal in deinem Browser gespeichert. Wenn du den Browser wechselst oder leerst, geht der Key verloren.",
-      "security3": "Bitte bewahre deinen API-Key sicher auf und halte ihn für dich verfügbar, da wir ihn nicht für dich wiederherstellen können.",
+      "security1": "Zum Schutz Ihrer Privatsphäre und gemäß unseren Sicherheitsrichtlinien **speichern wir Ihren API-Key nicht** in unserer Datenbank.",
+      "security2": "Ihr Key wird nur lokal in Ihrem Browser gespeichert. Wenn Sie den Browser wechseln oder die Browserdaten löschen, geht der Key verloren.",
+      "security3": "Bitte bewahren Sie Ihren API-Key sicher auf, da wir ihn nicht für Sie wiederherstellen können.",
       "custom_model": "Manuell eingeben",
       "custom_model_input_label": "Modell-ID",
       "custom_model_input_placeholder": "Benutzerdefinierte Modell-ID eingeben",
@@ -165,13 +165,13 @@
     },
     "archived_project": {
       "title": "Projekt archiviert",
-      "description": "Dieses Projekt wurde archiviert und die meisten Funktionen sind deaktiviert. Du kannst weiterhin auf die Projekteinstellungen zugreifen, um das Projekt wiederherzustellen oder den Projektstatus zu ändern.",
+      "description": "Dieses Projekt wurde archiviert und die meisten Funktionen sind deaktiviert. In den Projekteinstellungen können Sie es wiederherstellen oder den Status ändern.",
       "open_settings": "Einstellungen öffnen"
     },
     "repo_access": {
       "title": "{brand} kann nicht auf <repo>{repository}</repo> zugreifen",
-      "github_description": "Gib der GitHub-App {app} Zugriff darauf oder prüfe, ob es umbenannt oder gelöscht wurde.",
-      "gitlab_description": "Dein GitLab-Konto braucht mindestens Developer-Rechte, oder das Projekt wurde umbenannt oder gelöscht.",
+      "github_description": "Geben Sie der GitHub-App {app} Zugriff darauf oder prüfen Sie, ob es umbenannt oder gelöscht wurde.",
+      "gitlab_description": "Ihr GitLab-Konto braucht mindestens Developer-Rechte, oder das Projekt wurde umbenannt oder gelöscht.",
       "manage_access": "Zugriff gewähren",
       "retry": "Erneut prüfen"
     },

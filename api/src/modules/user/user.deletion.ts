@@ -41,6 +41,43 @@ const expandAuthIds = (ids: (string | mongoose.Types.ObjectId)[]) => {
   return [...out];
 };
 
+// Projects in someone else's organization stay with that team's owner.
+const purgeProjects = async (
+  userId: string,
+  ownedOrgIds: string[],
+  session: ClientSession,
+) => {
+  const teamOrgIds = await Project.find(
+    { user_id: userId, org_id: { $nin: ownedOrgIds } },
+    null,
+    { session },
+  ).distinct("org_id");
+  const teamOrgs = await Organization.find(
+    { org_id: { $in: teamOrgIds } },
+    { org_id: 1, owner: 1 },
+    { session },
+  ).lean();
+  for (const { org_id, owner } of teamOrgs) {
+    await Project.updateMany(
+      { user_id: userId, org_id },
+      { user_id: owner },
+      { session },
+    );
+  }
+
+  const owned = {
+    $or: [{ user_id: userId }, { org_id: { $in: ownedOrgIds } }],
+  };
+  const projectIds = await Project.find(owned, null, { session }).distinct(
+    "project_id",
+  );
+  const byProject = { project_id: { $in: projectIds } };
+  await ProjectLog.deleteMany(byProject, { session });
+  await ProjectContent.deleteMany(byProject, { session });
+  await ProjectPreview.deleteMany(byProject, { session });
+  await Project.deleteMany(owned, { session });
+};
+
 // Every row a deleted account owns, removed inside the caller's transaction.
 //
 // Both deletion paths funnel through here — the self-serve one in
@@ -86,6 +123,7 @@ export const purgeUserData = async ({
   );
   forgetAgents({ user_id: userId });
   for (const org_id of ownedOrgIds) forgetAgents({ org_id });
+  await purgeProjects(userId, ownedOrgIds, session);
   await Organization.deleteMany({ owner: userId }, { session });
   // Orgs owned by somebody else outlive this account — only its membership goes.
   await Organization.updateMany(
@@ -94,15 +132,11 @@ export const purgeUserData = async ({
     { session },
   );
 
-  await Project.deleteMany({ user_id: userId }, { session });
-
   // delete project logs written from a client-supplied user_id
   const logOwnerIds = [
     ...new Set([userId, ...candidates.map((id) => String(id))]),
   ];
   await ProjectLog.deleteMany({ user_id: { $in: logOwnerIds } }, { session });
-  await ProjectContent.deleteMany({ user_id: userId }, { session });
-  await ProjectPreview.deleteMany({ user_id: userId }, { session });
   await UserPreference.deleteMany({ user_id: userId }, { session });
   await Authentication.deleteMany({ user_id: userId }, { session });
   await gitProviderService.deleteProviderService(userId, session);

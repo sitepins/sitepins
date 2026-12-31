@@ -5,7 +5,7 @@
         "title": "Impostazioni progetto",
         "description": "Aggiorna le informazioni del tuo progetto.",
         "demo_error": "Questo è un sito demo, non puoi aggiornarlo",
-        "success": "Sito aggiornato con successo",
+        "success": "Sito aggiornato",
         "site_name": "Nome sito",
         "website": "Sito web (opzionale)"
       },
@@ -21,23 +21,23 @@
         "archive_confirm_desc": "Questo progetto verrà archiviato. Verrà nascosto dall'elenco dei progetti ma potrà essere ripristinato in seguito.",
         "restore_confirm_desc": "Questo progetto verrà ripristinato. Sarà visibile nell'elenco dei progetti e potrà essere aggiornato.",
         "demo_error": "Questa funzionalità non è disponibile nella demo",
-        "archive_success": "Progetto archiviato con successo",
-        "restore_success": "Progetto ripristinato con successo",
-        "error": "Qualcosa è andato storto"
+        "archive_success": "Progetto archiviato",
+        "restore_success": "Progetto ripristinato",
+        "error": "Si è verificato un errore"
       },
       "delete": {
         "title": "Elimina progetto",
         "description": "Il progetto verrà eliminato definitivamente. Questa azione è irreversibile e non può essere annullata.",
         "warning": "Questo progetto verrà eliminato definitivamente. Questa azione è irreversibile e non può essere annullata. Tutti i dati associati a questo progetto andranno persi.",
         "delete_btn": "Elimina progetto",
-        "confirm_title": "Sei assolutamente sicuro?",
+        "confirm_title": "Confermi davvero?",
         "confirm_desc": "Questa azione non può essere annullata. Questo eliminerà definitivamente.",
         "placeholder": "digita CONFIRM per confermare",
         "demo_error": "Non puoi eliminare progetti in modalità demo.",
-        "success": "Il progetto è stato eliminato con successo.",
-        "error": "Qualcosa è andato storto",
+        "success": "Il progetto è stato eliminato.",
+        "error": "Si è verificato un errore",
         "error_suffix": "Non sei autorizzato a eliminare questo progetto.",
-        "error_generic": "Qualcosa è andato storto"
+        "error_generic": "Si è verificato un errore"
       },
       "move": {
         "title": "Sposta progetto",
@@ -52,14 +52,14 @@
         "confirm_desc": "Sposta questo progetto in",
         "confirm_move_btn": "Sposta progetto",
         "error_select": "Seleziona un'organizzazione",
-        "success": "Progetto spostato con successo",
+        "success": "Progetto spostato",
         "error": "Spostamento del progetto non riuscito"
       },
       "avatar": {
         "title": "Miniatura del progetto",
         "description": "Rendi unica l'immagine del tuo sito aggiungendo una foto.",
         "demo_error": "Questo è un sito demo, non puoi aggiornarlo",
-        "success": "Sito aggiornato con successo"
+        "success": "Sito aggiornato"
       }
     },
     "git": {
@@ -73,36 +73,36 @@
         "select_repo_label": "Repository",
         "select_repo_placeholder": "Seleziona un repository",
         "no_repo_found": "Nessun repository trovato",
-        "please_wait": "Attendere prego...",
+        "please_wait": "Un attimo...",
         "cant_see_repo": "Non vedi il tuo repository qui?",
         "configure_on": "Configura su {provider}",
-        "branch_label": "Ramo (Branch)",
-        "choose_branch_placeholder": "Scegli un ramo",
+        "branch_label": "Branch",
+        "choose_branch_placeholder": "Scegli un branch",
         "disconnect_btn": "Disconnetti",
-        "disconnect_confirm_title": "Sei assolutamente sicuro?",
+        "disconnect_confirm_title": "Confermi davvero?",
         "disconnect_confirm_desc": "Questa azione disconnetterà il repository da {brand}. Puoi sempre riconnetterlo in seguito.",
         "connect_repo_btn": "Connetti repository",
         "error_missing_info": "Informazioni sul progetto o sull'organizzazione mancanti",
-        "success_disconnect": "Repository disconnesso con successo",
+        "success_disconnect": "Repository disconnesso",
         "error_disconnect": "Impossibile disconnettere il repository",
         "error_no_repo_branch": "Seleziona un repository e un branch",
-        "success_connect": "Repository connesso con successo",
+        "success_connect": "Repository connesso",
         "error_connect": "Impossibile connettere il repository"
       },
       "branch": {
-        "title": "Gestione rami (Branch)",
-        "description": "Gestisci il ramo utilizzato per i contenuti del tuo progetto",
-        "current_branch_label": "Ramo attuale",
-        "select_branch_label": "Seleziona ramo",
-        "loading_branches": "Caricamento rami in corso...",
-        "placeholder": "Seleziona un ramo",
-        "branches_label": "Rami",
-        "change_branch_btn": "Cambia ramo",
-        "update_branch_btn": "Aggiorna ramo",
-        "success_message": "Ramo aggiornato con successo!",
+        "title": "Gestione branch",
+        "description": "Gestisci il branch utilizzato per i contenuti del tuo progetto",
+        "current_branch_label": "Branch attuale",
+        "select_branch_label": "Seleziona branch",
+        "loading_branches": "Caricamento branch in corso...",
+        "placeholder": "Seleziona un branch",
+        "branches_label": "Branch",
+        "change_branch_btn": "Cambia branch",
+        "update_branch_btn": "Aggiorna branch",
+        "success_message": "Branch aggiornato!",
         "error_missing_info": "Informazioni sul progetto o sull'organizzazione mancanti",
         "error_no_repo": "Nessun repository connesso",
-        "error_generic": "Impossibile aggiornare il ramo"
+        "error_generic": "Impossibile aggiornare il branch"
       }
     },
     "schemas": {
@@ -115,9 +115,9 @@
       "edit_dialog_description": "Modifica i campi del tuo schema e le loro proprietà",
       "schema_name_label": "Nome schema",
       "update_btn": "Aggiorna schema",
-      "success_update": "Schema aggiornato con successo!",
+      "success_update": "Schema aggiornato!",
       "error_update": "Errore durante l'aggiornamento dello schema",
-      "success_delete": "Schema eliminato con successo!",
+      "success_delete": "Schema eliminato!",
       "error_delete": "Errore durante l'eliminazione dello schema",
       "error_validation": "Correggi i campi evidenziati e riprova."
     },
@@ -132,10 +132,10 @@
       "edit_dialog_title": "Modifica snippet",
       "create_dialog_title": "Crea snippet",
       "dialog_description": "Configura le proprietà dello snippet di codice",
-      "success_created": "Snippet creato con successo!",
-      "success_updated": "Snippet aggiornato con successo!",
+      "success_created": "Snippet creato!",
+      "success_updated": "Snippet aggiornato!",
       "error_save": "Errore durante il salvataggio dello snippet",
-      "success_deleted": "Snippet eliminato con successo!",
+      "success_deleted": "Snippet eliminato!",
       "error_delete": "Errore durante l'eliminazione dello snippet",
       "label_field": "Etichetta",
       "label_placeholder": "Etichetta snippet",
@@ -144,7 +144,7 @@
       "no_schemas_found_in_combobox": "Nessuno schema trovato.",
       "code_field": "Codice",
       "delete_confirm_title": "Elimina snippet",
-      "delete_confirm_desc": "Sei sicuro di voler eliminare questo snippet? Questa azione non può essere annullata.",
+      "delete_confirm_desc": "Vuoi davvero eliminare questo snippet? Questa azione non può essere annullata.",
       "update_btn": "Aggiorna snippet",
       "create_btn": "Crea snippet"
     },
@@ -186,9 +186,9 @@
         "preview_image": "Anteprima immagine"
       },
       "rename_file": "Rinomina file",
-      "rename_successful": "File rinominato con successo in {name}",
+      "rename_successful": "File rinominato in {name}",
       "error_renaming": "Si è verificato un errore durante la ridenominazione del file. Riprova.",
-      "success_update": "Disposizione aggiornata con successo",
+      "success_update": "Disposizione aggiornata",
       "file_form": {
         "select_file": "Seleziona file",
         "placeholder": "Seleziona file",
@@ -217,7 +217,7 @@
         "name_exists": "Il nome del gruppo esiste già.",
         "heading_exists": "L'intestazione esiste già."
       },
-      "delete_confirm_title": "Sei assolutamente sicuro?",
+      "delete_confirm_title": "Confermi davvero?",
       "continue_btn": "Continua"
     },
     "configure": {
@@ -225,9 +225,9 @@
         "title": "Configurazione commit",
         "description": "Determina come vengono gestiti i messaggi di commit quando salvi le modifiche",
         "custom_commit_label": "Messaggi di commit personalizzati",
-        "custom_commit_desc": "Abilita questa opzione per scrivere i tuoi messaggi di commit al salvataggio. Quando è attiva, puoi fornire un messaggio personalizzato; altrimenti, {brand} ne genererà automaticamente uno per te.",
+        "custom_commit_desc": "Attiva questa opzione per scrivere i tuoi messaggi di commit al salvataggio. Quando è attiva, puoi fornire un messaggio personalizzato; altrimenti, {brand} ne genererà automaticamente uno per te.",
         "save_btn": "Salva modifiche",
-        "success_update": "Impostazioni della finestra di commit aggiornate con successo",
+        "success_update": "Impostazioni della finestra di commit aggiornate",
         "error_update": "Impossibile aggiornare le impostazioni"
       },
       "project": {
@@ -266,8 +266,8 @@
           "contact_us": "Contattaci"
         },
         "status": {
-          "success_create": "File di configurazione creato con successo",
-          "success_update": "File di configurazione aggiornato con successo",
+          "success_create": "File di configurazione creato",
+          "success_update": "File di configurazione aggiornato",
           "error_update": "Impossibile aggiornare le impostazioni",
           "not_configured": "Non configurato",
           "none": "Nessuno"

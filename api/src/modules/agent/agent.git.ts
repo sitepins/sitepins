@@ -20,6 +20,7 @@ type TProjectToken = {
   expires_at: number;
 };
 
+const TOKEN_TIMEOUT_MS = 15_000;
 const REFRESH_MARGIN_MS = 5 * 60 * 1000;
 const UNKNOWN_EXPIRY_TTL_MS = 10 * 60 * 1000;
 const cache = new Map<string, { token: TProjectToken; until: number }>();
@@ -47,6 +48,9 @@ const fetchProjectToken = async (
       "x-internal-secret": config.internal_secret,
     },
     body: JSON.stringify({ projectId, userId }),
+    signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
+  }).catch(() => {
+    throw new ApiError("Couldn't get access to the repository", 504);
   });
   const body = (await res
     .json()

@@ -442,7 +442,8 @@
       "preview_truncated": "...preview truncated",
       "cancel": "Keep Editing",
       "overwrite": "Overwrite Anyway",
-      "collab_outdated": "Others are editing this file from an older version. You're seeing their unpublished changes, and publishing will ask before replacing newer changes in the repository."
+      "collab_outdated": "Others are editing this file from an older version. You're seeing their unpublished changes, and publishing will ask before replacing newer changes in the repository.",
+      "collab_unavailable": "Live editing didn't connect, so you won't see other people's changes in this tab. Reload the page to try again."
     },
     "footnote": {
       "new": "New footnote",

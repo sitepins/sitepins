@@ -52,7 +52,6 @@ type CommitDetails = {
 type UseCommitLogicProps = {
   socket?: Socket | null;
   state: TState | undefined;
-  setState: React.Dispatch<React.SetStateAction<TState | undefined>>;
   filePath: string;
   fmType: format;
   schema: TField[];
@@ -64,6 +63,8 @@ type UseCommitLogicProps = {
   newPath?: string;
   /** Blob sha of the version the editor was loaded from. */
   gitSha?: string;
+  /** The user chose this version over the draft other tabs may still show. */
+  discardsDraft?: boolean;
   onRenameComplete?: (newPath: string) => void;
   /** Fired once after a successful commit. Used to trigger sandbox commit-sync. */
   onCommitSuccess?: () => void;
@@ -187,12 +188,12 @@ export function useCommitLogic({
   schema,
   snippets,
   startWith,
-  setState,
   setBaseline,
   pageContent,
   onReplaceContentRef,
   newPath,
   gitSha,
+  discardsDraft,
   onRenameComplete,
   onCommitSuccess,
 }: UseCommitLogicProps) {
@@ -213,13 +214,18 @@ export function useCommitLogic({
   const draftRef = useRef(false);
   const [commitData, setCommitData] = useState<CommitData | null>(null);
   const [showCommitModal, setShowCommitModal] = useState(false);
+  const [isPreparing, setIsPreparing] = useState(false);
   const [publishConflict, setPublishConflict] =
     useState<PublishConflict | null>(null);
 
   // Pinned at mount: the editor never reloads from a background refetch, so
   // the live query sha can be newer than what is being edited.
   const [collabBase] = useState(() =>
-    createCollabBase(gitSha, () => toast.warning(tConflict("collab_outdated"))),
+    createCollabBase(gitSha, {
+      onOutdated: () => toast.warning(tConflict("collab_outdated")),
+      onAlone: () => toast.warning(tConflict("collab_unavailable")),
+      discardsDraft,
+    }),
   );
   const { getBaseSha } = collabBase;
 
@@ -239,14 +245,10 @@ export function useCommitLogic({
 
     setBaseline?.(clonedState);
 
-    if (setState) {
-      setState(clonedState);
-    }
-
     if (onReplaceContentRef) {
       onReplaceContentRef(pageContent);
     }
-  }, [state, pageContent, setBaseline, setState, onReplaceContentRef]);
+  }, [state, pageContent, setBaseline, onReplaceContentRef]);
 
   const updateSavedBaselineRef = useRef(updateSavedBaseline);
 
@@ -261,7 +263,7 @@ export function useCommitLogic({
       toast.success(
         tFeedback("saved_by_user", { name: payload.user_name ?? "" }),
       );
-      updateSavedBaselineRef.current();
+      if (collabBase.isShared()) updateSavedBaselineRef.current();
     };
 
     const onCommitError = (payload: { message?: string }) => {
@@ -290,7 +292,7 @@ export function useCommitLogic({
       socket.off("commit:error", onCommitError);
       socket.off("commit:external", onExternalCommit);
     };
-  }, [socket, tAgents, tFeedback]);
+  }, [socket, collabBase, tAgents, tFeedback]);
 
   const getProcessedStateData = useCallback(() => {
     if (!state?.data) return state?.data;
@@ -350,7 +352,10 @@ export function useCommitLogic({
 
       if (!res.error?.message) {
         const committedSha = gitBlobSha(data.content);
-        collabBase.recordPublished(committedSha);
+        collabBase.recordPublished(committedSha, {
+          data: state?.data ?? {},
+          body: pageContent,
+        });
 
         // update saved baseline (deep clone to avoid reference aliasing)
         updateSavedBaseline();
@@ -419,7 +424,6 @@ export function useCommitLogic({
       state,
       pageContent,
       setBaseline,
-      setState,
       onReplaceContentRef,
       onRenameComplete,
       adapter,
@@ -460,46 +464,52 @@ export function useCommitLogic({
 
       draftRef.current = isDraft;
 
-      const draftField = schema.find((item) => item.name === "draft");
-      const shouldAddDraft = draftField?.type === "boolean" || isDraft === true;
-
-      let originalContent = "";
+      setIsPreparing(true);
       try {
-        const res = await adapter.fetchContent(
-          dispatch,
-          adapter.contentArgs(config, filePath, { parser: false }),
-        );
-        if (typeof res?.data === "string") {
-          originalContent = res.data;
+        const draftField = schema.find((item) => item.name === "draft");
+        const shouldAddDraft =
+          draftField?.type === "boolean" || isDraft === true;
+
+        let originalContent = "";
+        try {
+          const res = await adapter.fetchContent(
+            dispatch,
+            adapter.contentArgs(config, filePath, { parser: false }),
+          );
+          if (typeof res?.data === "string") {
+            originalContent = res.data;
+          }
+        } catch {
+          // failed to fetch original content, comments might be lost
         }
-      } catch {
-        // failed to fetch original content, comments might be lost
+
+        const data: CommitData = {
+          path: filePath,
+          content: contentFormatter({
+            data: shouldAddDraft
+              ? {
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  ...(revertToOriginal(getProcessedStateData()) as any),
+                  draft: isDraft,
+                }
+              : revertToOriginal(getProcessedStateData()),
+            page_content: pageContent || "",
+            format: fmType,
+            startWith,
+            originalContent,
+          }),
+        };
+
+        if (shouldCommitManual) {
+          setCommitData(data);
+          setShowCommitModal(true);
+          return;
+        }
+
+        await commitToProvider(images, data, isDraft);
+      } finally {
+        setIsPreparing(false);
       }
-
-      const data: CommitData = {
-        path: filePath,
-        content: contentFormatter({
-          data: shouldAddDraft
-            ? {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                ...(revertToOriginal(getProcessedStateData()) as any),
-                draft: isDraft,
-              }
-            : revertToOriginal(getProcessedStateData()),
-          page_content: pageContent || "",
-          format: fmType,
-          startWith,
-          originalContent,
-        }),
-      };
-
-      if (shouldCommitManual) {
-        setCommitData(data);
-        setShowCommitModal(true);
-        return;
-      }
-
-      await commitToProvider(images, data, isDraft);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -561,7 +571,7 @@ export function useCommitLogic({
     commitData,
     showCommitModal,
     setShowCommitModal,
-    pending: isPending,
+    pending: isPreparing || isPending,
     getProcessedStateData,
     getBaseSha,
     collabBase,

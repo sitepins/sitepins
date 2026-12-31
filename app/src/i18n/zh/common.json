@@ -94,7 +94,7 @@
       "publish_success": "发布成功",
       "fetch_failed": "获取文件失败，请重试。",
       "invalid_path": "文件夹路径无效。",
-      "missing_context": "缺少代码仓库上下文，请刷新页面后重试。",
+      "missing_context": "缺少仓库上下文，请刷新页面后重试。",
       "unable_to_locate": "未找到此文件夹下的文件，请刷新重试。",
       "demo_mode": "演示模式下已禁用此操作。",
       "draft_discard_success": "草稿已成功放弃",
@@ -110,7 +110,7 @@
       "required": "必填",
       "fields": "字段",
       "user": "用户",
-      "site_favicon": "网站图标 (Favicon)",
+      "site_favicon": "站点图标 (Favicon)",
       "or": "或"
     },
     "errors": {
@@ -120,7 +120,7 @@
     },
     "search": "搜索",
     "search_placeholder": "搜索...",
-    "search_sites_placeholder": "搜索网站...",
+    "search_sites_placeholder": "搜索站点...",
     "prevent_navigation": {
       "title": "离开前是否保存更改？",
       "description": "您有未保存的更改。如果直接离开，这些更改将会丢失。",

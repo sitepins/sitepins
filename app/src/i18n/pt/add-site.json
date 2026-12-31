@@ -22,7 +22,7 @@
     "site_url_placeholder": "https://example.com",
     "back": "Voltar",
     "create_site": "Criar site",
-    "project_created_success": "Projeto criado com sucesso",
+    "project_created_success": "Projeto criado",
     "something_went_wrong": "Algo deu errado!"
   }
 }

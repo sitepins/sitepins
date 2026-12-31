@@ -156,7 +156,7 @@
     "last_updated": "最后更新",
     "source": "源码",
     "recently": "最近",
-    "last_updated_by": "{distance}前 由 {author}",
+    "last_updated_by": "{author} · {distance}前",
     "switcher": {
       "default_site": "选择站点",
       "search": "搜索...",
@@ -171,7 +171,7 @@
     "repo_access": {
       "title": "{brand} 无法访问 <repo>{repository}</repo>",
       "github_description": "请为 {app} GitHub App 授予访问权限，或检查该仓库是否已被重命名或删除。",
-      "gitlab_description": "你的 GitLab 账号需要 Developer 或更高权限，或者该项目已被重命名或删除。",
+      "gitlab_description": "您的 GitLab 账号需要 Developer 或更高权限，或者该项目已被重命名或删除。",
       "manage_access": "授予访问权限",
       "retry": "重新检查"
     },

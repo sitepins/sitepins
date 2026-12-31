@@ -9,7 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { openUnlockPrompt } from "@/hooks/use-unlock-prompt";
-import { getAICredential } from "@/editor/plugins/copilot-kit";
+import { getAICredential } from "@/lib/ai/ai-credential";
 import { revertToOriginal } from "@/editor/utils/plate-utils";
 import { useAiAccess } from "@/hooks/use-ai-access";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -133,6 +133,7 @@ export default function SeoSetting({
   onSidebarOpenChange: (open: boolean) => void;
 }) {
   const tEditorSeo = useTranslations("editor.seo");
+  const tToolbar = useTranslations("editor.toolbar");
   const locale = useLocale();
   const isRtl = getDirection(locale) === "rtl";
   const {
@@ -267,16 +268,22 @@ export default function SeoSetting({
       }
 
       if (field === "content" || field === "body" || field === "markdown") {
-        const newContent = String(value);
-        onUpdateContent?.(newContent);
-        window.dispatchEvent(
-          new CustomEvent("sitepins:editor-content-update", {
-            detail: { content: newContent, mode: "replace" },
-          }),
-        );
-        toast.success(
-          tEditorSeo("ai.content_applied") || "Content updated in editor",
-        );
+        const replaceBody = (body: string) => {
+          onUpdateContent?.(body);
+          window.dispatchEvent(
+            new CustomEvent("sitepins:editor-content-update", {
+              detail: { content: body, mode: "replace" },
+            }),
+          );
+        };
+        replaceBody(String(value));
+        toast.success(tEditorSeo("ai.content_applied"), {
+          duration: 10_000,
+          action: {
+            label: tToolbar("undo"),
+            onClick: () => replaceBody(content),
+          },
+        });
         return;
       }
 
@@ -368,6 +375,7 @@ export default function SeoSetting({
       toast.success(tEditorSeo("ai.fix_applied"));
     },
     [
+      content,
       handleSetData,
       hasSlugInFrontmatter,
       handleFocusKeywordChange,
@@ -375,6 +383,7 @@ export default function SeoSetting({
       onUpdateContent,
       schema,
       tEditorSeo,
+      tToolbar,
     ],
   );
 
@@ -473,7 +482,7 @@ export default function SeoSetting({
   const renderFieldAction = useCallback(
     (field: TField, _value: unknown) => {
       if (!isAiSeoEnabled) return null;
-      if (field.type === "boolean" || field.type === "object") return null;
+      if (["boolean", "object", "Date"].includes(field.type)) return null;
 
       const isGenerating = generatingField === field.name;
       const labelText = tEditorSeo("ai.fix");
@@ -491,13 +500,13 @@ export default function SeoSetting({
                 e.stopPropagation();
                 handleGenerateField(field.name);
               }}
-              className="text-muted-foreground hover:text-primary hover:bg-primary/10 -my-1 size-6 shrink-0 rounded-md p-0 transition-colors"
+              className="text-primary bg-primary/10 hover:bg-primary/20 hover:text-primary -my-1 size-6 shrink-0 rounded-md p-0 transition-colors"
               aria-label={labelText}
             >
               {isGenerating ? (
-                <Loader2 className="text-primary size-3 animate-spin" />
+                <Loader2 className="size-3.5 animate-spin" />
               ) : (
-                <Sparkles className="size-3" />
+                <Sparkles className="size-3.5" />
               )}
             </Button>
           </TooltipTrigger>

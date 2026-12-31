@@ -1,7 +1,8 @@
 "use client";
 
-import { useGitProvider } from "@/hooks/use-git-provider";
+import { useLastCommitDate } from "@/hooks/use-last-commit-date";
 import dateFormat from "@/lib/utils/date-format";
+import { formatFileSize } from "@/lib/utils/format-file-size";
 import { normalizePath } from "@/lib/utils/normalize-path";
 import { TFiles } from "@/types";
 import { PenLine } from "lucide-react";
@@ -21,15 +22,13 @@ export default function CodeFileRow({ file }: { file: TFiles }) {
   const container = useRef<HTMLDivElement>(null);
   const isInView = useInView(container, { once: true });
 
-  const { useGitCommits, adapter } = useGitProvider();
-  const { data: commit } = useGitCommits({
-    path: fileName,
+  const lastCommitDate = useLastCommitDate(fileName, {
+    sha: file.sha,
     skip: !isInView || !file.isFile,
   });
 
   const baseName = path.basename(fileName);
-  const lastCommit = commit?.[0];
-  const commitDate = adapter.commitDate(lastCommit) || file.commitDate;
+  const commitDate = lastCommitDate || file.commitDate;
   const fileIcon = getFileIcon(fileName);
 
   return (
@@ -54,14 +53,15 @@ export default function CodeFileRow({ file }: { file: TFiles }) {
         <p className="text-foreground text-start text-sm font-medium">
           <span className="md:hidden">{tDirectoryView("size")}: </span>
           <span className="line-clamp-1 inline md:block">
-            {file.size ? `${(file.size / 1024).toFixed(1)} KB` : "-"}
+            {file.size ? formatFileSize(file.size) : "-"}
           </span>
         </p>
 
-        <div className="md:hidden">
+        <div className="flex items-center gap-2 md:hidden">
           <p className="text-foreground text-sm font-medium">
             {commitDate ? dateFormat(commitDate) : tDirectoryView("na")}
           </p>
+          <FileAction file={file} className="size-6 [&>svg]:size-4" />
         </div>
       </div>
       <div className="col-span-3 hidden text-start md:block">

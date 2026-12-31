@@ -1,49 +1,49 @@
 {
   "search": {
-    "placeholder": "খুঁজুন বা AI-কে জিজ্ঞেস করুন...",
-    "ask_ai_copilot": "AI Copilot-কে জিজ্ঞেস করুন",
-    "ask_about_query": "AI Copilot-কে জিজ্ঞেস করুন: \"{query}\"",
+    "placeholder": "সার্চ করুন বা AI-কে জিজ্ঞাসা করুন...",
+    "ask_ai_copilot": "AI কোপাইলটকে জিজ্ঞাসা করুন",
+    "ask_about_query": "AI কোপাইলটকে জিজ্ঞাসা করুন: \\\"{query}\\\"",
     "create_in_collection": "{collection}-এ নতুন এন্ট্রি তৈরি করুন",
-    "ai_placeholder": "আপনার সাইট, কন্টেন্ট বা CMS সম্পর্কে যেকোনো কিছু জিজ্ঞেস করুন...",
+    "ai_placeholder": "আপনার সাইট, কনটেন্ট বা CMS নিয়ে যেকোনো প্রশ্ন করুন...",
     "ai_send": "পাঠান",
-    "copilot_title": "AI Copilot",
-    "copilot_subtitle": "যেকোনো কিছু জিজ্ঞেস করুন — আমি আপনার প্রজেক্টের কাঠামো জানি।",
+    "copilot_title": "AI কোপাইলট",
+    "copilot_subtitle": "যেকোনো প্রশ্ন করুন — আপনার প্রজেক্টের কনটেন্ট ও কালেকশন আমি চিনি।",
     "suggestion_1": "নতুন ব্লগ পোস্ট কীভাবে তৈরি করব?",
     "suggestion_2": "সাইট কনফিগারেশন কী এবং এটি কীভাবে এডিট করব?",
     "suggestion_3": "নতুন টিম মেম্বার কীভাবে ইনভাইট করব?",
-    "suggestion_4": "এই প্রজেক্টের ফোল্ডার কাঠামো ব্যাখ্যা করুন",
-    "suggestion_file_1": "এই পেজের সারাংশ দিন",
-    "suggestion_file_2": "এই পেজের জন্য SEO উন্নতির পরামর্শ দিন",
-    "suggestion_file_3": "অন্য কোন পেজগুলো এই পেজে লিংক করা উচিত?",
-    "suggestion_file_4": "এই পেজটি প্রুফরিড করে সমস্যাগুলোর তালিকা দিন",
-    "suggestion_code_1": "এই ফাইলটি কী করে ব্যাখ্যা করুন",
-    "suggestion_code_2": "এই ফাইলটি কোন পেজগুলোকে প্রভাবিত করে?",
-    "suggestion_code_3": "এখানে নিরাপদে কী পরিবর্তন করতে পারি?",
+    "suggestion_4": "এই প্রজেক্টের ফোল্ডার স্ট্রাকচার বুঝিয়ে দিন",
+    "suggestion_file_1": "এই পেজটির সারাংশ দিন",
+    "suggestion_file_2": "এই পেজের SEO ভালো করার পরামর্শ দিন",
+    "suggestion_file_3": "আর কোন কোন পেজ থেকে এই পেজে লিংক দেওয়া উচিত?",
+    "suggestion_file_4": "এই পেজটির বানান ও ভাষা দেখে সমস্যাগুলো জানান",
+    "suggestion_code_1": "এই ফাইলটি কী করে বুঝিয়ে দিন",
+    "suggestion_code_2": "এই ফাইল বদলালে কোন কোন পেজে প্রভাব পড়বে?",
+    "suggestion_code_3": "এখানে কী কী নিশ্চিন্তে বদলাতে পারি?",
     "suggestion_code_4": "এই ফাইলের সেটিংসের সারাংশ দিন",
     "copy": "কপি",
     "copied": "কপি হয়েছে!",
-    "new_query": "নতুন কথোপকথন",
+    "new_query": "নতুন চ্যাট",
     "ai_thinking": "ভাবছে…",
-    "ai_reading_files": "সংশ্লিষ্ট ফাইল পড়া হচ্ছে…",
-    "ai_sources": "উৎস",
-    "copilot_label": "Copilot",
-    "stop_generating": "তৈরি করা বন্ধ করুন",
+    "ai_reading_files": "দরকারি ফাইলগুলো পড়ছে…",
+    "ai_sources": "সোর্স",
+    "copilot_label": "কোপাইলট",
+    "stop_generating": "থামান",
     "groupLabels": {
-      "organizations": "সংস্থাসমূহ",
-      "preferences": "পছন্দসমূহ",
-      "organization_settings": "সংস্থা সেটিংস",
-      "ai_agent": "এআই এজেন্ট",
-      "support_updates": "সহায়তা ও আপডেট",
+      "organizations": "অর্গানাইজেশন",
+      "preferences": "পছন্দ",
+      "organization_settings": "অর্গানাইজেশন সেটিংস",
+      "ai_agent": "AI এজেন্ট",
+      "support_updates": "সাপোর্ট ও আপডেট",
       "account": "অ্যাকাউন্ট",
-      "files": "ফাইলসমূহ"
+      "files": "ফাইল"
     },
     "controls": {
-      "navigate": "নেভিগেট",
-      "select": "নির্বাচন",
+      "navigate": "ঘোরাঘুরি",
+      "select": "বেছে নিন",
       "close": "বন্ধ করুন"
     },
     "org_keywords": [
-      "সংস্থা",
+      "অর্গানাইজেশন",
       "ওয়ার্কস্পেস",
       "টিম",
       "দল",
@@ -84,7 +84,7 @@
         ]
       },
       "display-name": {
-        "label": "প্রদর্শিত নাম পরিবর্তন",
+        "label": "ডিসপ্লে নাম বদলান",
         "href": "/dashboard/account/#display-name",
         "keywords": [
           "প্রদর্শিত নাম",
@@ -113,7 +113,7 @@
         ]
       },
       "change-password": {
-        "label": "পাসওয়ার্ড পরিবর্তন",
+        "label": "পাসওয়ার্ড বদলান",
         "href": "/dashboard/account/#change-password",
         "keywords": [
           "পাসওয়ার্ড পরিবর্তন",
@@ -227,14 +227,14 @@
         ]
       },
       "coauthor": {
-        "label": "সহ-লেখক পছন্দ",
+        "label": "সহ-লেখক সেটিং",
         "href": "/dashboard/preference#coauthor",
         "keywords": [
           "সহ-লেখক",
           "লেখক",
           "ডিফল্ট লেখক",
           "পোস্ট লেখক",
-          "কন্টেন্ট লেখক",
+          "কনটেন্ট লেখক",
           "coauthor",
           "co-author",
           "co author",
@@ -250,7 +250,7 @@
         ]
       },
       "ai-agent": {
-        "label": "এআই এজেন্ট সেটিংস",
+        "label": "AI এজেন্ট সেটিংস",
         "href": "/dashboard/ai-agent",
         "keywords": [
           "এআই",
@@ -275,7 +275,7 @@
         ]
       },
       "mcp-connection": {
-        "label": "MCP সংযোগ",
+        "label": "MCP কানেকশন",
         "href": "/dashboard/mcp",
         "keywords": [
           "mcp",
@@ -316,7 +316,7 @@
         ]
       },
       "updates-feedback": {
-        "label": "আপডেট ও প্রতিক্রিয়া",
+        "label": "আপডেট ও ফিডব্যাক",
         "href": "https://updates{configDir}.com/",
         "target": "_blank",
         "keywords": [
@@ -342,7 +342,7 @@
         "href": "/{orgId}/settings/general",
         "keywords": [
           "সাধারণ",
-          "সংস্থা",
+          "অর্গানাইজেশন",
           "সেটিংস",
           "নাম",
           "আর্কাইভ",
@@ -357,7 +357,7 @@
         ]
       },
       "org-members": {
-        "label": "সদস্যবৃন্দ",
+        "label": "সদস্য",
         "href": "/{orgId}/settings/members",
         "keywords": [
           "সদস্য",
@@ -365,7 +365,7 @@
           "আমন্ত্রণ",
           "রোল",
           "অনুমতি",
-          "সংস্থা",
+          "অর্গানাইজেশন",
           "members",
           "team",
           "invite",

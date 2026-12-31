@@ -24,8 +24,8 @@
       "placeholder_description": "Décrivez vos modifications...",
       "merge_into": "Fusionner {head} dans {base}",
       "merge_description": "Fusionner les modifications de {head} dans {base}",
-      "success_created": "{type} créé avec succès !",
-      "success_merged": "{branch} fusionné avec succès !",
+      "success_created": "{type} : création réussie",
+      "success_merged": "Branche {branch} fusionnée !",
       "error_create": "Échec de la création de {type}",
       "error_merge": "Échec de la fusion",
       "permission_error_title": "Erreur d'autorisation de l'application GitHub",
@@ -48,7 +48,7 @@
           "sha": "Impossible de trouver le SHA de la branche de base",
           "failed": "Échec de la création de la nouvelle branche"
         },
-        "success": "Branche « {name} » créée avec succès !"
+        "success": "Branche « {name} » créée !"
       },
       "status": {
         "on_default": "Vous êtes sur la branche par défaut : {branch}",
@@ -64,16 +64,16 @@
       "restore_version": "Restaurer cette version",
       "undo_commit": "Annuler le commit",
       "admin_only": "Seuls les administrateurs et propriétaires peuvent effectuer cette action",
-      "restore_title": "Restaurer à cette version",
+      "restore_title": "Revenir à cette version",
       "restore_description_github": "Cela ramènera votre site exactement à son état à ce moment précis. Toutes les modifications effectuées après cette version seront supprimées.",
       "restore_description_gitlab": "Cela ramènera votre site exactement à son état à ce moment précis. Nous créerons une nouvelle mise à jour pour y parvenir, votre historique restera donc intact.",
-      "restore_warning_github": "⚠️ Attention : Ce changement est permanent. Toutes les mises à jour plus récentes seront supprimées de cette branche. Utilisez ceci uniquement si vous souhaitez supprimer définitivement les travaux récents.",
+      "restore_warning_github": "⚠️ Attention : ce changement est permanent. Toutes les mises à jour plus récentes seront supprimées de cette branche. Utilisez ceci uniquement si vous souhaitez supprimer définitivement les travaux récents.",
       "restore_warning_gitlab": "✓ C'est sans danger. Vos travaux récents ne seront pas supprimés ; nous créons simplement une nouvelle version basée sur cet ancien état.",
       "undo_title": "Annuler ce commit",
       "undo_description": "Cela créera une nouvelle mise à jour qui annule tous les changements effectués dans cette version spécifique.",
       "undo_warning": "✓ C'est sans danger ! Nous ajouterons une nouvelle version à votre historique qui annule ces changements spécifiques, en conservant tout le reste intact.",
       "feedback": {
-        "reset_success": "Branche réinitialisée sur {sha} avec succès !",
+        "reset_success": "Branche réinitialisée sur {sha} !",
         "revert_success": "Commit annulé ! Nouveau commit : {sha}",
         "revert_failed": "Échec de l'annulation"
       },
@@ -134,8 +134,8 @@
     },
     "preview": {
       "button": "Aperçu",
-      "starting": "Démarrage",
-      "booting": "Amorçage",
+      "starting": "Préparation",
+      "booting": "Démarrage",
       "pushing": "Envoi",
       "sync": "Synchroniser l'aperçu",
       "open": "Ouvrir l'aperçu",

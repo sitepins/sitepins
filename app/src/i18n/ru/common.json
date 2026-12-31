@@ -13,7 +13,7 @@
       "label": "Выйти",
       "demo_disabled": "Выход из системы отключён в демо-режиме.",
       "confirm_title": "Подтверждение выхода",
-      "confirm_description": "Вы уверены, что хотите выйти из своей учетной записи?"
+      "confirm_description": "Вы уверены, что хотите выйти из аккаунта?"
     },
     "accessibility": {
       "trigger": "Открыть меню специальных возможностей"
@@ -70,36 +70,36 @@
       "duplicate_file_description": "Введите имя для копии файла."
     },
     "feedback": {
-      "language_updated": "Язык успешно обновлен",
+      "language_updated": "Язык обновлен",
       "language_update_failed": "Не удалось обновить язык",
-      "duplicate_success": "Файл успешно продублирован!",
+      "duplicate_success": "Файл продублирован!",
       "duplicate_failed": "Не удалось продублировать файл",
-      "uploaded_success": "Успешно загружено",
+      "uploaded_success": "Загружено",
       "upload_failed": "Ошибка при загрузке",
       "error_processing": "Ошибка при обработке файлов",
-      "image_deleted": "Изображение успешно удалено",
-      "rename_success": "Файл успешно переименован",
+      "image_deleted": "Изображение удалено",
+      "rename_success": "Файл переименован",
       "rename_failed": "Не удалось переименовать файл",
-      "delete_success": "Файл успешно удален",
+      "delete_success": "Файл удален",
       "delete_failed": "Не удалось удалить файл",
-      "folder_rename_success": "Папка успешно переименована",
+      "folder_rename_success": "Папка переименована",
       "folder_rename_failed": "Не удалось переименовать папку",
-      "folder_delete_success": "Папка успешно удалена",
+      "folder_delete_success": "Папка удалена",
       "folder_delete_failed": "Не удалось удалить папку",
-      "folder_duplicate_success": "Папка успешно продублирована",
+      "folder_duplicate_success": "Папка продублирована",
       "folder_duplicate_failed": "Не удалось продублировать папку",
       "draft_saved": "Черновик сохранён в базе данных",
       "draft_saved_error": "Не удалось сохранить черновик",
-      "draft_success": "Черновик успешно сохранён",
-      "publish_success": "Успешно опубликовано",
-      "fetch_failed": "Не удалось получить файлы. Пожалуйста, попробуйте еще раз.",
+      "draft_success": "Черновик сохранён",
+      "publish_success": "Опубликовано",
+      "fetch_failed": "Не удалось получить файлы. Попробуйте еще раз.",
       "invalid_path": "Недопустимый путь к папке.",
       "missing_context": "Отсутствует контекст репозитория. Перезагрузите страницу.",
       "unable_to_locate": "Не удалось найти файлы для этой папки. Обновите страницу.",
       "demo_mode": "Это действие недоступно в демо-режиме.",
-      "draft_discard_success": "Черновик успешно удалён",
+      "draft_discard_success": "Черновик удалён",
       "draft_discard_error": "Не удалось удалить черновик",
-      "file_list_loading": "Список файлов еще загружается. Пожалуйста, повторите попытку через несколько секунд.",
+      "file_list_loading": "Список файлов еще загружается. Повторите попытку через несколько секунд.",
       "saved_by_user": "Сохранено пользователем {name}"
     },
     "labels": {
@@ -116,7 +116,7 @@
     "errors": {
       "missing_git_info": "Отсутствуют обязательные данные Git",
       "unable_to_determine_path": "Не удалось определить путь к файлу",
-      "required_fields_empty": "Пожалуйста, заполните все обязательные поля: {fields}"
+      "required_fields_empty": "Заполните все обязательные поля: {fields}"
     },
     "search": "Поиск",
     "search_placeholder": "Поиск...",

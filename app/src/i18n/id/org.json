@@ -27,7 +27,7 @@
         "title_archive": "Arsipkan Organisasi",
         "title_restore": "Pulihkan Organisasi",
         "desc_archive": "Arsipkan organisasi ini — akan disembunyikan dari daftar aktif tetapi dapat dipulihkan nanti.",
-        "desc_restore": "Organisasi ini diarsipkan. Anda dapat memulihkannya untuk mengaktifkannya kembali.",
+        "desc_restore": "Organisasi ini diarsipkan dan disembunyikan dari daftar aktif. Anda dapat memulihkannya untuk mengaktifkannya kembali.",
         "archive_btn": "Arsipkan Organisasi",
         "restore_btn": "Pulihkan Organisasi",
         "dialog_title_archive": "Arsipkan organisasi",
@@ -40,12 +40,12 @@
       },
       "delete": {
         "title": "Hapus Organisasi",
-        "description": "Menghapus organisasi akan menghapus semua proyek, anggota, dan pengaturan secara permanen.",
+        "description": "Menghapus organisasi akan menghapus semua proyek, anggota, dan pengaturan secara permanen. Tindakan ini tidak dapat dibatalkan.",
         "delete_org_btn": "Hapus Organisasi",
         "dialog_title": "Apakah Anda yakin?",
         "dialog_desc": "Menghapus organisasi Anda akan menghapus semua proyek, anggota, dan pengaturan secara permanen. Tindakan ini tidak dapat dibatalkan.",
         "placeholder": "Ketik CONFIRM untuk mengonfirmasi",
-        "demo_error": "Anda tidak dapat menghapus organisasi demo.",
+        "demo_error": "Anda tidak dapat menghapus organisasi demo — hubungi kami jika ingin menghapusnya",
         "success": "Organisasi berhasil dihapus",
         "error": "Terjadi kesalahan"
       },
@@ -147,12 +147,12 @@
       "team_label": "Tim",
       "change_token": "Ubah token",
       "security_title": "Keamanan & Privasi",
-      "security0": "Sandbox menjalankan **skrip `dev`** proyek Anda (misalnya `npm run dev`).",
-      "security1": "Token akses Anda **dienkripsi dengan AES-256-GCM** sebelum disimpan.",
-      "security2": "**Mendukung akun Vercel apa pun** — pribadi atau tim, paket gratis maupun berbayar.",
-      "security3": "Token digunakan **hanya** untuk membuat proyek sandbox dan mengelola penerapan pratinjau.",
+      "security0": "Preview Sandbox menjalankan **skrip `dev`** proyek Anda (misalnya `npm run dev`). Jika situs Anda tidak bisa dijalankan dengan skrip itu, situs juga tidak akan berjalan di sandbox.",
+      "security1": "Token akses Anda **dienkripsi dengan AES-256-GCM** sebelum disimpan — tidak pernah disimpan sebagai teks biasa.",
+      "security2": "**Akun Vercel apa pun bisa dipakai** — pribadi atau tim, paket Hobby gratis maupun berbayar. Pratinjau sandbox memakai kuota Vercel Anda, bukan kuota kami.",
+      "security3": "Token digunakan **hanya** untuk membuat proyek sandbox khusus dan mengelola deployment pratinjau. Tidak ada tindakan lain di akun Vercel Anda.",
       "security4": "**Putuskan kapan saja** untuk langsung menghapus token dari server kami.",
-      "security5": "Setiap organisasi mendapatkan **proyek sandbox khusus** di Vercel demi isolasi maksimal."
+      "security5": "Setiap organisasi mendapat **proyek sandbox khusus** di Vercel — pratinjau terpisah per organisasi dan atribusi tagihannya jelas."
     }
   },
   "org-sites": {

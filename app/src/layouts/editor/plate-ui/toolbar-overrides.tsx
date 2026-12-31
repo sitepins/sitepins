@@ -1,4 +1,5 @@
 export type ToolbarOverrideType =
+  | "ai"
   | "heading"
   | "link"
   | "image"
@@ -15,6 +16,7 @@ export type ToolbarOverrideType =
   | "expand";
 
 export const STANDARD_ICON_WIDTH = 50;
+export const AI_ICON_WITH_TEXT = 100;
 export const HEADING_ICON_WITH_TEXT = 140;
 export const HEADING_ICON_ONLY = 60;
 export const EMBED_ICON_WIDTH = 100;

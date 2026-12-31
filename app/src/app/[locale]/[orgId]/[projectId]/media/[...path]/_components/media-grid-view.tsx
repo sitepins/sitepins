@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils/cn";
 import { TFiles } from "@/types";
 import { Folder, FolderClosed, FolderIcon } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import ImageSidebar from "./media-sidebar";
 import MediaUpload from "./media-upload";
 import { useTranslations } from "next-intl";
@@ -18,6 +18,8 @@ import { useTranslations } from "next-intl";
 export default function GridView({ items }: { items: TFiles[] }) {
   const params = useParams();
   const tMedia = useTranslations("media");
+  const tCommon = useTranslations("common");
+  const isSearching = Boolean(useSearchParams().get("q"));
 
   return (
     <div
@@ -32,14 +34,22 @@ export default function GridView({ items }: { items: TFiles[] }) {
             <Folder className="size-7" />
           </div>
           <h2 className="text-center text-xl font-medium">
-            {tMedia("nothing_to_see")}
+            {isSearching
+              ? tCommon("status.no_results")
+              : tMedia("nothing_to_see")}
           </h2>
-          <div>
-            <MediaUpload className="relative" type="button">
-              <FolderIcon className="me-1.5 size-4" />
-              <span>{tMedia("upload")}</span>
-            </MediaUpload>
-          </div>
+          {isSearching ? (
+            <p className="text-muted-foreground text-sm">
+              {tMedia("try_adjusting_search")}
+            </p>
+          ) : (
+            <div>
+              <MediaUpload className="relative" type="button">
+                <FolderIcon className="me-1.5 size-4" />
+                <span>{tMedia("upload")}</span>
+              </MediaUpload>
+            </div>
+          )}
         </div>
       ) : (
         items.map((file, index) => {

@@ -63,4 +63,7 @@ const ProjectSchema = new mongoose.Schema<TProjectType>(
   },
 );
 
+ProjectSchema.index({ org_id: 1 });
+ProjectSchema.index({ user_id: 1 });
+
 export const Project = model<TProjectType>("project", ProjectSchema);

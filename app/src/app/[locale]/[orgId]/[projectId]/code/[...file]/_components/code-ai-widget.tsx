@@ -2,6 +2,7 @@
 
 import { AiMarkdown } from "@/components/ai-markdown";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { Textarea } from "@/components/ui/textarea";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { getDirection } from "@/lib/i18n/direction";
@@ -18,6 +19,7 @@ import {
   Loader2,
   RotateCcw,
   Sparkles,
+  Square,
   Wand2,
   X,
 } from "lucide-react";
@@ -37,6 +39,7 @@ type CodeAiWidgetProps = {
   onGenerate: (instruction: string, scope?: "selection" | "file") => void;
   onAccept: () => void;
   onDiscard: () => void;
+  onStop: () => void;
   initialPrompt?: string;
   filePath?: string;
   language?: string;
@@ -57,6 +60,7 @@ export function CodeAiWidget({
   onGenerate,
   onAccept,
   onDiscard,
+  onStop,
   initialPrompt = "",
   filePath = "",
   language = "plaintext",
@@ -68,6 +72,7 @@ export function CodeAiWidget({
 }: CodeAiWidgetProps) {
   const tEditor = useTranslations("editor");
   const tCodeAi = useTranslations("project.code_ai");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const isRtl = getDirection(locale) === "rtl";
   const hydrated = useHydrated();
@@ -120,6 +125,13 @@ export function CodeAiWidget({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isGenerating || isExplaining) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          onStop();
+        }
+        return;
+      }
       // Review mode: Cmd+Enter to accept, Esc to discard
       if (generatedCode !== null) {
         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -148,9 +160,12 @@ export function CodeAiWidget({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     isOpen,
+    isGenerating,
+    isExplaining,
     generatedCode,
     onAccept,
     onDiscard,
+    onStop,
     onClose,
     explanation,
     onClearExplanation,
@@ -276,7 +291,7 @@ export function CodeAiWidget({
                   size="icon-sm"
                   onClick={onClose}
                   className="text-muted-foreground hover:text-foreground size-7 cursor-pointer rounded-md"
-                  aria-label="Close"
+                  aria-label={tCommon("actions.close")}
                 >
                   <X className="size-4" />
                 </Button>
@@ -353,7 +368,7 @@ export function CodeAiWidget({
               )}
 
               {/* Review Mode: Raw Snippet */}
-              {generatedCode !== null && (
+              {generatedCode !== null && !isGenerating && (
                 <div className="border-border bg-muted/20 rounded-lg border">
                   <div className="flex w-full items-center justify-between px-3 py-1.5">
                     <button
@@ -502,7 +517,18 @@ export function CodeAiWidget({
 
             {/* Bottom Docked Area */}
             <div className="border-border bg-light shrink-0 border-t p-3">
-              {generatedCode !== null ? (
+              {isGenerating || isExplaining ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={onStop}
+                >
+                  <Square className="size-3 fill-current" />
+                  <span>{tEditor("ai.stop")}</span>
+                  <Kbd>Esc</Kbd>
+                </Button>
+              ) : generatedCode !== null ? (
                 /* Review Controls: Sleek header bar above Refine Textarea */
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -548,7 +574,6 @@ export function CodeAiWidget({
                       value={prompt}
                       onChange={(e) => setPrompt(e.target.value)}
                       placeholder={tEditor("code.ai.inline_placeholder")}
-                      disabled={isGenerating || isExplaining}
                       rows={2}
                       className="border-border bg-background resize-none text-xs"
                       onKeyDown={(e) => {
@@ -566,12 +591,9 @@ export function CodeAiWidget({
                         type="button"
                         onClick={() => handleSubmit()}
                         disabled={!prompt.trim()}
-                        isLoading={isGenerating || isExplaining}
                         className="h-7 cursor-pointer px-3 text-xs font-medium"
                       >
-                        {isGenerating || isExplaining
-                          ? tEditor("code.ai.generating")
-                          : "Update"}
+                        {tCommon("actions.update")}
                       </Button>
                     </div>
                   </div>
@@ -584,7 +606,6 @@ export function CodeAiWidget({
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
                     placeholder={tEditor("code.ai.inline_placeholder")}
-                    disabled={isGenerating || isExplaining}
                     rows={3}
                     className="border-border bg-background resize-none text-xs"
                     onKeyDown={(e) => {
@@ -602,17 +623,10 @@ export function CodeAiWidget({
                       size="sm"
                       onClick={() => handleSubmit()}
                       disabled={!prompt.trim()}
-                      isLoading={isGenerating || isExplaining}
                       className="h-7 gap-1.5 px-3 text-xs font-medium"
                     >
-                      {isGenerating || isExplaining ? (
-                        <span>{tEditor("code.ai.generating")}</span>
-                      ) : (
-                        <>
-                          <Wand2 className="size-3.5" />
-                          <span>{tEditor("code.ai.run")}</span>
-                        </>
-                      )}
+                      <Wand2 className="size-3.5" />
+                      <span>{tEditor("code.ai.run")}</span>
                     </Button>
                   </div>
                 </div>

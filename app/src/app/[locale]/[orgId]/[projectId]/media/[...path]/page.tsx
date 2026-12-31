@@ -1,6 +1,7 @@
 "use client";
 
 import EllipsisPagination from "@/components/ellipsis-pagination";
+import { useFolderDates } from "@/hooks/use-folder-dates";
 import { useGitProvider } from "@/hooks/use-git-provider";
 import config from "@/lib/config";
 import { checkMedia } from "@/lib/utils/check-media-file";
@@ -31,19 +32,12 @@ export default function MainPage(
     config.owner &&
     config.repoName;
 
-  const { useGitContent, useGitTrees } = useGitProvider();
+  const { useGitTrees } = useGitProvider();
 
   const { data, isLoading: isTreesFetching } = useGitTrees("", {
     recursive: true,
     skip: !isConfigReady,
   });
-
-  // Fetch folder content when sorting by date to enrich metadata cache
-  const isDateSort =
-    sortValue.includes("created") || sortValue.includes("updated");
-
-  const folderPath = params.path.join("/");
-  useGitContent(folderPath, { skip: !isDateSort });
 
   const isTreesLoading = isConfigReady ? isTreesFetching : true;
 
@@ -64,6 +58,8 @@ export default function MainPage(
         (!item.isFile || checkMedia(item.path || item.name)),
     );
   }, [childrenFile?.children]);
+
+  const isWaitingForDates = useFolderDates(filterResult ?? [], sortValue);
 
   const toTimestamp = useMemo(() => {
     return (value?: string) => {
@@ -144,7 +140,7 @@ export default function MainPage(
     return sortedFiles?.slice(startIndex, endIndex) ?? [];
   }, [sortedFiles, startIndex, endIndex]);
 
-  if (isTreesLoading) {
+  if (isTreesLoading || isWaitingForDates) {
     return <Loading />;
   }
 

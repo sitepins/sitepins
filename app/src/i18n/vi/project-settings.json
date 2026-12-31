@@ -43,7 +43,7 @@
         "title": "Di chuyển dự án",
         "description": "Chuyển dự án này sang tổ chức khác mà bạn là thành viên.",
         "current_org": "Tổ chức hiện tại",
-        "destination": "Điểm đến",
+        "destination": "Đích đến",
         "loading_orgs": "Đang tải tổ chức...",
         "no_orgs": "Không có tổ chức nào khác có sẵn.",
         "placeholder": "Chọn điểm đến",
@@ -76,8 +76,8 @@
         "please_wait": "Xin vui lòng chờ...",
         "cant_see_repo": "Không thể thấy repo của bạn ở đây?",
         "configure_on": "Định cấu hình trên {provider}",
-        "branch_label": "Chi nhánh",
-        "choose_branch_placeholder": "Chọn chi nhánh",
+        "branch_label": "Nhánh",
+        "choose_branch_placeholder": "Chọn nhánh",
         "disconnect_btn": "Ngắt kết nối",
         "disconnect_confirm_title": "Bạn có hoàn toàn chắc chắn không?",
         "disconnect_confirm_desc": "Hành động này sẽ ngắt kết nối kho lưu trữ khỏi {brand}. Bạn luôn có thể kết nối lại sau.",
@@ -85,63 +85,63 @@
         "error_missing_info": "Thiếu thông tin dự án hoặc tổ chức",
         "success_disconnect": "Đã ngắt kết nối kho lưu trữ thành công",
         "error_disconnect": "Không thể ngắt kết nối kho lưu trữ",
-        "error_no_repo_branch": "Vui lòng chọn kho lưu trữ và chi nhánh",
+        "error_no_repo_branch": "Vui lòng chọn kho lưu trữ và nhánh",
         "success_connect": "Kho lưu trữ được kết nối thành công",
         "error_connect": "Không thể kết nối kho lưu trữ"
       },
       "branch": {
-        "title": "Quản lý chi nhánh",
+        "title": "Quản lý nhánh",
         "description": "Quản lý nhánh được sử dụng cho nội dung dự án của bạn",
-        "current_branch_label": "Chi nhánh hiện tại",
-        "select_branch_label": "Chọn chi nhánh",
+        "current_branch_label": "Nhánh hiện tại",
+        "select_branch_label": "Chọn nhánh",
         "loading_branches": "Đang tải các nhánh...",
-        "placeholder": "Chọn một chi nhánh",
-        "branches_label": "Chi nhánh",
-        "change_branch_btn": "Thay đổi chi nhánh",
-        "update_branch_btn": "Cập nhật chi nhánh",
-        "success_message": "Chi nhánh được cập nhật thành công!",
+        "placeholder": "Chọn một nhánh",
+        "branches_label": "Nhánh",
+        "change_branch_btn": "Thay đổi nhánh",
+        "update_branch_btn": "Cập nhật nhánh",
+        "success_message": "Nhánh được cập nhật thành công!",
         "error_missing_info": "Thiếu thông tin dự án hoặc tổ chức",
         "error_no_repo": "Không có kho lưu trữ nào được kết nối",
-        "error_generic": "Không cập nhật được chi nhánh"
+        "error_generic": "Không cập nhật được nhánh"
       }
     },
     "schemas": {
-      "title": "Quản lý lược đồ",
-      "description": "Quản lý lược đồ nội dung cho dự án của bạn",
-      "no_schemas_found": "Không tìm thấy lược đồ nào",
-      "create_first_schema": "Tạo lược đồ đầu tiên của bạn bằng cách điều hướng đến thư mục nội dung",
+      "title": "Quản lý schema",
+      "description": "Quản lý schema nội dung cho dự án của bạn",
+      "no_schemas_found": "Không tìm thấy schema nào",
+      "create_first_schema": "Tạo schema đầu tiên của bạn bằng cách điều hướng đến thư mục nội dung",
       "fields_count": "{count, plural, other {# trường}}",
-      "edit_dialog_title": "Chỉnh sửa lược đồ",
-      "edit_dialog_description": "Sửa đổi các trường lược đồ của bạn và thuộc tính của chúng",
-      "schema_name_label": "Tên lược đồ",
-      "update_btn": "Cập nhật lược đồ",
-      "success_update": "Lược đồ được cập nhật thành công!",
-      "error_update": "Lỗi cập nhật lược đồ",
-      "success_delete": "Đã xóa lược đồ thành công!",
-      "error_delete": "Lỗi xóa lược đồ",
+      "edit_dialog_title": "Chỉnh sửa schema",
+      "edit_dialog_description": "Sửa đổi các trường schema của bạn và thuộc tính của chúng",
+      "schema_name_label": "Tên schema",
+      "update_btn": "Cập nhật schema",
+      "success_update": "Schema được cập nhật thành công!",
+      "error_update": "Lỗi cập nhật schema",
+      "success_delete": "Đã xóa schema thành công!",
+      "error_delete": "Lỗi xóa schema",
       "error_validation": "Vui lòng sửa các trường được đánh dấu và thử lại."
     },
     "snippets": {
       "title": "Quản lý đoạn mã",
       "description": "Quản lý đoạn mã cho dự án của bạn",
       "add_btn": "Thêm đoạn mã",
-      "no_snippets_found": "Không tìm thấy đoạn trích nào",
+      "no_snippets_found": "Không tìm thấy đoạn mã nào",
       "create_first_snippet": "Tạo đoạn mã đầu tiên của bạn để bắt đầu",
       "used_in": "Được sử dụng trong: {schemas}",
-      "no_schemas_linked": "Không có lược đồ nào được liên kết",
-      "edit_dialog_title": "Chỉnh sửa đoạn trích",
+      "no_schemas_linked": "Không có schema nào được liên kết",
+      "edit_dialog_title": "Chỉnh sửa đoạn mã",
       "create_dialog_title": "Tạo đoạn mã",
       "dialog_description": "Định cấu hình thuộc tính đoạn mã của bạn",
       "success_created": "Đoạn mã được tạo thành công!",
       "success_updated": "Đoạn mã được cập nhật thành công!",
       "error_save": "Lỗi lưu đoạn mã",
-      "success_deleted": "Đã xóa đoạn trích thành công!",
-      "error_delete": "Lỗi xóa đoạn trích",
+      "success_deleted": "Đã xóa đoạn mã thành công!",
+      "error_delete": "Lỗi xóa đoạn mã",
       "label_field": "Nhãn",
       "label_placeholder": "Nhãn đoạn mã",
-      "schemas_field": "Lược đồ áp dụng",
-      "select_schemas_placeholder": "Chọn lược đồ",
-      "no_schemas_found_in_combobox": "Không tìm thấy lược đồ nào.",
+      "schemas_field": "Schema áp dụng",
+      "select_schemas_placeholder": "Chọn schema",
+      "no_schemas_found_in_combobox": "Không tìm thấy schema nào.",
       "code_field": "Mã",
       "delete_confirm_title": "Xóa đoạn mã",
       "delete_confirm_desc": "Bạn có chắc chắn muốn xóa đoạn mã này không? Không thể hoàn tác hành động này.",
@@ -166,7 +166,7 @@
         },
         "glob_patterns": {
           "title": "Mô hình toàn cầu",
-          "desc": "Lọc tập tin dễ dàng"
+          "desc": "Lọc tệp dễ dàng"
         }
       },
       "no_arrangements": "Chưa có sự sắp xếp nào",
@@ -179,13 +179,13 @@
       "select_type_label": "Chọn loại:",
       "select_type_placeholder": "Chọn loại",
       "type_options": {
-        "file": "Tập tin",
+        "file": "Tệp",
         "heading": "Tiêu đề",
         "folder": "Thư mục",
         "video": "Video",
         "preview_image": "Xem trước hình ảnh"
       },
-      "rename_file": "Đổi tên tập tin",
+      "rename_file": "Đổi tên tệp",
       "rename_successful": "Đã đổi tên thành công tệp thành {name}",
       "error_renaming": "Đã xảy ra lỗi khi đổi tên tệp. Vui lòng thử lại.",
       "success_update": "Đã cập nhật thành công sắp xếp",
@@ -194,7 +194,7 @@
         "placeholder": "Chọn Tệp",
         "no_items": "Không tìm thấy mục nào.",
         "name_label": "Tên",
-        "name_placeholder": "chỉ số"
+        "name_placeholder": "chỉ mục"
       },
       "folder_form": {
         "select_folder": "Chọn thư mục",
@@ -222,12 +222,12 @@
     },
     "configure": {
       "commit": {
-        "title": "Cấu hình cam kết",
-        "description": "Xác định cách xử lý thông báo cam kết khi bạn lưu thay đổi",
-        "custom_commit_label": "Tin nhắn cam kết tùy chỉnh",
-        "custom_commit_desc": "Kích hoạt tính năng này để viết thông báo cam kết của riêng bạn khi lưu. Khi hoạt động, bạn có thể cung cấp tin nhắn tùy chỉnh; nếu không, {brand} sẽ tự động tạo một cái cho bạn.",
+        "title": "Cấu hình commit",
+        "description": "Xác định cách xử lý thông điệp commit khi bạn lưu thay đổi",
+        "custom_commit_label": "Thông điệp commit tùy chỉnh",
+        "custom_commit_desc": "Kích hoạt tính năng này để viết thông điệp commit của riêng bạn khi lưu. Khi hoạt động, bạn có thể cung cấp tin nhắn tùy chỉnh; nếu không, {brand} sẽ tự động tạo một cái cho bạn.",
         "save_btn": "Lưu thay đổi",
-        "success_update": "Đã cập nhật cài đặt hộp thoại cam kết thành công",
+        "success_update": "Đã cập nhật cài đặt hộp thoại commit thành công",
         "error_update": "Không cập nhật được cài đặt"
       },
       "project": {
@@ -235,7 +235,7 @@
         "description": "Định cấu hình cài đặt dự án của bạn. Nhấp vào lưu để áp dụng các thay đổi.",
         "steps": {
           "content": "Nội dung",
-          "media": "Truyền thông",
+          "media": "Media",
           "public": "Công khai",
           "configs": "Cấu hình"
         },
@@ -252,9 +252,9 @@
           "no_results": "Không tìm thấy kết quả nào.",
           "suggestions": {
             "content": "nơi lưu trữ các tệp đánh dấu của bạn",
-            "media": "nơi lưu trữ các tập tin media của bạn",
-            "public": "nơi lưu trữ các tập tin công khai của bạn",
-            "config": "nơi lưu trữ tập tin cấu hình của bạn"
+            "media": "nơi lưu trữ các tệp media của bạn",
+            "public": "nơi lưu trữ các tệp công khai của bạn",
+            "config": "nơi lưu trữ tệp cấu hình của bạn"
           }
         },
         "buttons": {

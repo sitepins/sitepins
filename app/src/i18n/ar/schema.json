@@ -109,7 +109,7 @@
       "no_fields": "لا توجد حقول حتى الآن",
       "add_first_field": "أضف أول حقل لك أدناه",
       "back_to_fields": "العودة إلى الحقول",
-      "field_count": "{count, plural, =0 {0 حقول} one {حقل واحد} other {# حقول}}",
+      "field_count": "{count, plural, =0 {0 حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}",
       "configure_field": "تكوين خصائص الحقل الجديد",
       "select_field_desc": "حدد حقلاً من القائمة لتعديل إعداداته",
       "no_fields_yet": "لا توجد حقول حتى الآن",

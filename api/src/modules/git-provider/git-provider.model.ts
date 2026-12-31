@@ -48,6 +48,7 @@ const gitProviderSchema = new mongoose.Schema<TGitProviderType>(
 );
 
 gitProviderSchema.index({ provider: 1 });
+gitProviderSchema.index({ user_id: 1, provider: 1 });
 
 export const GitProvider = model<TGitProviderType>(
   "git_provider",

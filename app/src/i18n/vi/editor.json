@@ -1,7 +1,7 @@
 {
   "editor": {
     "tabs": {
-      "frontmatter": "Người đứng đầu",
+      "frontmatter": "Frontmatter",
       "content": "Nội dung"
     },
     "header": {
@@ -12,7 +12,7 @@
         "no_status": "Không có trạng thái",
         "success": "Thành công",
         "failed": "Thất bại",
-        "building": "Tòa nhà...",
+        "building": "Đang build...",
         "pending": "Đang chờ xử lý",
         "inactive": "Không hoạt động"
       },
@@ -51,12 +51,12 @@
       "comment": "Bình luận",
       "continue_writing": "Tiếp tục viết",
       "discard": "Loại bỏ",
-      "emojify": "Biểu tượng cảm xúc",
+      "emojify": "Thêm emoji",
       "explain": "Giải thích",
       "fix_spelling": "Sửa lỗi chính tả và ngữ pháp",
       "generate_markdown": "Tạo mẫu Markdown",
       "generate_mdx": "Tạo mẫu MDX",
-      "improve_writing": "Cải thiện khả năng viết",
+      "improve_writing": "Cải thiện bài viết",
       "insert_below": "Chèn bên dưới",
       "make_longer": "Làm dài hơn",
       "make_shorter": "Viết ngắn hơn",
@@ -72,7 +72,7 @@
     },
     "toolbar": {
       "headings": "Tiêu đề",
-      "snippets": "Đoạn trích",
+      "snippets": "Đoạn mã",
       "bold": "Đậm",
       "bold_tooltip": "In đậm (⌘+B)",
       "italic": "Nghiêng",
@@ -101,8 +101,8 @@
       "undo_tooltip": "Hoàn tác (⌘+Z)",
       "redo": "Làm lại",
       "redo_tooltip": "Làm lại (⌘+⇧+Z)",
-      "raw": "Giảm giá thô",
-      "raw_tooltip": "Giảm giá thô",
+      "raw": "Markdown thô",
+      "raw_tooltip": "Markdown thô",
       "expand": "Mở rộng",
       "expand_tooltip": "Xem toàn màn hình",
       "paragraph": "Đoạn",
@@ -122,11 +122,11 @@
       "row": "Hàng",
       "column": "Cột",
       "top_border": "Đường viền trên cùng",
-      "right_border": "Viền Phải",
-      "bottom_border": "Viền Dưới",
-      "left_border": "Viền Trái",
-      "no_border": "Không Biên Giới",
-      "outside_borders": "Biên giới bên ngoài",
+      "right_border": "Viền phải",
+      "bottom_border": "Viền dưới",
+      "left_border": "Viền trái",
+      "no_border": "Không viền",
+      "outside_borders": "Viền ngoài",
       "clear": "Xóa",
       "cell_borders": "Viền ô",
       "delete_table": "Xóa bảng",
@@ -138,7 +138,7 @@
       "delete_column": "Xóa cột",
       "hide_preview": "Ẩn bản xem trước",
       "show_preview": "Hiển thị bản xem trước",
-      "format_code": "Mã định dạng",
+      "format_code": "Định dạng mã",
       "search_languages": "Tìm kiếm ngôn ngữ...",
       "no_language_found": "Không tìm thấy ngôn ngữ.",
       "copy": "Sao chép",
@@ -154,10 +154,10 @@
       "search": "Tìm kiếm...",
       "ai_commands": "Lệnh AI",
       "ask_ai": "Hỏi AI",
-      "turn_into": "Biến thành",
+      "turn_into": "Chuyển thành",
       "text": "Văn bản",
       "bullet_list": "Danh sách dấu đầu dòng",
-      "num_list": "Danh sách số"
+      "num_list": "Danh sách đánh số"
     },
     "slash": {
       "ai": "AI",
@@ -174,19 +174,19 @@
       "no_results": "Không có kết quả"
     },
     "commit": {
-      "title": "Cam kết thay đổi",
-      "message": "Tin nhắn cam kết",
-      "message_placeholder": "Nhập thông điệp cam kết mô tả",
+      "title": "Commit thay đổi",
+      "message": "Thông điệp commit",
+      "message_placeholder": "Nhập thông điệp commit mô tả",
       "description": "Mô tả mở rộng (tùy chọn)",
       "description_placeholder": "Thêm mô tả mở rộng tùy chọn..",
-      "submit": "Cam kết",
-      "default_message": "Cập nhật tập tin",
+      "submit": "Commit",
+      "default_message": "Cập nhật tệp",
       "rename_message": "Đổi tên {oldPath} thành {newPath}",
       "ai": {
         "generate": "Tự động tạo bằng AI",
         "generating": "Đang tạo...",
-        "success": "Đã tạo thông điệp cam kết bằng AI",
-        "error": "Không thể tạo thông điệp cam kết"
+        "success": "Đã tạo thông điệp commit bằng AI",
+        "error": "Không thể tạo thông điệp commit"
       }
     },
     "renderer": {
@@ -202,27 +202,27 @@
       "duplicate_desc": "Cung cấp một tên duy nhất cho đối tượng trùng lặp. Điều này hữu ích cho các trang web đa ngôn ngữ hoặc khi quản lý dữ liệu có cấu trúc tương tự yêu cầu các phiên bản riêng biệt.",
       "new_key_name": "tên khóa mới",
       "name_not_empty": "Tên không được để trống",
-      "no_selection": "Không có tập tin nào được chọn",
-      "select_prompt": "Chọn một tập tin để bắt đầu chỉnh sửa"
+      "no_selection": "Không có tệp nào được chọn",
+      "select_prompt": "Chọn một tệp để bắt đầu chỉnh sửa"
     },
     "code": {
       "unsaved": "• Chưa lưu",
       "discard_title": "Hủy thay đổi?",
       "discard_button": "Loại bỏ",
-      "commit": "Cam kết",
+      "commit": "Commit",
       "no_changes_save": "Không có thay đổi nào để lưu",
       "no_changes_discard": "Không có thay đổi nào cần loại bỏ",
       "update_message": "Cập nhật {fileName} qua trình chỉnh sửa mã",
       "update_success": "{fileName} đã được cập nhật.",
-      "save_error": "Không lưu được tập tin",
-      "discard_success": "Những thay đổi bị loại bỏ",
+      "save_error": "Không lưu được tệp",
+      "discard_success": "Đã hủy thay đổi",
       "encoding": "UTF-8",
       "line": "Ln {line}",
       "column": "Col {column}",
       "lines_count": "{count, plural, other {# dòng}}",
       "characters_count": "{count, plural, other {# ký tự}}",
-      "error_loading_title": "Lỗi tải tập tin",
-      "error_loading_desc": "Không thể tải tập tin để chỉnh sửa.",
+      "error_loading_title": "Lỗi tải tệp",
+      "error_loading_desc": "Không thể tải tệp để chỉnh sửa.",
       "ai": {
         "copilot_button": "Trợ lý AI",
         "inline_title": "Trợ lý Code AI",
@@ -250,7 +250,7 @@
       }
     },
     "seo": {
-      "slug": "Sên",
+      "slug": "Slug",
       "search_preview": "Xem trước tìm kiếm",
       "page_title": "Tiêu đề trang",
       "project_name": "Tên dự án",
@@ -286,7 +286,7 @@
         "canonical_url": "Kiểm tra trang có URL ưu tiên cho công cụ tìm kiếm hay không.",
         "structured_data": "Kiểm tra dữ liệu có cấu trúc giúp công cụ tìm kiếm hiểu trang.",
         "robots": "Kiểm tra các chỉ dẫn về cách công cụ tìm kiếm thu thập và lập chỉ mục trang.",
-        "last_updated": "Kiểm tra thời điểm nội dung được cập nhật gần nhất.",
+        "last_updated": "Kiểm tra thời điểm nội dung được cập nhật gần nhất, giúp thông tin luôn hữu ích và mới.",
         "readability": "Đo mức độ dễ đọc của nội dung. Điểm Flesch càng cao thì nội dung càng dễ hiểu.",
         "sentence_length": "Kiểm tra câu có đủ ngắn để đọc và hiểu nhanh hay không.",
         "paragraph_length": "Kiểm tra đoạn văn có đủ ngắn để đọc thoải mái trên màn hình hay không.",
@@ -329,17 +329,17 @@
         "keyword_density": "Mật độ từ khóa phải là 0,5–3% cho mỗi từ khóa.",
         "slug_hyphens": "Sử dụng dấu gạch ngang (-) thay vì dấu gạch dưới (_).",
         "slug_lowercase": "Slug phải là chữ thường.",
-        "slug_stop_words": "Tránh những từ dừng như: {words} .",
-        "slug_no_dates": "Tránh thêm năm hoặc ngày có thể ghi ngày tháng vào nội dung của bạn.",
+        "slug_stop_words": "Tránh các từ dừng như: {words}.",
+        "slug_no_dates": "Tránh thêm năm hoặc ngày tháng khiến nội dung nhanh lỗi thời.",
         "slug_no_special_chars": "Xóa các ký tự hoặc ký hiệu đặc biệt.",
         "slug_short": "Viết ngắn gọn (3-5 từ).",
         "slug_no_dynamic": "Tránh các tham số động.",
-        "slug_good": "Sên có vẻ tốt!",
-        "slug_missing": "Xác định một con sên thân thiện với SEO.",
-        "alt_text": "Tất cả hình ảnh phải có văn bản thay thế mô tả về khả năng truy cập và SEO. Hãy nhắm đến mức độ bao phủ trên 90%.",
+        "slug_good": "Slug ổn rồi!",
+        "slug_missing": "Đặt slug thân thiện với SEO.",
+        "alt_text": "Mọi hình ảnh nên có văn bản thay thế mô tả, phục vụ khả năng truy cập và SEO. Hãy đạt độ phủ trên 90%.",
         "og_tags": "Thẻ OG (tiêu đề, mô tả, hình ảnh) phải được xác định để chia sẻ trên mạng xã hội tốt hơn.",
-        "canonical_url": "URL chuẩn giúp ngăn chặn các vấn đề trùng lặp nội dung.",
-        "json_ld": "Bao gồm lược đồ JSON-LD để cải tiến SERP tốt hơn.",
+        "canonical_url": "URL chuẩn giúp tránh vấn đề trùng lặp nội dung.",
+        "json_ld": "Thêm schema JSON-LD để hiển thị nổi bật hơn trên kết quả tìm kiếm.",
         "meta_robots": "Sử dụng meta robot nếu bạn cần các hạn chế lập chỉ mục (noindex, nofollow, v.v.).",
         "content_freshness": "Nội dung phải được cập nhật ít nhất một lần mỗi năm.",
         "readability": "Hướng đến điểm dễ đọc từ 60+ (Flesch Reading Ease). Dùng câu ngắn hơn và từ ngữ đơn giản hơn.",
@@ -409,10 +409,10 @@
       }
     },
     "mismatch": {
-      "title": "Đã phát hiện thấy lược đồ không khớp",
-      "description": "Các trường trong tệp này không khớp với lược đồ liên quan. Bạn muốn hiển thị các trường thực tế từ tệp hay sử dụng các trường lược đồ được xác định trước?",
+      "title": "Đã phát hiện thấy schema không khớp",
+      "description": "Các trường trong tệp này không khớp với schema liên quan. Bạn muốn hiển thị các trường thực tế từ tệp hay sử dụng các trường schema được xác định trước?",
       "show_actual": "Hiển thị các trường thực tế",
-      "show_schema": "Hiển thị các trường lược đồ"
+      "show_schema": "Hiển thị các trường schema"
     },
     "file_status": {
       "draft": "Bản nháp",
@@ -442,7 +442,8 @@
       "preview_truncated": "...bản xem trước đã bị cắt bớt",
       "cancel": "Tiếp tục chỉnh sửa",
       "overwrite": "Vẫn ghi đè",
-      "collab_outdated": "Người khác đang chỉnh sửa tệp này từ một phiên bản cũ hơn. Bạn đang thấy các thay đổi chưa xuất bản của họ, và khi xuất bản bạn sẽ được hỏi trước khi thay thế các thay đổi mới hơn trong kho lưu trữ."
+      "collab_outdated": "Người khác đang chỉnh sửa tệp này từ một phiên bản cũ hơn. Bạn đang thấy các thay đổi chưa xuất bản của họ, và khi xuất bản bạn sẽ được hỏi trước khi thay thế các thay đổi mới hơn trong kho lưu trữ.",
+      "collab_unavailable": "Không kết nối được với tính năng chỉnh sửa trực tiếp, nên bạn sẽ không thấy thay đổi của người khác trong thẻ này. Tải lại trang để thử lại."
     },
     "footnote": {
       "new": "Chú thích mới",

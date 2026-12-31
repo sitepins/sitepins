@@ -13,7 +13,7 @@
       "title": "Konflik Penamaan File",
       "multiple_files": "Ada {count} file yang sudah ada sebelumnya. ({count} tersisa)",
       "single_file": "File bernama \"{name}\" sudah ada. Apa yang ingin Anda lakukan?",
-      "stop": "Hentikan",
+      "stop": "Berhenti",
       "keep_both": "Simpan keduanya",
       "replace": "Ganti"
     },

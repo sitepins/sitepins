@@ -61,6 +61,7 @@ export const globalErrorhandler: ErrorRequestHandler = (
     // safe to return. Anything else (driver/runtime failures) can embed
     // connection strings, collection names or stack detail, so it stays
     // server-side and the client gets the generic message.
+    logger.error("Unhandled error", error);
     const isOperational = error.name === "Error";
     if (isOperational) {
       message = error.message;
@@ -72,8 +73,6 @@ export const globalErrorhandler: ErrorRequestHandler = (
             },
           ]
         : [];
-    } else {
-      logger.error("Unhandled error", error);
     }
   }
   res.status(statuscode).json({

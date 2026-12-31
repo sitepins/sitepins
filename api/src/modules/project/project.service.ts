@@ -1,3 +1,4 @@
+import ApiError from "@/errors/ApiError";
 import {
   decorateProject,
   runProjectMutationGuard,
@@ -295,7 +296,7 @@ const createProjectService = async (
   const isProjectAdded = await Project.findOne(query);
 
   if (isProjectAdded) {
-    throw Error("Project already exist");
+    throw new ApiError("Project already exist", 409);
   }
 
   const newProvider = new Project(project);
@@ -316,19 +317,22 @@ const updateProjectService = async ({
   const projectData = await Project.findOne({ project_id });
 
   if (!projectData) {
-    throw Error("Project not found");
+    throw new ApiError("Project not found", 404);
   }
 
   // Name uniqueness is scoped to the project's OWN org, read from the stored
   // document — a caller-supplied org id would scope the check to the wrong
   // tenant.
-  const project = await Project.findOne({
-    project_name: project_name,
-    org_id: projectData.org_id,
-  });
-
-  if (project && project.project_name !== project_name) {
-    throw Error("Site name already exist");
+  if (project_name && project_name !== projectData.project_name) {
+    const taken = await Project.exists({
+      project_name,
+      ...(projectData.org_id
+        ? { org_id: projectData.org_id }
+        : { user_id: projectData.user_id }),
+    });
+    if (taken) {
+      throw new ApiError("Site name already exist", 409);
+    }
   }
 
   if (
@@ -357,7 +361,7 @@ const updateProjectVisibilityService = async ({
   const project = await Project.findOne({ project_id });
 
   if (!project) {
-    throw new Error("Project not found");
+    throw new ApiError("Project not found", 404);
   }
 
   await runProjectMutationGuard({
@@ -383,7 +387,7 @@ const updateProjectStatusService = async ({
 }) => {
   const project = await Project.findOne({ project_id });
   if (!project) {
-    throw new Error("Project not found");
+    throw new ApiError("Project not found", 404);
   }
 
   await runProjectMutationGuard({
@@ -409,7 +413,7 @@ const updateProjectGeneratorService = async ({
 }) => {
   const project = await Project.findOne({ project_id });
   if (!project) {
-    throw new Error("Project not found");
+    throw new ApiError("Project not found", 404);
   }
 
   return await Project.findOneAndUpdate(
@@ -435,7 +439,7 @@ const updateGitConnectionService = async ({
 }) => {
   const project = await Project.findOne({ project_id });
   if (!project) {
-    throw new Error("Project not found");
+    throw new ApiError("Project not found", 404);
   }
 
   const updateFields: UpdateQuery<TProjectType> = {};

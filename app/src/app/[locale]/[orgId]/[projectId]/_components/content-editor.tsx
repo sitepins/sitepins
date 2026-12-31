@@ -16,7 +16,7 @@ export default function ContentEditor({
   isMobile: boolean;
   onUpdateMarkdown: (content: string) => void;
   markdownContent: string;
-  onUpdateContentRef: (content: string) => void;
+  onUpdateContentRef: (content: string, replace?: boolean) => void;
 }) {
   const { isRawMode } = useAppSelector(selectConfig);
 

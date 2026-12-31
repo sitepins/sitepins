@@ -13,8 +13,10 @@ import {
 } from "@/components/ui/table";
 import VideoThumbnail from "@/components/video-thumbnail";
 import { useGitProvider } from "@/hooks/use-git-provider";
+import { useLastCommitDate } from "@/hooks/use-last-commit-date";
 import { isVideo } from "@/lib/utils/check-media-file";
 import { cn } from "@/lib/utils/cn";
+import { formatFileSize } from "@/lib/utils/format-file-size";
 import { selectMediaInfo } from "@/redux/features/media/slice";
 import { TFiles } from "@/types";
 import { FolderClosedIcon } from "lucide-react";
@@ -29,19 +31,19 @@ const ListRow = ({ file }: { file: TFiles }) => {
   const tMedia = useTranslations("media");
   const { isFile, path: filepath, isNew, isReplace } = file;
 
-  const { useGitContent, useGitCommits, adapter } = useGitProvider();
+  const { useGitContent } = useGitProvider();
   const mediaPath = filepath.replace("media/", "");
 
+  // GitLab's file tree has no sizes, so there the file itself has to tell.
   const { data } = useGitContent(mediaPath, {
-    skip: view !== "list" || !isFile,
+    skip: view !== "list" || !isFile || file.size !== undefined,
   });
+  const size = file.size ?? data?.size;
 
-  const { data: commit } = useGitCommits({
-    path: mediaPath,
+  const commitDate = useLastCommitDate(mediaPath, {
+    sha: file.sha,
     skip: view !== "list",
   });
-
-  const commitDate = adapter.commitDate(commit?.[0]);
 
   const date = commitDate
     ? new Date(commitDate).toLocaleDateString(undefined, {
@@ -137,8 +139,7 @@ const ListRow = ({ file }: { file: TFiles }) => {
       </TableCell>
       <TableCell className="w-[20%] text-center">{date}</TableCell>
       <TableCell className="w-[15%] text-end">
-        {(file.size || data?.size) &&
-          `${Math.ceil((file.size || data?.size || 0) / 1024)} kb`}
+        {isFile && size !== undefined && formatFileSize(size)}
       </TableCell>
     </TableRow>
   );

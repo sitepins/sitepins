@@ -21,7 +21,7 @@
     "na": "k. A.",
     "add_new": "Neu hinzufügen",
     "add_new_file_in": "Neue Datei in {folder} erstellen",
-    "file_created_successfully": "Datei erfolgreich erstellt",
+    "file_created_successfully": "Datei erstellt",
     "failed_to_create_file": "Datei konnte nicht erstellt werden",
     "error_creating_file": "Fehler beim Erstellen der Datei",
     "form_title": "Titel",
@@ -44,19 +44,19 @@
       "duplicate_confirm": "Möchten Sie {name} wirklich duplizieren?",
       "rename_confirm": "Möchten Sie {name} wirklich umbenennen?",
       "delete_confirm": "Möchten Sie {name} wirklich löschen?",
-      "file_renamed": "Datei erfolgreich umbenannt",
+      "file_renamed": "Datei umbenannt",
       "file_already_exists": "Datei existiert bereits",
       "file_name": "Dateiname",
       "enter_file_name": "Dateinamen eingeben",
-      "file_deleted": "Datei erfolgreich gelöscht!",
-      "file_duplicated": "Datei erfolgreich dupliziert!",
+      "file_deleted": "Datei gelöscht!",
+      "file_duplicated": "Datei dupliziert!",
       "edit_schema": "Schema bearbeiten",
       "create_schema": "Schema erstellen",
       "to_add_new_file": "um eine neue Datei hinzuzufügen",
       "schema_dir_not_found": "Schema-Verzeichnis nicht gefunden",
-      "schema_created_success": "Schema erfolgreich erstellt!",
-      "schema_updated_success": "Schema erfolgreich aktualisiert!",
-      "schema_deleted_success": "Schema erfolgreich gelöscht!",
+      "schema_created_success": "Schema erstellt!",
+      "schema_updated_success": "Schema aktualisiert!",
+      "schema_deleted_success": "Schema gelöscht!",
       "error_deleting_schema": "Fehler beim Löschen des Schemas",
       "please_fix_highlighted": "Bitte korrigieren Sie die markierten Felder und versuchen Sie es erneut.",
       "choose_template_file": "Vorlagendatei auswählen",
@@ -77,7 +77,7 @@
       "enter_folder_name": "Ordnernamen eingeben",
       "please_enter_different_name": "Bitte wählen Sie einen anderen Namen",
       "file_list_still_loading": "Dateiliste wird geladen. Bitte versuchen Sie es gleich erneut.",
-      "folder_created_successfully": "Ordner erfolgreich erstellt"
+      "folder_created_successfully": "Ordner erstellt"
     }
   }
 }

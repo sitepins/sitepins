@@ -4,7 +4,7 @@
     "ask_ai_copilot": "询问 AI Copilot",
     "ask_about_query": "询问 AI Copilot：\"{query}\"",
     "create_in_collection": "在 {collection} 中创建新条目",
-    "ai_placeholder": "询问关于您的网站、内容或 CMS 的任何问题...",
+    "ai_placeholder": "询问关于您的站点、内容或 CMS 的任何问题...",
     "ai_send": "发送",
     "copilot_title": "AI Copilot",
     "copilot_subtitle": "随便问 — 我了解您项目的结构和内容集合。",

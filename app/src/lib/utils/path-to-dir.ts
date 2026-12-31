@@ -6,18 +6,28 @@ function normalizeDir(dir: string | undefined, defaultDir: string): string {
   return dir.endsWith("/") ? dir.slice(0, -1) : dir;
 }
 
+// The token is part of the key so a tree that failed to load retries on a new one.
+export const treeConfigKey = (config: TConfig | undefined) => ({
+  token: config?.token,
+  content: config?.content,
+  media: config?.media,
+  configs: config?.configs,
+});
+
 const formatPathsIntoDir = ({
   files,
   paths,
   sha,
   type,
-  repoTree,
+  treeByPath,
+  nodes,
 }: {
   files: TFiles[];
   paths: string;
   sha: string | null;
   type: "media" | "content";
-  repoTree: TTree[];
+  treeByPath: Map<string | undefined, TTree>;
+  nodes: Map<string, TFiles>;
 }) => {
   let currentLevel = files;
   const pathsArray = paths.split("/");
@@ -28,7 +38,7 @@ const formatPathsIntoDir = ({
 
     const currentPath = pathsArray.slice(0, index + 1).join("/");
 
-    const treeItem = repoTree.find((treeItem) => treeItem.path === currentPath);
+    const treeItem = treeByPath.get(currentPath);
 
     let isDirectory: boolean;
     if (treeItem) {
@@ -38,12 +48,12 @@ const formatPathsIntoDir = ({
         index < pathsArray.length - 1 || !/\.[a-zA-Z0-9]+$/.test(item);
     }
 
-    const existingEntry = currentLevel.find((entry) => entry.name === item);
+    const existingEntry = nodes.get(currentPath);
 
     if (!existingEntry) {
       const newNode: TFiles = {
         name: item,
-        path: `${type}/${pathsArray.slice(0, index + 1).join("/")}`,
+        path: `${type}/${currentPath}`,
         sha,
         isFile: !isDirectory,
         // @ts-ignore
@@ -54,6 +64,7 @@ const formatPathsIntoDir = ({
       if (isDirectory) newNode.children = [];
 
       currentLevel.push(newNode);
+      nodes.set(currentPath, newNode);
       currentLevel = isDirectory ? newNode.children! : currentLevel;
     } else {
       currentLevel = isDirectory ? existingEntry.children! : currentLevel;
@@ -78,6 +89,12 @@ export function convertRepoTreeToTFiles(
   const codeFiles: TFiles[] = [];
   const mediaFiles: TFiles[] = [];
   const themeFiles: TFiles[] = [];
+
+  const treeByPath = new Map(repoTree.map((item) => [item.path, item]));
+  const contentTarget = { files: contentFiles, treeByPath, nodes: new Map() };
+  const codeTarget = { files: codeFiles, treeByPath, nodes: new Map() };
+  const mediaTarget = { files: mediaFiles, treeByPath, nodes: new Map() };
+  const themeTarget = { files: themeFiles, treeByPath, nodes: new Map() };
 
   const normalizedContentDir = normalizeDir(contentDir, "src/content");
   const normalizedMediaDir = mediaDir ? normalizeDir(mediaDir, "") : undefined;
@@ -136,11 +153,10 @@ export function convertRepoTreeToTFiles(
 
     if (isTheme) {
       formatPathsIntoDir({
-        files: themeFiles,
+        ...themeTarget,
         paths: item.path!,
         sha: item.sha!,
         type: "content",
-        repoTree,
       });
       continue;
     }
@@ -151,11 +167,10 @@ export function convertRepoTreeToTFiles(
 
     if (isInContentDir) {
       formatPathsIntoDir({
-        files: contentFiles,
+        ...contentTarget,
         paths: item.path!,
         sha: item.sha!,
         type: "content",
-        repoTree,
       });
       continue;
     }
@@ -167,11 +182,10 @@ export function convertRepoTreeToTFiles(
 
     if (isInMediaDir) {
       formatPathsIntoDir({
-        files: mediaFiles,
+        ...mediaTarget,
         paths: item.path!,
         sha: item.sha!,
         type: "media",
-        repoTree,
       });
       continue;
     }
@@ -181,32 +195,29 @@ export function convertRepoTreeToTFiles(
 
     if (isMediaByCheck) {
       formatPathsIntoDir({
-        files: mediaFiles,
+        ...mediaTarget,
         paths: item.path!,
         sha: item.sha!,
         type: "media",
-        repoTree,
       });
       continue;
     }
 
     formatPathsIntoDir({
-      files: contentFiles,
+      ...contentTarget,
       paths: item.path!,
       sha: item.sha!,
       type: "content",
-      repoTree,
     });
   }
 
   // Process code files (everything except content/media/theme)
   for (const item of codeTree) {
     formatPathsIntoDir({
-      files: codeFiles,
+      ...codeTarget,
       paths: item.path!,
       sha: item.sha!,
       type: "content",
-      repoTree,
     });
   }
 

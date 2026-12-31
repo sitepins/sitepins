@@ -11,7 +11,7 @@
     "password_special": "密码必须至少包含一个特殊字符",
     "password_mismatch": "两次输入的密码不一致",
     "select_provider": "请选择代码托管平台。",
-    "select_repository": "请选择代码仓库。",
+    "select_repository": "请选择仓库。",
     "select_branch": "请选择分支。",
     "project_required": "项目名称为必填项",
     "select_file_type": "请选择文件类型",

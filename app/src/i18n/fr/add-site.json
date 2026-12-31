@@ -10,7 +10,7 @@
     "site_name_placeholder": "Nom du site",
     "git_provider_label": "Fournisseur Git",
     "choose_provider_placeholder": "Choisissez votre fournisseur",
-    "repository_label": "Dépôt (Repository)",
+    "repository_label": "Dépôt",
     "select_repository_placeholder": "Sélectionnez un dépôt",
     "branch_label": "Branche",
     "please_wait": "Veuillez patienter",
@@ -22,7 +22,7 @@
     "site_url_placeholder": "https://example.com",
     "back": "Retour",
     "create_site": "Créer le site",
-    "project_created_success": "Projet créé avec succès",
+    "project_created_success": "Projet créé",
     "something_went_wrong": "Une erreur est survenue !"
   }
 }

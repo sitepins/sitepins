@@ -5,7 +5,7 @@
       "dialog_title": "Neue Organisation erstellen",
       "dialog_desc": "Fügen Sie Ihrem Konto eine neue Organisation hinzu.",
       "demo_error": "Im Demo-Modus können keine neuen Organisationen erstellt werden.",
-      "success": "Organisation erfolgreich erstellt. Sie können nun Mitglieder einladen.",
+      "success": "Organisation erstellt. Sie können nun Mitglieder einladen.",
       "name_label": "Name der Organisation",
       "submit_btn": "Organisation erstellen"
     },
@@ -13,7 +13,7 @@
       "default_org": "Organisation",
       "search": "Suchen...",
       "not_found": "Keine Organisation gefunden.",
-      "add_new": "Neue Org hinzufügen"
+      "add_new": "Neue Organisation hinzufügen"
     },
     "general": {
       "form": {
@@ -21,7 +21,7 @@
         "description": "Aktualisieren Sie den Namen Ihrer Organisation",
         "update_btn": "Organisation aktualisieren",
         "demo_error": "Im Demo-Modus kann die Organisation nicht bearbeitet werden.",
-        "success": "Organisation erfolgreich aktualisiert."
+        "success": "Organisation aktualisiert."
       },
       "archive": {
         "title_archive": "Organisation archivieren",
@@ -34,26 +34,26 @@
         "dialog_title_restore": "Organisation wiederherstellen",
         "dialog_desc_archive": "Durch das Archivieren wird die Organisation ausgeblendet. Bei Bedarf kann sie reaktiviert werden.",
         "dialog_desc_restore": "Stellt diese Organisation wieder her. Inhalte und Einstellungen bleiben vollständig erhalten.",
-        "success_archive": "Organisation erfolgreich archiviert.",
-        "success_restore": "Organisation erfolgreich reaktiviert.",
+        "success_archive": "Organisation archiviert.",
+        "success_restore": "Organisation reaktiviert.",
         "error": "Aktualisierung fehlgeschlagen. Bitte versuchen Sie es später erneut."
       },
       "delete": {
         "title": "Organisation löschen",
-        "description": "Durch das Löschen werden alle Projekte, Mitglieder und Einstellungen unwiderruflich entfernt.",
+        "description": "Durch das Löschen Ihrer Organisation werden alle Projekte, Mitglieder und Einstellungen dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
         "delete_org_btn": "Organisation löschen",
         "dialog_title": "Sind Sie sicher?",
         "dialog_desc": "Durch das Löschen der Organisation werden alle Projekte, Mitglieder und Einstellungen dauerhaft gelöscht.",
         "placeholder": "Geben Sie zur Bestätigung CONFIRM ein",
-        "demo_error": "Die Demo-Organisation kann nicht gelöscht werden.",
-        "success": "Organisation erfolgreich gelöscht",
+        "demo_error": "Die Demo-Organisation kann nicht gelöscht werden — bitte kontaktieren Sie uns, wenn Sie sie löschen möchten",
+        "success": "Organisation gelöscht",
         "error": "Etwas ist schiefgelaufen"
       },
       "avatar": {
         "title": "Organisationsbild",
         "description": "Personalisieren Sie Ihre Organisation mit einem Bild.",
         "demo_error": "Im Demo-Modus kann das Bild nicht geändert werden.",
-        "success": "Organisationsbild erfolgreich aktualisiert."
+        "success": "Organisationsbild aktualisiert."
       },
       "leave": {
         "title": "Organisation verlassen",
@@ -97,10 +97,10 @@
         "placeholder": "Geben Sie zur Bestätigung CONFIRM ein",
         "demo_error_delete": "Benutzer können im Demo-Modus nicht gelöscht werden.",
         "demo_error_update": "Diese Funktion ist im Demo-Modus nicht verfügbar.",
-        "success_delete": "Benutzer erfolgreich gelöscht.",
+        "success_delete": "Benutzer gelöscht.",
         "error_delete_suffix": "Sie sind nicht berechtigt, diesen Benutzer zu löschen.",
         "error_update_fn": "Aktualisierungsfunktion nicht verfügbar",
-        "success_update": "Rolle des Mitglieds erfolgreich aktualisiert.",
+        "success_update": "Rolle des Mitglieds aktualisiert.",
         "error_generic": "Etwas ist schiefgelaufen",
         "leave_org": "Organisation verlassen",
         "leave_warning": "Sind Sie sicher, dass Sie diese Organisation verlassen möchten? Sie verlieren sofort den Zugriff auf alle Projekte und Einstellungen dieser Organisation.",
@@ -136,7 +136,7 @@
       "disconnect_confirm_btn": "Trennen",
       "disconnect_cancel_btn": "Abbrechen",
       "toast_token_required": "Geben Sie Ihren Vercel-Zugriffstoken ein",
-      "toast_connect_success": "Sandbox erfolgreich verbunden",
+      "toast_connect_success": "Sandbox verbunden",
       "toast_connect_success_desc": "Sandbox-Vorschauen laufen nun über das Vercel-Konto von {username}.",
       "toast_connect_error": "Verbindung zur Sandbox fehlgeschlagen",
       "toast_disconnect_success": "Sandbox getrennt",
@@ -147,12 +147,12 @@
       "team_label": "Team",
       "change_token": "Token ändern",
       "security_title": "Sicherheit & Datenschutz",
-      "security0": "Die Sandbox führt das **`dev`-Skript** Ihres Projekts aus (z. B. `npm run dev`).",
-      "security1": "Ihr Token wird vor dem Speichern mit **AES-256-GCM verschlüsselt**.",
-      "security2": "**Jedes Vercel-Konto wird unterstützt** — privat oder Team, kostenlos oder kostenpflichtig.",
-      "security3": "Der Token wird **ausschließlich** für Vorschau-Deployments und das Sandbox-Projekt verwendet.",
+      "security0": "Die Preview Sandbox führt das **`dev`-Skript** Ihres Projekts aus (z. B. `npm run dev`). Startet Ihre Website mit diesem Skript nicht, läuft sie auch in der Sandbox nicht.",
+      "security1": "Ihr Zugriffstoken wird vor dem Speichern mit **AES-256-GCM verschlüsselt** — er wird nie im Klartext gespeichert.",
+      "security2": "**Jedes Vercel-Konto funktioniert** — privat oder Team, kostenloser Hobby-Tarif oder kostenpflichtig. Sandbox-Vorschauen laufen über Ihr eigenes Vercel-Kontingent, nicht über unseres.",
+      "security3": "Der Token wird **ausschließlich** dazu verwendet, ein eigenes Sandbox-Projekt anzulegen und Vorschau-Deployments zu verwalten. In Ihrem Vercel-Konto wird sonst nichts getan.",
       "security4": "Sie können die Verbindung **jederzeit trennen**, um den Token sofort zu löschen.",
-      "security5": "Jede Organisation erhält ein **eigenes isoliertes Sandbox-Projekt** auf Vercel."
+      "security5": "Jede Organisation erhält ein **eigenes Sandbox-Projekt** auf Vercel — so bleiben Vorschauen pro Organisation getrennt und die Abrechnung sauber zugeordnet."
     }
   },
   "org-sites": {

@@ -12,7 +12,7 @@
       "load_more": "さらに読み込む"
     },
     "branching": {
-      "incoming_request": "{provider} リクエストの受信",
+      "incoming_request": "{provider}のリクエストがあります",
       "merge": "マージ",
       "details": "詳細",
       "changes_detected": "変更を検出しました",
@@ -29,7 +29,7 @@
       "error_create": "{type} の作成に失敗しました",
       "error_merge": "マージに失敗しました",
       "permission_error_title": "GitHub App の権限エラー",
-      "permission_error_description": "GitHub App に「プルリクエスト：書き込み」権限が必要です。GitHub の設定で新しい権限を承認してください。",
+      "permission_error_description": "GitHub App に「Pull requests: Write」権限が必要です。GitHub の設定で新しい権限を承認してください。",
       "review": "レビュー",
       "switcher": {
         "placeholder": "ブランチを検索...",
@@ -88,9 +88,9 @@
         "rename_file": "ファイル {name} の名前を変更",
         "delete_file": "ファイル {name} を削除",
         "duplicate_file": "ファイル {name} を複製",
-        "create_schema": "Schema {name} を作成",
-        "update_schema": "Schema {name} を更新",
-        "delete_schema": "Schema {name} を削除",
+        "create_schema": "スキーマ {name} を作成",
+        "update_schema": "スキーマ {name} を更新",
+        "delete_schema": "スキーマ {name} を削除",
         "update_config": "サイト設定を更新"
       }
     },

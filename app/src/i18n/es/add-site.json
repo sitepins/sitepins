@@ -12,8 +12,8 @@
     "choose_provider_placeholder": "Elige tu proveedor",
     "repository_label": "Repositorio",
     "select_repository_placeholder": "Selecciona un repositorio",
-    "branch_label": "Rama (Branch)",
-    "please_wait": "Por favor, espera",
+    "branch_label": "Rama",
+    "please_wait": "Espera un momento",
     "choose_branch_placeholder": "Elige una rama",
     "no_repository_found": "No se encontró ningún repositorio",
     "cant_see_repo": "¿No ves tu repositorio aquí?",
@@ -22,7 +22,7 @@
     "site_url_placeholder": "https://ejemplo.com",
     "back": "Volver",
     "create_site": "Crear sitio",
-    "project_created_success": "Proyecto creado correctamente",
+    "project_created_success": "Proyecto creado",
     "something_went_wrong": "¡Algo salió mal!"
   }
 }

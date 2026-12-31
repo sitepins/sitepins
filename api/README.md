@@ -19,7 +19,7 @@ See the [root README](../README.md) for the project overview, self-hosting quick
 ```
 src/
   server.ts         # process entrypoint — boots Express + Socket.IO + Hocuspocus
-  app.ts            # Express app: helmet, CORS, body limits, routes, /healthz
+  app.ts            # Express app: helmet, CORS, body limits, routes, /healthz, /readyz
   auth.ts           # better-auth instance (real sign-in)
   auth-demo.ts      # separate better-auth instance for demo-mode accounts
   routes.ts         # top-level route aggregation
@@ -123,7 +123,9 @@ NEXT_PUBLIC_BUCKET_URL="https://<bucket>.s3.<region>.amazonaws.com"
 
 ## Health check
 
-`GET /healthz` returns `{ "status": "ok", "uptime": <seconds> }` for load balancers and orchestrators.
+`GET /healthz` returns `{ "status": "ok", "uptime": <seconds> }` while the process is running. Use it for liveness probes.
+
+`GET /readyz` returns `200` when MongoDB answers and `503` when it doesn't. Use it to decide whether an instance should receive traffic.
 
 ## Scripts
 

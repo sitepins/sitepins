@@ -1,19 +1,20 @@
-import { getSessionUserId } from "@/lib/sessionUser";
 import app from "@/app";
 import { allowedOrigins } from "@/config/cors-options";
 import config from "@/config/variables";
+import { logger } from "@/lib/logger";
+import { getSessionUserId } from "@/lib/sessionUser";
 import { initPresenceGateway } from "@/modules/common/presence.gateway";
 import { Hocuspocus } from "@hocuspocus/server";
 import http from "http";
 import { Server as IOServer } from "socket.io";
-import { RawData, WebSocketServer } from "ws";
 import { auth } from "./auth";
 import { authDemo } from "./auth-demo";
 import { dbConnect } from "./lib/dbConnect";
 import { isOrgMember } from "./lib/orgAccess";
+import { registerShutdown } from "./lib/shutdown";
 import { authenticateSocket } from "./lib/socketAuth";
+import { initCollabGateway } from "./modules/common/collab.gateway";
 import { initEditorGateway } from "./modules/common/editor.gateway";
-import { logger } from "@/lib/logger";
 
 // Collaborative document names are the editor pathname:
 // "/org-<orgId>/<projectId>/…". (localePrefix is "never", so there is no
@@ -108,61 +109,7 @@ export async function startServer() {
     initPresenceGateway(io);
     initEditorGateway(io);
 
-    const hocuspocusWss = new WebSocketServer({ noServer: true });
-
-    hocuspocusWss.on("connection", (ws, request) => {
-      const protocol = request.headers["x-forwarded-proto"] || "http";
-      const host = request.headers.host || "localhost";
-      const url = `${protocol}://${host}${request.url}`;
-
-      const headers = new Headers();
-      if (request.headers) {
-        for (const [key, value] of Object.entries(request.headers)) {
-          if (value !== undefined) {
-            if (Array.isArray(value)) {
-              value.forEach((v) => headers.append(key, v));
-            } else {
-              headers.set(key, value);
-            }
-          }
-        }
-      }
-
-      const webRequest = new Request(url, { headers });
-      const clientConnection = hocuspocus.handleConnection(ws, webRequest);
-      if (!clientConnection) return;
-
-      ws.on("message", (data: RawData) => {
-        let uint8Array: Uint8Array;
-        if (Buffer.isBuffer(data)) {
-          uint8Array = new Uint8Array(data);
-        } else if (data instanceof ArrayBuffer) {
-          uint8Array = new Uint8Array(data);
-        } else if (Array.isArray(data)) {
-          uint8Array = new Uint8Array(Buffer.concat(data));
-        } else {
-          uint8Array = new Uint8Array();
-        }
-        clientConnection.handleMessage(uint8Array);
-      });
-
-      ws.on("close", (code, reason) => {
-        clientConnection.handleClose({
-          code,
-          reason: reason ? reason.toString() : "",
-        });
-      });
-    });
-
-    httpServer.on("upgrade", (request, socket, head) => {
-      const pathname = request.url ?? "";
-
-      if (pathname.startsWith("/api/v1/editor/collab")) {
-        hocuspocusWss.handleUpgrade(request, socket, head, (ws) => {
-          hocuspocusWss.emit("connection", ws, request);
-        });
-      }
-    });
+    const collab = initCollabGateway(httpServer, hocuspocus);
 
     httpServer.listen(config.port, () => {
       logger.info(
@@ -173,19 +120,14 @@ export async function startServer() {
       );
     });
 
-    const onCloseSignal = () => {
-      logger.info("[-] sigint received, shutting down");
-      io.close();
-      hocuspocusWss.close();
-      httpServer.close(() => {
-        logger.info("[-] server closed");
-        process.exit();
-      });
-      setTimeout(() => process.exit(1), 10000).unref();
-    };
-
-    process.on("SIGINT", onCloseSignal);
-    process.on("SIGTERM", onCloseSignal);
+    registerShutdown(
+      () =>
+        new Promise<void>((resolve) => {
+          collab.close();
+          // Also closes the HTTP server.
+          void io.close(() => resolve());
+        }),
+    );
   } catch (error) {
     logger.error("[-] Error starting server", error);
     process.exit(1);

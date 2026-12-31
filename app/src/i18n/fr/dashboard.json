@@ -21,7 +21,7 @@
       "theme": {
         "title": "Thème",
         "description": "Choisissez votre thème de couleur préféré.",
-        "updated_success": "Thème mis à jour avec succès",
+        "updated_success": "Thème mis à jour",
         "updated_failed": "Échec de la mise à jour du thème"
       }
     },
@@ -32,7 +32,7 @@
         "description": "C'est le nom qui sera affiché sur votre profil.",
         "full_name": "Nom complet",
         "submit": "Mettre à jour le compte",
-        "success": "Informations utilisateur mises à jour avec succès",
+        "success": "Informations utilisateur mises à jour",
         "error": "Échec de la mise à jour. Veuillez réessayer",
         "demo_error": "Cette action est désactivée en mode démo."
       },
@@ -42,7 +42,7 @@
         "current_password": "Mot de passe actuel",
         "new_password": "Nouveau mot de passe",
         "submit": "Mettre à jour le mot de passe",
-        "success": "Mot de passe mis à jour avec succès",
+        "success": "Mot de passe mis à jour",
         "error": "Échec de la mise à jour. Veuillez réessayer"
       },
       "set_password": {
@@ -50,13 +50,13 @@
         "description": "Vous vous êtes connecté avec un fournisseur social. Créez un mot de passe pour activer des options de sécurité supplémentaires et des méthodes de connexion alternatives.",
         "new_password": "Nouveau mot de passe",
         "submit": "Ajouter un mot de passe",
-        "success": "Mot de passe ajouté avec succès",
+        "success": "Mot de passe ajouté",
         "error": "Une erreur s'est produite ! Réessayez plus tard"
       },
       "avatar": {
         "title": "Mettre à jour la photo de profil",
         "description": "Rendez votre espace de travail professionnel en ajoutant une photo.",
-        "success": "Informations utilisateur mises à jour avec succès",
+        "success": "Informations utilisateur mises à jour",
         "error": "Échec de la mise à jour. Veuillez réessayer"
       },
       "newsletter": {
@@ -71,8 +71,8 @@
       "delete": {
         "title": "Supprimer le compte",
         "description": "Attention : cette action est irréversible. Cela supprimera définitivement votre compte et toutes vos données de nos serveurs.",
-        "confirm_label": "Tapez <strong>SUPPRIMER</strong> pour confirmer",
-        "confirm_placeholder": "Tapez SUPPRIMER ici",
+        "confirm_label": "Tapez <strong>DELETE</strong> pour confirmer",
+        "confirm_placeholder": "Tapez DELETE ici",
         "button": "Supprimer le compte",
         "reason_title": "Quelle est la principale raison de la suppression de votre compte ?",
         "other_reason_label": "Autre raison (200 caractères max)",
@@ -88,7 +88,7 @@
         },
         "feedback": {
           "demo_disabled": "La suppression de compte est désactivée en mode démo.",
-          "success": "Compte supprimé avec succès",
+          "success": "Compte supprimé",
           "error": "Veuillez réessayer plus tard."
         }
       }
@@ -101,18 +101,18 @@
       "model_label": "Modèle",
       "model_placeholder": "Sélectionnez un modèle",
       "api_key_label": "Clé API",
-      "api_key_placeholder": "Entrez votre clé API",
+      "api_key_placeholder": "Saisissez votre clé API",
       "show": "Afficher",
       "hide": "Masquer",
       "copilot_title": "Suggestion d'autocomplétion",
       "copilot_description": "Suggère une autocomplétion pour la ligne en cours pendant que vous tapez dans l'éditeur.",
       "delete_key": "Supprimer la clé",
-      "delete_key_success": "Clé API supprimée avec succès",
+      "delete_key_success": "Clé API supprimée",
       "save_changes": "Enregistrer les modifications",
       "test_key": "Tester la clé",
       "test_success": "Connexion réussie. Votre clé API et le modèle fonctionnent.",
       "test_error": "Impossible de se connecter au fournisseur d'IA.",
-      "save_success": "Paramètres enregistrés avec succès",
+      "save_success": "Paramètres enregistrés",
       "save_error": "Une erreur s'est produite !",
       "security_title": "Avis de sécurité important",
       "security1": "Nous **ne stockons pas votre clé API** dans notre base de données pour garantir votre confidentialité et respecter les politiques de sécurité.",

@@ -133,7 +133,9 @@ const octokitBaseQuery: BaseQueryFn<
     const baseOctokit = new Octokit({
       auth: authToken,
       request: {
-        fetch: fetch,
+        // Revalidates with the ETag; a 304 doesn't use up the rate limit.
+        fetch: (url: string, init?: RequestInit) =>
+          fetch(url, { ...init, cache: "no-cache" }),
       },
       // request-log reports every non-2xx here; callers already get it as an RTK error.
       log: {

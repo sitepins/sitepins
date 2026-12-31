@@ -2,7 +2,7 @@
   "project": {
     "activity": {
       "recent_file_changes": "Letzte Dateiänderungen",
-      "latest_activity": "Neueste Aktivität von dir oder deinem Team",
+      "latest_activity": "Neueste Aktivität von Ihnen oder Ihrem Team",
       "updated": "Aktualisiert",
       "created": "Erstellt",
       "deleted": "Gelöscht",
@@ -21,15 +21,15 @@
       "title": "Titel",
       "description_optional": "Beschreibung (optional)",
       "placeholder_title": "Feature-Titel",
-      "placeholder_description": "Beschreibe deine Änderungen...",
+      "placeholder_description": "Beschreiben Sie Ihre Änderungen...",
       "merge_into": "{head} in {base} zusammenführen",
       "merge_description": "Änderungen von {head} in {base} zusammenführen",
-      "success_created": "{type} erfolgreich erstellt!",
-      "success_merged": "{branch} erfolgreich zusammengeführt!",
+      "success_created": "{type} erstellt!",
+      "success_merged": "{branch} zusammengeführt!",
       "error_create": "{type} konnte nicht erstellt werden",
       "error_merge": "Zusammenführen fehlgeschlagen",
       "permission_error_title": "GitHub-App-Berechtigungsfehler",
-      "permission_error_description": "Deine GitHub-App benötigt die Berechtigung 'Pull requests: Write'. Bitte akzeptiere die neuen Berechtigungen in deinen GitHub-Einstellungen.",
+      "permission_error_description": "Ihre GitHub-App benötigt die Berechtigung 'Pull requests: Write'. Bitte akzeptieren Sie die neuen Berechtigungen in Ihren GitHub-Einstellungen.",
       "review": "Prüfen",
       "switcher": {
         "placeholder": "Branch suchen...",
@@ -39,7 +39,7 @@
       },
       "create": {
         "title": "Neuen Branch erstellen",
-        "desc": "Erstelle einen neuen Branch aus <branch>{branchName}</branch>",
+        "desc": "Erstellen Sie einen neuen Branch aus <branch>{branchName}</branch>",
         "label": "Branch-Name",
         "placeholder": "z. B. staging",
         "submit": "Branch erstellen",
@@ -48,30 +48,30 @@
           "sha": "SHA des Basis-Branchs konnte nicht gefunden werden",
           "failed": "Neuer Branch konnte nicht erstellt werden"
         },
-        "success": "Branch {name} erfolgreich erstellt!"
+        "success": "Branch {name} erstellt!"
       },
       "status": {
-        "on_default": "Du bist auf dem Standard-Branch: {branch}",
+        "on_default": "Sie sind auf dem Standard-Branch: {branch}",
         "ahead": "{branch} liegt vor {base}."
       }
     },
     "git": {
       "recent_activities": "Letzte Git-Aktivitäten",
-      "recent_commits": "Letzte Commits in deinem Repository",
+      "recent_commits": "Letzte Commits in Ihrem Repository",
       "revert": "Rückgängig machen",
       "reset": "Zurücksetzen",
       "commit": "Commit",
       "restore_version": "Version wiederherstellen",
       "undo_commit": "Commit rückgängig machen",
       "admin_only": "Nur Admins und Eigentümer können diese Aktion ausführen",
-      "restore_title": "Auf diese Version wiederherstellen",
-      "restore_description_github": "Das setzt die Zeit auf genau den Zustand zurück, in dem deine Site zu diesem Zeitpunkt war. Alle Änderungen nach dieser Version werden entfernt.",
-      "restore_description_gitlab": "Das stellt deine Site genau auf den Zustand dieses Zeitpunkts zurück. Wir erstellen dafür ein neues Update, damit deine Historie sicher bleibt.",
-      "restore_warning_github": "⚠️ Warnung: Dies ist eine dauerhafte Änderung. Alle neueren Updates werden aus diesem Branch gelöscht. Nutze das nur, wenn du aktuelle Arbeit vollständig verwerfen möchtest.",
-      "restore_warning_gitlab": "✓ Das ist sicher. Deine aktuelle Arbeit wird nicht gelöscht; wir erstellen nur eine neue Version basierend auf dieser alten.",
+      "restore_title": "Zu dieser Version zurückkehren",
+      "restore_description_github": "Ihre Website wird genau auf den Stand dieses Zeitpunkts zurückgesetzt. Alle Änderungen nach dieser Version werden entfernt.",
+      "restore_description_gitlab": "Ihre Website wird wieder genau so aussehen wie zu diesem Zeitpunkt. Dafür erstellen wir ein neues Update, sodass Ihr Verlauf erhalten bleibt.",
+      "restore_warning_github": "⚠️ Warnung: Dies ist eine dauerhafte Änderung. Alle neueren Updates werden aus diesem Branch gelöscht. Nutzen Sie das nur, wenn Sie die letzten Arbeiten vollständig verwerfen möchten.",
+      "restore_warning_gitlab": "✓ Das ist sicher. Ihre letzten Arbeiten werden nicht gelöscht; wir erstellen nur eine neue Version auf Basis dieses älteren Stands.",
       "undo_title": "Diesen Commit rückgängig machen",
       "undo_description": "Dadurch wird ein neues Update erstellt, das alle Änderungen in dieser bestimmten Version rückgängig macht.",
-      "undo_warning": "✓ Das ist sicher! Wir fügen deiner Historie eine neue Version hinzu, die genau diese Änderungen aufhebt, während alles andere erhalten bleibt.",
+      "undo_warning": "✓ Das ist sicher! Wir fügen Ihrem Verlauf eine neue Version hinzu, die genau diese Änderungen aufhebt, während alles andere erhalten bleibt.",
       "feedback": {
         "reset_success": "Branch erfolgreich auf {sha} zurückgesetzt!",
         "revert_success": "Commit rückgängig gemacht! Neuer Commit: {sha}",
@@ -96,36 +96,36 @@
     },
     "setup-steps": {
       "getting_started": "Erste Schritte",
-      "description": "Schließe diese Schritte ab, um {brand} einzurichten und deine ersten Inhalte zu veröffentlichen",
+      "description": "Führen Sie diese Schritte aus, um {brand} einzurichten und Ihre ersten Inhalte zu veröffentlichen",
       "progress": "Fortschritt",
       "progress_count": "{completed} von {total}",
       "steps": {
         "add_site": {
           "title": "Neue Website hinzufügen",
-          "description": "Deine Website wurde erstellt und ist bereit zur Konfiguration"
+          "description": "Ihre Website wurde erstellt und kann jetzt konfiguriert werden"
         },
         "configure_project": {
           "title": "Projekt konfigurieren",
-          "description": "Richte deine Repository-Struktur ein (Inhaltsordner, Medienwurzel usw.)"
+          "description": "Richten Sie Ihre Repository-Struktur ein (Inhaltsordner, Medienverzeichnis usw.)"
         },
         "publish_content": {
           "title": "Erste Inhalte veröffentlichen",
-          "description": "Veröffentliche deine ersten Inhalte über das linke Panel"
+          "description": "Veröffentlichen Sie Ihre ersten Inhalte über den linken Bereich"
         },
         "deploy_site": {
           "title": "Website deployen",
-          "description": "Deploye deine Website zum ersten Mal auf Vercel"
+          "description": "Stellen Sie Ihre Website zum ersten Mal auf Vercel bereit"
         }
       },
       "edit_config": "Projektkonfiguration bearbeiten",
       "deploy_to_vercel": "Auf Vercel deployen",
       "login_signup": "Anmelden oder registrieren",
       "create_account": "Ein Konto erstellen",
-      "deploy_repo": "Dein Repository deployen",
+      "deploy_repo": "Ihr Repository deployen",
       "one_click": "mit einem Klick",
       "or": "Oder",
       "already_deployed": "Bereits deployed? Füge jetzt die URL ein",
-      "vercel_host": "auf Vercel, um deine Website zu hosten"
+      "vercel_host": "auf Vercel, um Ihre Website zu hosten"
     },
     "no_sites": {
       "welcome": "Willkommen bei {brand} 👋",

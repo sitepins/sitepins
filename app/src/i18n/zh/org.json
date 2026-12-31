@@ -45,7 +45,7 @@
         "dialog_title": "您确定吗？",
         "dialog_desc": "删除组织将永久删除其所有项目、成员和设置，操作无法撤销。",
         "placeholder": "输入 CONFIRM 以确认",
-        "demo_error": "演示组织无法删除。",
+        "demo_error": "演示组织无法删除 — 如需删除，请联系我们",
         "success": "组织已成功删除",
         "error": "出错了"
       },
@@ -72,9 +72,9 @@
       "description": "管理团队成员及其访问权限",
       "anonymous": "匿名用户",
       "roles": {
-        "owner": "所有者 (Owner)",
-        "admin": "管理员 (Admin)",
-        "editor": "编辑者 (Editor)"
+        "owner": "所有者",
+        "admin": "管理员",
+        "editor": "编辑者"
       },
       "add_member": {
         "add_member_btn": "添加成员",
@@ -113,7 +113,7 @@
       "description": "关联 Vercel 访问令牌以开启项目的实时沙箱预览。",
       "connected": "已连接",
       "account": "关联账户",
-      "project": "项目 (账单归属)",
+      "project": "项目（账单归属）",
       "project_label": "项目",
       "disconnect_btn": "断开连接",
       "disconnecting": "正在断开...",
@@ -147,28 +147,28 @@
       "team_label": "团队",
       "change_token": "更改令牌",
       "security_title": "安全与隐私保护",
-      "security0": "沙箱预览将执行您项目的 **`dev` 脚本** (例如 `npm run dev`)。",
+      "security0": "沙箱预览会运行您项目的 **`dev` 脚本**（例如 `npm run dev`）。如果您的站点无法通过该脚本启动，在沙箱中同样无法运行。",
       "security1": "您的访问令牌在存储前会经过 **AES-256-GCM 工业级加密**。",
-      "security2": "**支持任意 Vercel 账户** — 无论是个人、团队，还是免费或付费计划。",
+      "security2": "**支持任意 Vercel 账户** — 个人或团队、免费 Hobby 套餐或付费套餐均可。沙箱预览使用的是您自己的 Vercel 配额，而不是我们的。",
       "security3": "该令牌 **仅用于** 创建沙箱项目及管理预览部署，绝不会执行其他操作。",
       "security4": "您可以 **随时断开连接**，系统将立即从服务器中彻底清除该令牌。",
       "security5": "每个组织在 Vercel 上均享有 **独立的专属沙箱项目**，确保预览隔离与账单清晰。"
     }
   },
   "org-sites": {
-    "no_sites_found": "未找到网站",
+    "no_sites_found": "未找到站点",
     "try_adjusting": "请尝试调整搜索关键词",
     "archived": "已归档",
     "private": "私有",
-    "add_site_url": "添加网站 URL",
+    "add_site_url": "添加站点 URL",
     "edited": "{time}编辑",
     "edited_by": "{name}",
     "added": "{time}添加",
     "open_editor": "打开编辑器",
-    "visit_site": "访问网站",
+    "visit_site": "访问站点",
     "view_repository": "在 {provider} 上查看",
     "settings": "设置",
-    "site_actions": "网站操作"
+    "site_actions": "站点操作"
   },
   "org-archived": {
     "title": "组织已归档",

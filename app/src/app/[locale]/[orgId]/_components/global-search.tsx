@@ -55,6 +55,7 @@ import {
   resolveAiCredential,
   TAiRequestCredential,
 } from "./global-search-ai";
+import { answeredMessages, TChatMessage, toChatTurns } from "./search-chat";
 
 type OrgSearchBarProps = {
   files?: TFiles[];
@@ -84,16 +85,6 @@ type SearchTranslationItem = Omit<SearchItem, "id">;
 
 // Pre-normalized haystack so keystrokes only run substring checks.
 type FileSearchItem = SearchItem & { haystack: string };
-
-type ChatMessage = {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  /** Files whose contents were given to the model for this answer. */
-  sources?: Array<{ path: string; href: string }>;
-  /** Pre-answer phase shown while the placeholder is still empty. */
-  status?: "reading";
-};
 
 // Files whose contents are read for one Copilot answer (plus the open file).
 const MAX_RETRIEVED_FILES = 3;
@@ -181,6 +172,7 @@ export function GlobalSearch({
 }: OrgSearchBarProps = {}) {
   const tCommon = useTranslations("common");
   const tSearch = useTranslations("search");
+  const tEditorAi = useTranslations("editor.ai");
   const locale = useLocale();
   const { isDesktop, isMac } = useOs();
   const { resolvedTheme, setTheme } = useTheme();
@@ -199,7 +191,7 @@ export function GlobalSearch({
   // --- Inline AI panel state ---
   const [aiOpen, setAiOpen] = React.useState(false);
   const [aiInput, setAiInput] = React.useState("");
-  const [aiMessages, setAiMessages] = React.useState<ChatMessage[]>([]);
+  const [aiMessages, setAiMessages] = React.useState<TChatMessage[]>([]);
   const [isAiStreaming, setIsAiStreaming] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const aiAbortRef = React.useRef<AbortController | null>(null);
@@ -210,9 +202,9 @@ export function GlobalSearch({
   const ext = useSearchExtensions({ enabled: open });
 
   // Refs for AI conversation with synchronous updates so handleAiSend always has the latest state
-  const aiMessagesRef = React.useRef<ChatMessage[]>([]);
+  const aiMessagesRef = React.useRef<TChatMessage[]>([]);
   const setAiMessagesSafe = React.useCallback(
-    (action: React.SetStateAction<ChatMessage[]>) => {
+    (action: React.SetStateAction<TChatMessage[]>) => {
       setAiMessages((prev) => {
         const next = typeof action === "function" ? action(prev) : action;
         aiMessagesRef.current = next;
@@ -250,7 +242,7 @@ export function GlobalSearch({
     }
   }, [open, aiOpen]);
 
-  // Scroll AI chat to top when new messages arrive (since newest response is at the top)
+  // The newest question sits at the top, right under the input.
   React.useEffect(() => {
     if (chatScrollRef.current) {
       chatScrollRef.current.scrollTop = 0;
@@ -723,23 +715,20 @@ export function GlobalSearch({
     isStreamingRef.current = true;
     setIsAiStreaming(true);
 
-    const userMsg: ChatMessage = {
+    const userMsg: TChatMessage = {
       id: `u-${Date.now()}`,
       role: "user",
       content: promptText,
     };
     const assistantId = `a-${Date.now()}`;
-    const assistantMsg: ChatMessage = {
+    const assistantMsg: TChatMessage = {
       id: assistantId,
       role: "assistant",
       content: "",
       status: projectId ? "reading" : undefined,
     };
 
-    // Filter out empty messages from history to keep conversation clean
-    const prevMessages = aiMessagesRef.current.filter(
-      (m) => m.content && m.content.trim().length > 0,
-    );
+    const prevMessages = answeredMessages(aiMessagesRef.current);
     const newMessages = [...prevMessages, userMsg];
     setAiMessagesSafe([...newMessages, assistantMsg]);
     if (searchInputRef.current) {
@@ -853,6 +842,7 @@ export function GlobalSearch({
               ? {
                   ...m,
                   status: undefined,
+                  failed: true,
                   content:
                     (err as Error).message ||
                     "Sorry, something went wrong. Please check your AI settings and try again.",
@@ -967,7 +957,8 @@ export function GlobalSearch({
                   <button
                     type="button"
                     onClick={closeAiPanel}
-                    aria-label={tSearch("controls.close")}
+                    aria-label={tCommon("actions.back")}
+                    title={tCommon("actions.back")}
                     className="text-muted-foreground hover:text-foreground hover:bg-muted/80 flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors"
                   >
                     <ArrowLeft className="size-3.5" />
@@ -1113,90 +1104,118 @@ export function GlobalSearch({
                     )}
                   </div>
                 ) : (
-                  [...aiMessages].reverse().map((msg) =>
-                    msg.role === "user" ? (
-                      /* User bubble */
-                      <div key={msg.id} className="flex justify-end">
-                        <div className="bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-tr-sm px-3 py-2 text-xs leading-relaxed select-text">
-                          {msg.content}
+                  toChatTurns(aiMessages)
+                    .reverse()
+                    .map(({ question, answer }, index) => (
+                      <div key={question.id} className="flex flex-col gap-2">
+                        <div className="flex justify-end">
+                          <div className="bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-tr-sm px-3 py-2 text-xs leading-relaxed select-text">
+                            {question.content}
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      /* Assistant bubble */
-                      <div
-                        key={msg.id}
-                        className="flex flex-col items-start gap-1"
-                      >
-                        <div className="text-muted-foreground flex items-center gap-1 font-mono text-[10px] uppercase">
-                          <Sparkles className="size-2.5" />
-                          {tSearch("copilot_label")}
-                        </div>
-                        <div className="border-border bg-muted/40 w-full rounded-xl rounded-tl-sm border p-3 text-xs leading-relaxed">
-                          {msg.content ? (
-                            <AiMarkdown
-                              content={msg.content}
-                              onInternalLinkClick={(href) => navigateTo(href)}
-                            />
-                          ) : (
-                            <div className="text-muted-foreground flex items-center gap-2">
-                              <Loader2 className="size-3 animate-spin" />
-                              <span>
-                                {msg.status === "reading"
-                                  ? tSearch("ai_reading_files")
-                                  : tSearch("ai_thinking")}
-                              </span>
+                        {answer && (
+                          <div className="flex flex-col items-start gap-1">
+                            <div className="text-muted-foreground flex items-center gap-1 font-mono text-[10px] uppercase">
+                              <Sparkles className="size-2.5" />
+                              {tSearch("copilot_label")}
                             </div>
-                          )}
-
-                          {msg.sources && msg.sources.length > 0 && (
-                            <div className="mt-2 flex flex-wrap items-center gap-1">
-                              <span className="text-muted-foreground text-[10px]">
-                                {tSearch("ai_sources")}:
-                              </span>
-                              {msg.sources.map((source) => (
-                                <button
-                                  key={source.path}
-                                  type="button"
-                                  onClick={() => navigateTo(source.href)}
-                                  title={source.path}
-                                  className="border-border hover:bg-muted/80 text-muted-foreground hover:text-foreground inline-flex max-w-full cursor-pointer items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] transition-colors"
-                                >
-                                  <FileIcon className="size-2.5 shrink-0" />
-                                  <span className="truncate">
-                                    {path.basename(source.path)}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-
-                          {msg.content && !isAiStreaming && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                copyToClipboard(msg.id, msg.content)
-                              }
+                            <div
+                              role={answer.failed ? "alert" : undefined}
                               className={cn(
-                                "text-muted-foreground hover:text-foreground mt-2 flex cursor-pointer items-center gap-1 text-[10px] transition-colors",
+                                "border-border bg-muted/40 w-full rounded-xl rounded-tl-sm border p-3 text-xs leading-relaxed",
+                                answer.failed &&
+                                  "border-destructive/30 bg-destructive/5",
                               )}
                             >
-                              {copiedId === msg.id ? (
-                                <>
-                                  <Check className="text-success size-3" />
-                                  {tSearch("copied")}
-                                </>
+                              {answer.content ? (
+                                <AiMarkdown
+                                  content={answer.content}
+                                  onInternalLinkClick={(href) =>
+                                    navigateTo(href)
+                                  }
+                                />
                               ) : (
-                                <>
-                                  <Copy className="size-3" />
-                                  {tSearch("copy")}
-                                </>
+                                <div className="text-muted-foreground flex items-center gap-2">
+                                  <Loader2 className="size-3 animate-spin" />
+                                  <span>
+                                    {answer.status === "reading"
+                                      ? tSearch("ai_reading_files")
+                                      : tSearch("ai_thinking")}
+                                  </span>
+                                </div>
                               )}
+
+                              {answer.sources && answer.sources.length > 0 && (
+                                <div className="mt-2 flex flex-wrap items-center gap-1">
+                                  <span className="text-muted-foreground text-[10px]">
+                                    {tSearch("ai_sources")}:
+                                  </span>
+                                  {answer.sources.map((source) => (
+                                    <button
+                                      key={source.path}
+                                      type="button"
+                                      onClick={() => navigateTo(source.href)}
+                                      title={source.path}
+                                      className="border-border hover:bg-muted/80 text-muted-foreground hover:text-foreground inline-flex max-w-full cursor-pointer items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] transition-colors"
+                                    >
+                                      <FileIcon className="size-2.5 shrink-0" />
+                                      <span className="truncate">
+                                        {path.basename(source.path)}
+                                      </span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+
+                              {answer.content &&
+                                !answer.failed &&
+                                !isAiStreaming && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      copyToClipboard(answer.id, answer.content)
+                                    }
+                                    className={cn(
+                                      "text-muted-foreground hover:text-foreground mt-2 flex cursor-pointer items-center gap-1 text-[10px] transition-colors",
+                                    )}
+                                  >
+                                    {copiedId === answer.id ? (
+                                      <>
+                                        <Check className="text-success size-3" />
+                                        {tSearch("copied")}
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="size-3" />
+                                        {tSearch("copy")}
+                                      </>
+                                    )}
+                                  </button>
+                                )}
+                            </div>
+                          </div>
+                        )}
+                        {index === 0 &&
+                          !isAiStreaming &&
+                          (!answer || answer.failed) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAiMessagesSafe((prev) =>
+                                  prev.filter(
+                                    (m) => m !== question && m !== answer,
+                                  ),
+                                );
+                                handleAiSend(question.content);
+                              }}
+                              className="text-muted-foreground hover:text-foreground flex w-fit cursor-pointer items-center gap-1 text-[11px] font-medium transition-colors"
+                            >
+                              <RotateCcw className="size-3" />
+                              {tEditorAi("try_again")}
                             </button>
                           )}
-                        </div>
                       </div>
-                    ),
-                  )
+                    ))
                 )}
               </div>
 
@@ -1224,7 +1243,7 @@ export function GlobalSearch({
                   <button
                     type="button"
                     onClick={() => handleAiSend()}
-                    disabled={isAiStreaming}
+                    disabled={isAiStreaming || !aiInput.trim()}
                     className="hover:text-foreground inline-flex cursor-pointer items-center gap-1 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <KbdGroup>
@@ -1236,7 +1255,7 @@ export function GlobalSearch({
                     <KbdGroup>
                       <Kbd>Esc</Kbd>
                     </KbdGroup>
-                    {tSearch("controls.close")}
+                    {tCommon("actions.back")}
                   </span>
                 </div>
               </div>

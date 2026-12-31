@@ -1,6 +1,6 @@
 {
   "search": {
-    "placeholder": "Buscar o preguntar a la IA...",
+    "placeholder": "Busca o pregunta a la IA...",
     "ask_ai_copilot": "Preguntar al Copiloto IA",
     "ask_about_query": "Preguntar al Copiloto IA: \"{query}\"",
     "create_in_collection": "Crear nueva entrada en {collection}",
